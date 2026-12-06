@@ -1,0 +1,161 @@
+import type { BuiltinExampleKind, Direction } from '../content/types.ts';
+import { toPosix } from '../content/ids.ts';
+import { ShowdeckConfigError, formatIssues } from './errors.ts';
+import {
+  type ParsedConfig,
+  configSchema,
+  liveSchema,
+  metadataSchema,
+  previewSchema,
+  productSchema,
+  wrappersSchema,
+} from './schema.ts';
+import type { ResolvedConfig, ResolvedProductConfig } from './types.ts';
+
+export const DEFAULT_RENDERERS: readonly BuiltinExampleKind[] = ['html', 'react', 'dom'];
+export const DEFAULT_THEMES: readonly string[] = ['light'];
+export const DEFAULT_DIRECTIONS: readonly Direction[] = ['ltr', 'rtl'];
+export const DEFAULT_VIEWPORTS: Readonly<Record<string, number>> = {
+  mobile: 375,
+  tablet: 768,
+  desktop: 1280,
+};
+
+/** Allowed keys at a given path, for "did you mean" hints. */
+function knownKeysAt(path: readonly PropertyKey[]): readonly string[] {
+  const p = path.filter((s) => typeof s !== 'number').join('.');
+  switch (p) {
+    case '':
+      return Object.keys(configSchema.shape);
+    case 'products':
+      return Object.keys(productSchema.shape);
+    case 'products.metadata':
+      return Object.keys(metadataSchema.shape);
+    case 'preview':
+      return Object.keys(previewSchema.shape);
+    case 'preview.wrappers':
+      return Object.keys(wrappersSchema.shape);
+    case 'live':
+      return Object.keys(liveSchema.shape);
+    default:
+      return [];
+  }
+}
+
+function isAbsolute(p: string): boolean {
+  return p.startsWith('/') || /^[a-zA-Z]:\//.test(p);
+}
+
+/** Joins and normalizes POSIX-style paths without depending on node:path. */
+export function resolvePath(root: string, p: string): string {
+  const path = toPosix(p);
+  const joined = isAbsolute(path) ? path : `${toPosix(root).replace(/\/+$/, '')}/${path}`;
+  const drive = /^[a-zA-Z]:/.exec(joined)?.[0] ?? '';
+  const out: string[] = [];
+  for (const seg of joined.slice(drive.length).split('/')) {
+    if (seg === '' || seg === '.') continue;
+    if (seg === '..') out.pop();
+    else out.push(seg);
+  }
+  return `${drive}/${out.join('/')}`;
+}
+
+/**
+ * A module reference in the config: a path when it starts with `.` or `/`
+ * (resolved against the config folder), otherwise a package specifier kept as is.
+ */
+function resolveModuleRef(root: string, ref: string): string {
+  return ref.startsWith('.') || isAbsolute(toPosix(ref)) ? resolvePath(root, ref) : ref;
+}
+
+function normalizeBase(base: string | undefined): string {
+  if (!base) return '/';
+  return base.endsWith('/') ? base : `${base}/`;
+}
+
+function normalizeModules(
+  modules: string[] | Record<string, string> | undefined,
+): Record<string, string> {
+  if (!modules) return {};
+  if (Array.isArray(modules)) return Object.fromEntries(modules.map((m) => [m, m]));
+  return { ...modules };
+}
+
+export interface ValidateOptions {
+  /** Folder that relative paths resolve against: the config file's folder. */
+  root: string;
+  /** Shown in error messages. */
+  configFile?: string;
+}
+
+/**
+ * Validates a raw config (the default export of `showdeck.config.ts`) and resolves it.
+ * Throws `ShowdeckConfigError` with one readable line per problem.
+ */
+export function validateConfig(raw: unknown, options: ValidateOptions): ResolvedConfig {
+  const result = configSchema.safeParse(raw);
+  if (!result.success) {
+    throw new ShowdeckConfigError(
+      formatIssues(result.error.issues, knownKeysAt),
+      options.configFile,
+    );
+  }
+  return resolveConfig(result.data, options);
+}
+
+function resolveConfig(
+  config: ParsedConfig,
+  { root, configFile }: ValidateOptions,
+): ResolvedConfig {
+  const absRoot = resolvePath('/', root);
+  const products: ResolvedProductConfig[] = config.products.map((p) => {
+    const content = (Array.isArray(p.content) ? p.content : [p.content]).map((g) =>
+      resolvePath(absRoot, g),
+    );
+    const cemAnalyze = p.metadata?.cemAnalyze;
+    const product: ResolvedProductConfig = {
+      id: p.id,
+      name: p.name,
+      content,
+      metadata: {
+        cemAnalyze:
+          cemAnalyze === true
+            ? { globs: [] }
+            : cemAnalyze === false || cemAnalyze === undefined
+              ? false
+              : cemAnalyze,
+      },
+    };
+    if (p.summary !== undefined) product.summary = p.summary;
+    if (p.metadata?.cem) product.metadata.cem = resolvePath(absRoot, p.metadata.cem);
+    if (p.metadata?.tsconfig) product.metadata.tsconfig = resolvePath(absRoot, p.metadata.tsconfig);
+    return product;
+  });
+
+  const preview = config.preview ?? {};
+  const resolved: ResolvedConfig = {
+    root: absRoot,
+    title: config.title,
+    base: normalizeBase(config.base),
+    products,
+    renderers: [...(config.renderers ?? DEFAULT_RENDERERS)],
+    preview: {
+      wrappers: {},
+      themes: [...(preview.themes ?? DEFAULT_THEMES)],
+      directions: [...(preview.directions ?? DEFAULT_DIRECTIONS)],
+      viewports: { ...(preview.viewports ?? DEFAULT_VIEWPORTS) },
+    },
+    live: { modules: normalizeModules(config.live?.modules) },
+    devRoutesInProd: config.devRoutesInProd ?? false,
+  };
+  if (configFile !== undefined) resolved.configFile = toPosix(configFile);
+  if (preview.setup) resolved.preview.setup = resolveModuleRef(absRoot, preview.setup);
+  if (preview.wrappers?.react)
+    resolved.preview.wrappers.react = resolveModuleRef(absRoot, preview.wrappers.react);
+  if (config.ui) resolved.ui = resolveModuleRef(absRoot, config.ui);
+  if (config.tokens) resolved.tokens = resolveModuleRef(absRoot, config.tokens);
+  if (config.pages) resolved.pages = resolvePath(absRoot, config.pages);
+  if (config.mdxComponents)
+    resolved.mdxComponents = resolveModuleRef(absRoot, config.mdxComponents);
+  return resolved;
+}

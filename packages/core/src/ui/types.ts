@@ -1,0 +1,94 @@
+/**
+ * The UI adapter interface. The shell renders every visual piece through these components
+ * (via `useUI()`), so a team can plug in its own component library later.
+ *
+ * A custom adapter may implement any subset; missing entries fall back to `@showdeck/ui-default`.
+ */
+import type { FC, ReactElement, ReactNode } from 'react';
+
+export type IconName =
+  | 'copy'
+  | 'check'
+  | 'code'
+  | 'edit'
+  | 'reset'
+  | 'share'
+  | 'sun'
+  | 'moon'
+  | 'ltr'
+  | 'rtl'
+  | 'external'
+  | 'search'
+  | 'close'
+  | 'menu';
+
+export interface NavItem {
+  id: string;
+  label: ReactNode;
+  href?: string;
+  children?: NavItem[];
+}
+
+export interface Column {
+  id: string;
+  label: ReactNode;
+}
+
+export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+
+export interface ShowdeckUI {
+  // layout
+  AppShell: FC<{ header: ReactNode; sidebar?: ReactNode; children: ReactNode }>;
+  Card: FC<{ title?: ReactNode; href?: string; children?: ReactNode }>;
+  // navigation
+  NavTree: FC<{ items: NavItem[]; activeId?: string; onSelect(id: string): void }>;
+  Tabs: FC<{
+    items: { id: string; label: ReactNode }[];
+    value: string;
+    onChange(id: string): void;
+  }>;
+  Link: FC<{ href: string; children: ReactNode }>;
+  // inputs (used by the controls panel)
+  Button: FC<{
+    variant?: 'primary' | 'secondary' | 'ghost';
+    onClick?(): void;
+    children: ReactNode;
+  }>;
+  IconButton: FC<{ icon: IconName; label: string; onClick?(): void }>;
+  Switch: FC<{ checked: boolean; onChange(v: boolean): void; label: string }>;
+  Select: FC<{
+    value: string;
+    options: { value: string; label: string }[];
+    onChange(v: string): void;
+    label: string;
+  }>;
+  TextField: FC<{
+    value: string;
+    onChange(v: string): void;
+    label: string;
+    multiline?: boolean;
+    /** Addition to the spec: lets color and date controls use the same field. */
+    type?: 'text' | 'color' | 'date';
+  }>;
+  NumberField: FC<{
+    value: number;
+    onChange(v: number): void;
+    label: string;
+    min?: number;
+    max?: number;
+    step?: number;
+  }>;
+  // display
+  Badge: FC<{ tone: Tone; children: ReactNode }>;
+  Table: FC<{ columns: Column[]; rows: Record<string, ReactNode>[] }>;
+  Callout: FC<{ tone: 'info' | 'warning' | 'danger'; children: ReactNode }>;
+  Tooltip: FC<{ content: ReactNode; children: ReactElement }>;
+  // additions to the spec (see PLAN.md 1.2 #17)
+  /** Code panel. `language` is a hint for highlighting; adapters may ignore it. */
+  CodeBlock: FC<{ code: string; language?: string; label?: string }>;
+  /** Modal dialog (search). */
+  Dialog: FC<{ open: boolean; onClose(): void; label: string; children: ReactNode }>;
+}
+
+/** What a consumer's `ui` module default-exports. */
+export type ShowdeckUIAdapter = Partial<ShowdeckUI>;

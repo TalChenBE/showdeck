@@ -1,0 +1,113 @@
+import type { BuiltinExampleKind, Direction } from '../content/types.ts';
+
+export interface ProductMetadataConfig {
+  /** Path to the product's `custom-elements.json`. */
+  cem?: string;
+  /**
+   * Run `@custom-elements-manifest/analyzer` in watch mode during `showdeck dev`.
+   * `true` uses the analyzer's defaults; pass `globs` to choose the source files.
+   */
+  cemAnalyze?: boolean | { globs: string[] };
+  /** tsconfig used by react-docgen-typescript for this product's React components. */
+  tsconfig?: string;
+}
+
+export interface ProductConfig {
+  /** Kebab-case id, used in URLs. `dev`, `pages`, `preview` and `assets` are reserved. */
+  id: string;
+  name: string;
+  summary?: string;
+  /**
+   * Glob(s) of folders to search, relative to the config file. Decks (`*.decks.{html,tsx,ts}`)
+   * and docs pages (`*.docs.mdx`) are discovered anywhere below them.
+   */
+  content: string | string[];
+  metadata?: ProductMetadataConfig;
+}
+
+export interface PreviewConfig {
+  /** Module run once in every preview iframe: register elements, load fonts and CSS. */
+  setup?: string;
+  /** Wrapper component per kind, e.g. `{ react: './showdeck/ReactWrapper.tsx' }`. */
+  wrappers?: { react?: string };
+  /** Preview theme names. The first is the default. Default `['light']`. */
+  themes?: string[];
+  /** Default `['ltr', 'rtl']`. The first is the default. */
+  directions?: Direction[];
+  /** Named viewport widths in px for the dev toolbar. */
+  viewports?: Record<string, number>;
+}
+
+export interface LiveConfig {
+  /**
+   * Bare imports available in the live editor. Either a list of module names, or a map from the
+   * name used in code to the specifier to load in the browser, for packages whose browser entry
+   * differs: `{ '@org/ds': '@org/ds/dist/index.js' }`.
+   */
+  modules?: string[] | Record<string, string>;
+}
+
+/** What `showdeck.config.ts` default-exports. Paths are relative to the config file. */
+export interface ShowdeckConfig {
+  title: string;
+  /** Deploy base path. Default `/`. */
+  base?: string;
+  products: ProductConfig[];
+  /** Enabled renderers. Also the order of framework tabs. Default `['html', 'react', 'dom']`. */
+  renderers?: BuiltinExampleKind[];
+  preview?: PreviewConfig;
+  live?: LiveConfig;
+  /** Module whose default export is a (partial) `ShowdeckUI`. Default: `@showdeck/ui-default`. */
+  ui?: string;
+  /** CSS file that overrides `--sd-*` tokens. */
+  tokens?: string;
+  /** Glob of extra MDX pages (home, guides). */
+  pages?: string;
+  /** Module whose default export maps MDX component names to overrides. */
+  mdxComponents?: string;
+  /** Keep the `/dev` routes in production builds. Default `false`. */
+  devRoutesInProd?: boolean;
+}
+
+/** A product after validation: content is always a list, paths are absolute. */
+export interface ResolvedProductConfig {
+  id: string;
+  name: string;
+  summary?: string;
+  /** Absolute globs, forward slashes. */
+  content: string[];
+  metadata: {
+    cem?: string;
+    cemAnalyze: false | { globs: string[] };
+    tsconfig?: string;
+  };
+}
+
+/** The config after validation: defaults applied, paths absolute (forward slashes). */
+export interface ResolvedConfig {
+  /** Absolute path of the folder that contains the config file. */
+  root: string;
+  /** Absolute path of the config file, or `undefined` for an inline config. */
+  configFile?: string;
+  title: string;
+  /** Always starts and ends with `/`. */
+  base: string;
+  products: ResolvedProductConfig[];
+  renderers: BuiltinExampleKind[];
+  preview: {
+    setup?: string;
+    wrappers: { react?: string };
+    themes: string[];
+    directions: Direction[];
+    viewports: Record<string, number>;
+  };
+  live: {
+    /** Name used in code → specifier loaded in the browser. */
+    modules: Record<string, string>;
+  };
+  ui?: string;
+  tokens?: string;
+  pages?: string;
+  mdxComponents?: string;
+  devRoutesInProd: boolean;
+}
