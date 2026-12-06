@@ -11,6 +11,15 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@showdeck/core": "workspace:*"
+    "@showdeck/core": "workspace:*",
+    "@showdeck/vite-plugin": "workspace:*",
+    "cac": "^7.1.1",
+    "vite": "^8.4.1"
+  },
+  "bin": {
+    "showdeck": "./bin/showdeck.js"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }
