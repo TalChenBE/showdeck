@@ -21,6 +21,13 @@ Found during Phase 0:
 - **Same-named `.ts`/`.tsx` variants are invisible to TypeScript.** When `Basic.decks.ts` and `Basic.decks.tsx` sit in one folder, `include` expansion keeps only the `.ts` file, so the React variant is never typechecked or linted. The fixture lists the file in `files` for now. Phase 1 adds a generated `.showdeck/tsconfig.decks.json` that lists every deck explicitly, so consumers don't have to.
 - **The default UI reaches the shell through `virtual:showdeck/ui`** (it merges `ui-default` with the consumer's adapter), so `packages/app` never imports `@showdeck/ui-default`. ESLint enforces this.
 
+### Single-React check (Phase 1 step 1, done early)
+
+This was a spike in a scratch folder against the fixture, using Vite 8 + `@vitejs/plugin-react`, Chromium and the Toggle React deck (hooks) inside the fixture's `ReactWrapper` (context). **Passed**, with two changes to plan item 1.2 #13:
+
+- **Root = consumer project works**, with the HTML coming from outside the root. In dev, middleware + `transformIndexHtml` serve it. In build, the plugin resolves `<root>/preview.html` (and `index.html`) to an id that doesn't exist on disk and returns the template from `load`. Vite emits a flat `dist/preview.html`. **No `.showdeck/` temp folder is needed.**
+- **`resolve.dedupe: ['react', 'react-dom']` is required, and `@showdeck/renderers` takes React as a peer dependency.** When the renderer had its own physical React copy (19.2 vs the fixture's 19.3), the production build crashed with `Cannot read properties of null (reading 'useRef')`. With `dedupe` it worked: one React (the consumer's) in the bundle, hooks, context and `dir` all applied. Dev mode hid the problem because Vite's dependency optimizer maps a bare import to one prebundled copy whoever imports it. **The E2E suite must therefore also run against a production build.**
+
 Toolchain versions are constrained by peer ranges: TypeScript 6.0 (typescript-eslint needs < 6.1), ESLint 9 (jsx-a11y doesn't support 10 yet), Vite 8, Vitest 5, and `@playwright/test` 1.63.0 to match the preinstalled browser.
 
 This document has three parts:
