@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["src", "showdeck", "showdeck.config.ts"],
+  // TypeScript skips `X.tsx` during `include` expansion when `X.ts` exists in the same folder,
+  // which is exactly what deck variants look like (Basic.decks.ts + Basic.decks.tsx).
+  // Explicit `files` entries are always included.
+  "files": ["src/components/Toggle/decks/Basic.decks.tsx"]
+}
