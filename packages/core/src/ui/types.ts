@@ -41,30 +41,38 @@ export interface ShowdeckUI {
   AppShell: FC<{ header: ReactNode; sidebar?: ReactNode; children: ReactNode }>;
   Card: FC<{ title?: ReactNode; href?: string; children?: ReactNode }>;
   // navigation
-  NavTree: FC<{ items: NavItem[]; activeId?: string; onSelect(id: string): void }>;
+  NavTree: FC<{
+    items: NavItem[];
+    activeId?: string;
+    onSelect: (id: string) => void;
+    /** Addition to the spec: accessible name of the tree. */
+    label?: string;
+  }>;
   Tabs: FC<{
     items: { id: string; label: ReactNode }[];
     value: string;
-    onChange(id: string): void;
+    onChange: (id: string) => void;
+    /** Addition to the spec: accessible name of the tab list. */
+    label?: string;
   }>;
   Link: FC<{ href: string; children: ReactNode }>;
   // inputs (used by the controls panel)
   Button: FC<{
     variant?: 'primary' | 'secondary' | 'ghost';
-    onClick?(): void;
+    onClick?: () => void;
     children: ReactNode;
   }>;
-  IconButton: FC<{ icon: IconName; label: string; onClick?(): void }>;
-  Switch: FC<{ checked: boolean; onChange(v: boolean): void; label: string }>;
+  IconButton: FC<{ icon: IconName; label: string; onClick?: () => void }>;
+  Switch: FC<{ checked: boolean; onChange: (v: boolean) => void; label: string }>;
   Select: FC<{
     value: string;
     options: { value: string; label: string }[];
-    onChange(v: string): void;
+    onChange: (v: string) => void;
     label: string;
   }>;
   TextField: FC<{
     value: string;
-    onChange(v: string): void;
+    onChange: (v: string) => void;
     label: string;
     multiline?: boolean;
     /** Addition to the spec: lets color and date controls use the same field. */
@@ -72,7 +80,7 @@ export interface ShowdeckUI {
   }>;
   NumberField: FC<{
     value: number;
-    onChange(v: number): void;
+    onChange: (v: number) => void;
     label: string;
     min?: number;
     max?: number;
@@ -87,7 +95,7 @@ export interface ShowdeckUI {
   /** Code panel. `language` is a hint for highlighting; adapters may ignore it. */
   CodeBlock: FC<{ code: string; language?: string; label?: string }>;
   /** Modal dialog (search). */
-  Dialog: FC<{ open: boolean; onClose(): void; label: string; children: ReactNode }>;
+  Dialog: FC<{ open: boolean; onClose: () => void; label: string; children: ReactNode }>;
 }
 
 /** What a consumer's `ui` module default-exports. */

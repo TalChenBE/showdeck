@@ -20,6 +20,11 @@ export type {
   ResolvedConfig,
   ResolvedProductConfig,
 } from './config/types.ts';
+export type { ClientConfig } from './config/client.ts';
+export { validateExampleMeta, validateControls } from './content/validate.ts';
+export type { ValidationResult } from './content/validate.ts';
+export { previewUrl, parsePreviewParams, PREVIEW_DOCUMENT } from './preview-url.ts';
+export type { PreviewParams } from './preview-url.ts';
 
 // Content model
 export type {
@@ -70,6 +75,7 @@ export type { ShowdeckUI, ShowdeckUIAdapter, IconName, NavItem, Column, Tone } f
 export type {
   Renderer,
   RendererFactory,
+  RendererOptions,
   RenderContext,
   PreviewEvent,
   PreviewWrapperProps,

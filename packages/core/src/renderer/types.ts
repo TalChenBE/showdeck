@@ -29,10 +29,21 @@ export interface Renderer<M = unknown> {
   mount(el: HTMLElement, mod: M, ctx: RenderContext): void | Promise<void>;
   /** Control values changed. */
   update(props: Record<string, unknown>): void;
+  /**
+   * Theme or direction changed. Optional: when missing, the preview only updates `data-theme` and
+   * `dir` on `<html>`. (Addition to the spec: React wrappers need a re-render.)
+   */
+  setEnv?(env: { theme: string; dir: Direction }): void;
   unmount(): void;
 }
 
-export type RendererFactory<M = unknown> = () => Renderer<M>;
+export interface RendererOptions {
+  /** Wrapper component for this kind (the default export of `preview.wrappers[kind]`). */
+  wrapper?: unknown;
+}
+
+/** Creates one renderer instance, for one mount. */
+export type RendererFactory<M = unknown> = (options?: RendererOptions) => Renderer<M>;
 
 /** Props of the component in `preview.wrappers.react`, e.g. the design system's ThemeProvider. */
 export interface PreviewWrapperProps {
