@@ -207,7 +207,10 @@ export function showdeck(options: ShowdeckPluginOptions = {}): PluginOption[] {
             res.end();
             return;
           }
-          if (!req.headers.accept?.includes('text/html')) {
+          // Routes are served to browsers (Accept: text/html); the two documents to anything,
+          // so health checks and curl see the site.
+          const isDocument = ['/', '/index.html', '/preview.html'].includes(url.pathname);
+          if (!isDocument && !req.headers.accept?.includes('text/html')) {
             next();
             return;
           }
