@@ -320,3 +320,18 @@ CI gets an `e2e` job that uses the Playwright container image.
 | E2E "every example renders" passes | CI e2e job green |
 
 At the end of the phase I'll stop and write a report: what was built, any deviations from the spec, and open questions.
+
+### Phase 1 result: deviations from the plan
+
+| Area | Plan / spec | What was built, and why |
+| --- | --- | --- |
+| Router | React Router (version open) | React Router 7: supports React 18.2+ and 19, as requested. |
+| MDX | `@mdx-js/react` provider | Removed. MDX components are passed through the `components` prop, which avoids a second provider instance when the user's tree resolves another copy. `@types/mdx` added for types. |
+| Virtual modules | one module for decks and docs | Split into `loaders`, `docs` and `sources`, so a deck edit does not reload docs pages and the code panel refreshes on its own. |
+| Build output | `.showdeck/` build folder | Not needed: the documents are virtual Rollup inputs. `.showdeck/` only holds the generated decks tsconfig. |
+| Fast Refresh | (not covered) | Decks are excluded from Fast Refresh: they export `meta`/`controls` next to the component, which makes Fast Refresh fall back to a full page reload. The loaders module accepts deck updates instead and remounts only that preview. |
+| Same-named variants | "list them in `files`" | `showdeck tsconfig` writes `.showdeck/tsconfig.decks.json` listing every deck. |
+| UI interface | spec list | `label` added to `NavTree` and `Tabs` (accessible names). Callback props are function-typed properties rather than methods (lint `unbound-method`). |
+| Renderer interface | `mount / update / unmount` | Optional `setEnv(theme, dir)`: React wrappers need a re-render when the theme changes. |
+| Dev server | documents served to `Accept: text/html` | `/`, `/index.html` and `/preview.html` are served to any client, so health checks (Playwright `webServer`, curl) see the site. |
+| E2E copy test | compare the system clipboard | Records what the shell passes to `navigator.clipboard.writeText`: the system clipboard needs a focused document, which parallel headless workers don't reliably have. |
