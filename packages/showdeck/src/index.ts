@@ -1,0 +1,18 @@
+/**
+ * The public entry point. Users install `showdeck` only; the `@showdeck/*` packages are internal.
+ */
+export { defineConfig } from '@showdeck/core';
+export type {
+  ShowdeckConfig,
+  ProductConfig,
+  PreviewConfig,
+  LiveConfig,
+  ExampleMeta,
+  ControlsSchema,
+  ControlDefinition,
+  Control,
+  ControlBinding,
+  ShowdeckUI,
+  ShowdeckUIAdapter,
+  PreviewWrapperProps,
+} from '@showdeck/core';

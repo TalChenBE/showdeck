@@ -1,0 +1,16 @@
+{
+  "name": "@showdeck/vite-plugin",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Discovery, virtual modules, MDX and metadata extraction.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@showdeck/core": "workspace:*"
+  }
+}

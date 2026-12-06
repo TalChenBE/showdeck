@@ -1,0 +1,16 @@
+{
+  "name": "@showdeck/live",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Live editor: CodeMirror, transform, runner.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@showdeck/core": "workspace:*"
+  }
+}

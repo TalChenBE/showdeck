@@ -1,0 +1,17 @@
+{
+  "name": "@showdeck/app",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The React site shell and the preview document.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@showdeck/core": "workspace:*",
+    "@showdeck/renderers": "workspace:*"
+  }
+}
