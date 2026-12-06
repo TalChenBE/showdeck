@@ -1,6 +1,27 @@
 # Showdeck: implementation plan (Phases 0 and 1)
 
-Status: **waiting for approval**. No code is written until this plan is approved (spec, working rule 1).
+Status: **approved** (Dec 6, 2026), with the adjustments below. Phase 0 done; Phase 1 next.
+
+## Approved decisions
+
+These override anything later in this document that disagrees.
+
+| # | Decision |
+| --- | --- |
+| A | Iframes load `preview.html?p=<product>&c=<component>&d=<deck>` (plus `v`, `embed`, `theme`, `dir`). The live runner is `preview.html?live=1`. `/preview/…` is a **dev-only** alias. |
+| B | The product is part of the routes: `/dev/:product/:component/:deck` and the `p` preview param. Ids only need to be unique within a product. |
+| C | `meta` and `controls` are read statically. Anything that isn't a plain object literal fails with an error that names the file, the export and what to change. The rule is documented in the `core` README. |
+| D | `live.modules` takes a list of names, **or** a map from name to browser specifier: `{ '@org/ds': '@org/ds/dist/index.js' }`. |
+| E | All listed dependencies are approved. Globbing uses `tinyglobby` only (no `picomatch`): watcher events trigger a rescan. |
+| F | A separate **`showdeck`** package holds the `showdeck dev \| build \| preview` CLI. It is the one package users install, and it re-exports `defineConfig`. `@showdeck/*` packages are internal. |
+| — | Every default in 1.2 is accepted. The docs describe the preview iframe as **isolation**, never as a sandbox. |
+
+Found during Phase 0:
+
+- **Same-named `.ts`/`.tsx` variants are invisible to TypeScript.** When `Basic.decks.ts` and `Basic.decks.tsx` sit in one folder, `include` expansion keeps only the `.ts` file, so the React variant is never typechecked or linted. The fixture lists the file in `files` for now. Phase 1 adds a generated `.showdeck/tsconfig.decks.json` that lists every deck explicitly, so consumers don't have to.
+- **The default UI reaches the shell through `virtual:showdeck/ui`** (it merges `ui-default` with the consumer's adapter), so `packages/app` never imports `@showdeck/ui-default`. ESLint enforces this.
+
+Toolchain versions are constrained by peer ranges: TypeScript 6.0 (typescript-eslint needs < 6.1), ESLint 9 (jsx-a11y doesn't support 10 yet), Vite 8, Vitest 5, and `@playwright/test` 1.63.0 to match the preinstalled browser.
 
 This document has three parts:
 
@@ -230,12 +251,10 @@ Unit tests need a DOM, so I'd use `happy-dom` as a **dev** dependency for Vitest
 ### `packages/app`
 
 ```
-bin/showdeck.js              # dev | build | preview → src/cli.ts
-src/cli.ts                   # createServer / build / preview with the plugin, root = cwd
 html/index.html              # shell entry → /@showdeck/app/src/shell/main.tsx
 html/preview.html            # preview entry → src/preview/main.ts (no React here)
 src/shell/main.tsx           # data router, UIProvider ({...defaultUI, ...customUI}), MDXProvider
-src/shell/routes.tsx         # /, /:product, /:product/:component, /pages/*, /dev, /dev/:product/:component/:example
+src/shell/routes.tsx         # /, /:product, /:product/:component, /pages/*, /dev, /dev/:product/:component/:deck
 src/shell/ui-context.tsx     # useUI()
 src/shell/pages/DevPage.tsx         # NavTree sidebar of every component/deck + canvas
 src/shell/pages/ComponentPage.tsx   # lazy MDX loader or generated page
@@ -249,6 +268,14 @@ src/shell/styles/shell.css   # layout only, --sd-* tokens only, logical properti
 src/preview/main.ts          # run setup → read query → load module → pick renderer → wrap → mount → report
 src/preview/bridge.ts        # child side: ready, resize (ResizeObserver on #root), error, set-env/set-props
 src/preview/env.ts           # data-theme + dir on <html>; React wrapper resolution
+```
+
+### `packages/showdeck` (decision F)
+
+```
+bin/showdeck.js              # → dist/cli.js
+src/cli.ts                   # cac: dev | build | preview; createServer / build / preview with the plugin, root = cwd
+src/index.ts                 # re-exports defineConfig and the public types from @showdeck/core
 ```
 
 ### `packages/ui-default`
