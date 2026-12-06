@@ -46,6 +46,7 @@ export default tseslint.config(
       '**/.showdeck/**',
       '**/test-results/**',
       '**/playwright-report/**',
+      '**/dist-e2e/**',
     ],
   },
   js.configs.recommended,
