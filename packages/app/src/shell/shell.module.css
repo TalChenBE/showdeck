@@ -1,0 +1,131 @@
+/* Shell layout. --sd-* tokens and logical properties only. */
+.contents {
+  display: contents;
+}
+.brand {
+  font-weight: 700;
+  font-size: var(--sd-font-size-md);
+  color: var(--sd-color-text);
+  text-decoration: none;
+}
+.headerNav {
+  display: flex;
+  gap: var(--sd-space-4);
+  margin-inline-start: auto;
+  align-items: center;
+  font-size: var(--sd-font-size-sm);
+}
+.page {
+  max-inline-size: 64rem;
+  display: grid;
+  gap: var(--sd-space-5);
+}
+.pageHeader {
+  display: grid;
+  gap: var(--sd-space-2);
+}
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sd-space-3);
+  flex-wrap: wrap;
+}
+.title {
+  margin: 0;
+  font-size: var(--sd-font-size-2xl);
+  line-height: 1.2;
+}
+.summary {
+  margin: 0;
+  color: var(--sd-color-muted);
+  font-size: var(--sd-font-size-lg);
+}
+.prose {
+  display: grid;
+  gap: var(--sd-space-4);
+}
+.prose > :where(h2, h3, h4) {
+  margin-block: var(--sd-space-4) 0;
+}
+.prose > :where(p, ul, ol) {
+  margin: 0;
+}
+.example {
+  display: grid;
+  gap: var(--sd-space-2);
+}
+.exampleHeader {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sd-space-3);
+  flex-wrap: wrap;
+}
+.exampleTitle {
+  margin: 0;
+  font-size: var(--sd-font-size-lg);
+}
+.exampleDescription {
+  margin: 0;
+  color: var(--sd-color-muted);
+  font-size: var(--sd-font-size-sm);
+}
+.exampleActions {
+  margin-inline-start: auto;
+  font-size: var(--sd-font-size-sm);
+}
+.frame {
+  position: relative;
+  border: 1px solid var(--sd-color-border);
+  border-radius: var(--sd-radius-md);
+  overflow: hidden;
+  background: var(--sd-color-bg);
+}
+.frameHero {
+  border-radius: var(--sd-radius-lg);
+  box-shadow: var(--sd-shadow-sm);
+}
+.frame iframe {
+  display: block;
+  inline-size: 100%;
+  border: 0;
+}
+.frameError {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: var(--sd-space-3);
+  background: var(--sd-color-bg);
+}
+.code {
+  position: relative;
+}
+.copy {
+  position: absolute;
+  inset-block-start: var(--sd-space-2);
+  inset-inline-end: var(--sd-space-2);
+}
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--sd-space-4);
+}
+.muted {
+  color: var(--sd-color-muted);
+  margin: 0;
+  font-size: var(--sd-font-size-sm);
+}
+.devCanvas {
+  display: grid;
+  gap: var(--sd-space-3);
+}
+.devCanvas .frame {
+  min-block-size: 12rem;
+}

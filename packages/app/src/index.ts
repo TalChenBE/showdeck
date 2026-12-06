@@ -1,2 +1,2 @@
-// @showdeck/app: implemented in Phase 1. See PLAN.md.
+// @showdeck/app is internal: its entry points are wired by @showdeck/vite-plugin.
 export {};

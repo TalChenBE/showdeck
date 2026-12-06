@@ -1,0 +1,13 @@
+/* Global shell resets. Everything else lives in shell.module.css and the UI adapter. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--sd-color-bg);
+  color: var(--sd-color-text);
+  font-family: var(--sd-font-sans);
+}

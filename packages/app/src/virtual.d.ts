@@ -1,0 +1,46 @@
+/// <reference types="vite/client" />
+/* eslint-disable @typescript-eslint/consistent-type-imports -- a top-level import would turn these declarations into augmentations */
+
+declare module 'virtual:showdeck/config' {
+  const config: import('@showdeck/core').ClientConfig;
+  export default config;
+}
+declare module 'virtual:showdeck/manifest' {
+  const manifest: import('@showdeck/core').Manifest;
+  export default manifest;
+}
+declare module 'virtual:showdeck/loaders' {
+  export const decks: Record<string, () => Promise<unknown>>;
+}
+declare module 'virtual:showdeck/docs' {
+  export interface DocsModule {
+    default: import('react').ComponentType<{
+      components?: Record<string, import('react').ComponentType<never> | string>;
+    }>;
+    frontmatter?: Record<string, unknown>;
+  }
+  export const docs: Record<string, () => Promise<DocsModule>>;
+}
+declare module 'virtual:showdeck/sources' {
+  export const sources: Record<string, () => Promise<string>>;
+}
+declare module 'virtual:showdeck/api' {
+  const api: Record<string, import('@showdeck/core').ComponentApi>;
+  export default api;
+}
+declare module 'virtual:showdeck/ui' {
+  const ui: import('@showdeck/core').ShowdeckUI;
+  export default ui;
+}
+declare module 'virtual:showdeck/mdx-components' {
+  const components: Record<string, import('react').ComponentType<never>>;
+  export default components;
+}
+declare module 'virtual:showdeck/preview-setup' {}
+declare module 'virtual:showdeck/wrappers' {
+  export const wrappers: { react?: () => Promise<unknown> };
+}
+declare module '*.module.css' {
+  const classes: Record<string, string>;
+  export default classes;
+}

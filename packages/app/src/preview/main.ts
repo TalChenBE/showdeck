@@ -1,0 +1,181 @@
+/**
+ * The preview document (preview.html). Runs inside every preview iframe: loads the setup module,
+ * then one deck variant, and mounts it with the renderer for its kind. Never assumes React.
+ */
+import config from 'virtual:showdeck/config';
+import manifest from 'virtual:showdeck/manifest';
+import { decks } from 'virtual:showdeck/loaders';
+import { wrappers } from 'virtual:showdeck/wrappers';
+import { parsePreviewParams, type Direction, type ErrorPhase, type Renderer } from '@showdeck/core';
+import { loadRenderer } from '@showdeck/renderers';
+import { createPreviewBridge } from './bridge.ts';
+import './preview.css';
+
+const PREVIEW_RELOAD_EVENT = 'showdeck:preview-reload';
+const DECK_UPDATED_EVENT = 'showdeck:deck-updated';
+let currentVariantKey: string | undefined;
+
+const html = document.documentElement;
+const root = document.getElementById('root') as HTMLElement;
+const params = parsePreviewParams(location.search);
+const bridge = createPreviewBridge(params?.frameId);
+let renderer: Renderer | undefined;
+
+performance.setResourceTimingBufferSize(10_000);
+
+function setState(state: 'loading' | 'ready' | 'error'): void {
+  html.dataset['showdeckState'] = state;
+}
+
+function applyEnv(theme: string, dir: Direction): void {
+  html.dataset['theme'] = theme;
+  html.dir = dir;
+}
+
+function fail(phase: ErrorPhase, error: unknown): void {
+  const err = error instanceof Error ? error : new Error(String(error));
+  setState('error');
+  const box = document.createElement('pre');
+  box.className = 'sd-preview-error';
+  box.setAttribute('role', 'alert');
+  box.textContent = `${phase === 'load' ? 'Could not load this example' : 'This example threw an error'}:\n${err.message}`;
+  root.replaceChildren(box);
+  const payload: { message: string; stack?: string; phase: ErrorPhase } = {
+    message: err.message,
+    phase,
+  };
+  if (err.stack) payload.stack = err.stack;
+  bridge.send({ type: 'error', payload });
+}
+
+window.addEventListener('error', (e) => {
+  bridge.send({ type: 'error', payload: { message: e.message, phase: 'runtime' } });
+});
+window.addEventListener('unhandledrejection', (e) => {
+  const reason: unknown = e.reason;
+  bridge.send({
+    type: 'error',
+    payload: {
+      message: reason instanceof Error ? reason.message : String(reason),
+      phase: 'runtime',
+    },
+  });
+});
+
+function observeHeight(): void {
+  let last = -1;
+  new ResizeObserver(() => {
+    const height = Math.ceil(root.getBoundingClientRect().height);
+    if (height === last) return;
+    last = height;
+    bridge.send({ type: 'resize', payload: { height } });
+  }).observe(root);
+}
+
+function defaultProps(
+  controls: Record<string, { default?: unknown }> | undefined,
+): Record<string, unknown> {
+  const props: Record<string, unknown> = {};
+  for (const [name, c] of Object.entries(controls ?? {})) {
+    if (c.default !== undefined) props[name] = c.default;
+  }
+  return props;
+}
+
+async function main(): Promise<void> {
+  if (new URLSearchParams(location.search).get('live') === '1') {
+    root.textContent = 'The live editor runner is not available yet.';
+    setState('ready');
+    return;
+  }
+  if (!params) {
+    fail(
+      'load',
+      new Error(
+        'Missing preview parameters. Expected preview.html?p=<product>&c=<component>&d=<deck>.',
+      ),
+    );
+    return;
+  }
+  const deck = manifest.examples[`${params.product}/${params.component}/${params.deck}`];
+  if (!deck) {
+    fail('load', new Error(`Unknown deck "${params.product}/${params.component}/${params.deck}".`));
+    return;
+  }
+  const variant = deck.variants.find((v) => v.kind === params.variant) ?? deck.variants[0];
+  if (!variant) {
+    fail('load', new Error(`Deck "${deck.key}" has no variants.`));
+    return;
+  }
+  const theme = params.theme ?? config.preview.themes[0] ?? 'light';
+  const dir = params.dir ?? config.preview.directions[0] ?? 'ltr';
+  applyEnv(theme, dir);
+  document.title = `${deck.title} · ${config.title}`;
+
+  let mod: unknown;
+  let factory: Awaited<ReturnType<typeof loadRenderer>>;
+  let wrapper: unknown;
+  try {
+    await import('virtual:showdeck/preview-setup');
+    const load = decks[variant.key];
+    if (!load) throw new Error(`No loader for "${variant.key}".`);
+    [mod, factory, wrapper] = await Promise.all([
+      load(),
+      loadRenderer(variant.kind),
+      variant.kind === 'react' && wrappers.react ? wrappers.react() : Promise.resolve(undefined),
+    ]);
+  } catch (e) {
+    fail('load', e);
+    return;
+  }
+
+  currentVariantKey = variant.key;
+  try {
+    renderer = factory(wrapper ? { wrapper } : {});
+    const ctx = {
+      props: defaultProps(variant.controls),
+      theme,
+      dir,
+      emit: (event: { name: string; detail?: unknown; time: number }) => {
+        bridge.send({ type: 'event', payload: event });
+      },
+      ...(variant.controls ? { bindings: variant.controls } : {}),
+    };
+    await renderer.mount(root, mod, ctx);
+  } catch (e) {
+    fail('runtime', e);
+    return;
+  }
+
+  bridge.on('set-env', ({ theme: t, dir: d }) => {
+    applyEnv(t, d);
+    renderer?.setEnv?.({ theme: t, dir: d });
+  });
+  bridge.on('set-props', (props) => {
+    renderer?.update(props);
+  });
+  observeHeight();
+  setState('ready');
+  bridge.send({ type: 'ready' });
+}
+
+if (import.meta.hot) {
+  // Sent by the plugin when a module only previews use changes: reload if this preview loaded it.
+  import.meta.hot.on(PREVIEW_RELOAD_EVENT, (data: { urls: string[] }) => {
+    const loaded = performance
+      .getEntriesByType('resource')
+      .map((entry) => new URL(entry.name).pathname);
+    const hit = data.urls.some((url) => {
+      const path = url.split('?')[0] ?? url;
+      return loaded.some((p) => p.endsWith(path));
+    });
+    if (hit) location.reload();
+  });
+  // Sent by the deck loaders when an updated deck could not hot-swap in place.
+  window.addEventListener(DECK_UPDATED_EVENT, (e) => {
+    const keys = (e as CustomEvent<string[]>).detail;
+    if (currentVariantKey && keys.includes(currentVariantKey)) location.reload();
+  });
+}
+
+void main();
