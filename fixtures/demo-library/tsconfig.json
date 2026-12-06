@@ -4,8 +4,8 @@
     "types": []
   },
   "include": ["src", "showdeck", "showdeck.config.ts"],
-  // TypeScript skips `X.tsx` during `include` expansion when `X.ts` exists in the same folder,
-  // which is exactly what deck variants look like (Basic.decks.ts + Basic.decks.tsx).
-  // Explicit `files` entries are always included.
+  // TypeScript skips `X.tsx` during `include` expansion when `X.ts` sits next to it, which is
+  // what deck variants look like. `showdeck tsconfig` generates a config that lists every deck for
+  // `tsc`; ESLint's project service needs a static entry, hence this one.
   "files": ["src/components/Toggle/decks/Basic.decks.tsx"]
 }

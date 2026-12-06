@@ -8,6 +8,9 @@
     "typecheck": "tsc -p ."
   },
   "devDependencies": {
-    "@playwright/test": "1.63.0"
+    "@playwright/test": "1.63.0",
+    "@showdeck/core": "workspace:*",
+    "@showdeck/vite-plugin": "workspace:*",
+    "@types/node": "^24.19.4"
   }
 }
