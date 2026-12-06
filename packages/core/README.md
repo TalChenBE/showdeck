@@ -45,6 +45,21 @@ live: { modules: ['react', '@org/design-system'] }
 live: { modules: { react: 'react', '@org/ds': '@org/ds/dist/index.js' } }
 ```
 
+## Preview URLs
+
+```ts
+previewUrl('/docs/', { product: 'ds', component: 'button', deck: 'basic', variant: 'react' });
+// '/docs/preview.html?p=ds&c=button&d=basic&v=react'
+parsePreviewParams('?p=ds&c=button&d=basic'); // { product, component, deck } or undefined
+```
+
+Optional params: `variant` (`v`), `frameId` (`f`), `embed`, `theme`, `dir`.
+
+## Validating deck metadata
+
+`validateExampleMeta(value)` and `validateControls(value)` check what static reading produced.
+Both return `{ ok: true, value }` or `{ ok: false, issues }` (one readable line per problem).
+
 ## Decks and the id rules
 
 A **deck** is one example file. Discovery is by suffix only:
@@ -99,7 +114,8 @@ decks, put the same exports in a sidecar file next to it: `Range.decks.html` →
 
 When `Basic.decks.ts` and `Basic.decks.tsx` sit in the same folder, TypeScript's `include`
 expansion keeps only the `.ts` file, so the `.tsx` variant is never typechecked. List such files
-in `files` in your tsconfig. Showdeck will generate a tsconfig that does this for you (planned).
+in `files` in your tsconfig, or run `showdeck tsconfig`, which generates
+`.showdeck/tsconfig.decks.json` listing every deck.
 
 ## Other types
 
