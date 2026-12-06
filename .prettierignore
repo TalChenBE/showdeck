@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+**/dist
+**/.showdeck
+**/custom-elements.json
+test-results
+playwright-report
+PLAN.md

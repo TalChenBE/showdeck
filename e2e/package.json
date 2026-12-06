@@ -1,0 +1,13 @@
+{
+  "name": "@showdeck/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test --trace off --pass-with-no-tests",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
