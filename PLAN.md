@@ -1,6 +1,6 @@
-# Showdeck: implementation plan (Phases 0 and 1)
+# Showdeck: implementation plan (Phases 0, 1 and 1.5)
 
-Status: **approved** (Dec 6, 2026), with the adjustments below. Phase 0 done; Phase 1 next.
+Status: Phases 0 and 1 **done**. Phase 1.5 (framework plugins, [section 4](#4-phase-15-framework-plugins)) **proposed** Dec 8, 2026, waiting for approval.
 
 ## Approved decisions
 
@@ -13,7 +13,8 @@ These override anything later in this document that disagrees.
 | C | `meta` and `controls` are read statically. Anything that isn't a plain object literal fails with an error that names the file, the export and what to change. The rule is documented in the `core` README. |
 | D | `live.modules` takes a list of names, **or** a map from name to browser specifier: `{ '@org/ds': '@org/ds/dist/index.js' }`. |
 | E | All listed dependencies are approved. Globbing uses `tinyglobby` only (no `picomatch`): watcher events trigger a rescan. |
-| F | A separate **`showdeck`** package holds the `showdeck dev \| build \| preview` CLI. It is the one package users install, and it re-exports `defineConfig`. `@showdeck/*` packages are internal. |
+| F | A separate **`showdeck`** package holds the `showdeck dev \| build \| preview` CLI and re-exports `defineConfig`. **Amended Dec 8:** users install `showdeck` plus one `@showdeck/*-plugin` package per framework they use (see G). Other `@showdeck/*` packages are internal. |
+| G | **Dec 8.** Frameworks are plugins. Each framework is an opt-in package named `@showdeck/<name>-plugin`: `@showdeck/react-plugin` (React 18.2+ and 19, one package) and `@showdeck/html-plugin`. The shell ships prebuilt with its own React, so it no longer depends on the user's. The order of `plugins` in the config is the framework-tab order; the first is the default tab unless the config says otherwise. Replaces the fixed `renderers` list (D3 keeps its idea: adapters by file kind, now provided by plugins). |
 | — | Every default in 1.2 is accepted. The docs describe the preview iframe as **isolation**, never as a sandbox. |
 
 Found during Phase 0:
@@ -335,3 +336,143 @@ At the end of the phase I'll stop and write a report: what was built, any deviat
 | Renderer interface | `mount / update / unmount` | Optional `setEnv(theme, dir)`: React wrappers need a re-render when the theme changes. |
 | Dev server | documents served to `Accept: text/html` | `/`, `/index.html` and `/preview.html` are served to any client, so health checks (Playwright `webServer`, curl) see the site. |
 | E2E copy test | compare the system clipboard | Records what the shell passes to `navigator.clipboard.writeText`: the system clipboard needs a focused document, which parallel headless workers don't reliably have. |
+
+
+---
+
+## 4. Phase 1.5: Framework plugins
+
+Goal: no framework is built into Showdeck. A user lists the framework plugins they use; each
+plugin brings its deck file kinds, its preview renderer and its build setup. Phase 2 (controls),
+3 (API tables) and 4 (live editing) then extend the plugin interface instead of a hard-coded
+switch.
+
+### Config
+
+```ts
+import { defineConfig } from 'showdeck';
+import react from '@showdeck/react-plugin';
+import html from '@showdeck/html-plugin';
+
+export default defineConfig({
+  plugins: [react(), html()], // tab order; react is the default tab
+  defaultKind: 'html', // optional: overrides "first plugin's first kind"
+  products: [/* … */],
+});
+```
+
+- `plugins` is required, with at least one framework plugin. An empty or missing list fails with
+  `plugins: add at least one framework plugin, e.g. html() from @showdeck/html-plugin`.
+- Two plugins claiming the same suffix or kind fail validation, naming both.
+- `defaultKind` must be a kind some plugin provides ("did you mean" hint otherwise).
+- `<Example variant="…">` still overrides per example.
+- `renderers` is removed: one clear error points to `plugins`.
+
+### The plugin interface (`@showdeck/core`, marked experimental until Phase 4)
+
+```ts
+interface ShowdeckPlugin {
+  name: string; // 'react'
+  kinds: DeckKind[];
+  /** Vite plugins this framework needs, e.g. @vitejs/plugin-react. Node side only. */
+  vite?: (ctx: { command: 'serve' | 'build' }) => PluginOption[];
+  /** Bare imports to prebundle for previews, e.g. ['react', 'react-dom/client']. */
+  optimizeDeps?: string[];
+}
+
+interface DeckKind {
+  kind: string; // 'react'; unique across plugins, used in keys and `?v=`
+  suffix: string; // '.decks.tsx'
+  label: string; // tab label: 'React'
+  language: string; // code panel hint: 'tsx'
+  /** Module that default-exports a RendererFactory. Runs in the preview document only. */
+  renderer: string; // '@showdeck/react-plugin/renderer'
+  /** Static meta lives in a sidecar (`X.meta.ts`) instead of the deck itself. */
+  metaSidecar?: boolean; // true for .decks.html
+  /** Turns the deck file into a module the renderer understands (the HTML deck splitter). */
+  load?: (file: string, code: string) => string | undefined;
+}
+```
+
+Later phases add optional members (`controls`, `api`, `live`). Phase 1.5 adds only what the
+current features use.
+
+### Packages after the change
+
+| Package | Change |
+| --- | --- |
+| `@showdeck/core` | Adds `ShowdeckPlugin`, `DeckKind`, `plugins`, `defaultKind`. Kind ids and suffixes stop being hard-coded: `kindFromFile` etc. take the registered kinds. |
+| `@showdeck/react-plugin` (new) | `react()` registers `.decks.tsx` and `@vitejs/plugin-react` (with decks excluded from Fast Refresh). `./renderer` is today's React renderer. Peer `react ^18.2.0 \|\| ^19.0.0`, which is the user's React. |
+| `@showdeck/html-plugin` (new) | `html()` registers `.decks.html` (sidecar meta, the deck splitter, `?showdeck-script` modules) and `.decks.ts` (label "TypeScript"). Renderers plus `applyToElement` / `findTarget`. No React dependency. |
+| `@showdeck/renderers` | Removed; its code moves into the two plugins. |
+| `@showdeck/vite-plugin` | Framework-free. Builds the kind registry from `plugins`, adds each plugin's Vite plugins, and emits `virtual:showdeck/renderers` (kind → `() => import(renderer)`). The HTML-deck `load` hook moves into the html plugin. Drops `dedupe` and `@vitejs/plugin-react`. |
+| `@showdeck/app` | The shell is **prebuilt** (see below). The preview stays source-served: it loads renderers through the virtual module, never by name. |
+| `showdeck` | Unchanged API. Does not depend on any plugin. |
+
+### Prebuilt shell with its own React
+
+The shell (`index.html`) and the previews (`preview.html`) are separate documents, so they can
+run different Reacts. The plan:
+
+1. `@showdeck/app` gets a build step (Vite library mode) that emits `dist/shell/*.js` with
+   React 19, react-dom, React Router and `ui-default` bundled in. The `virtual:showdeck/*` imports
+   stay external and are resolved by the plugin at serve/build time.
+2. The bundle also exposes its React as entries: `react`, `react/jsx-runtime`, `react-dom`.
+3. Modules that run in the shell document and come from the user (MDX docs pages, the `ui`
+   adapter, `mdxComponents`) resolve `react` and `react/jsx-runtime` to those entries. MDX gets
+   this through `jsxImportSource`. The `ui` adapter and `mdxComponents` get it through a
+   `resolveId` rule keyed on the shell-side virtual modules that import them.
+4. Everything in the preview document resolves `react` normally, to the user's copy (React
+   plugin only).
+
+Consequences:
+
+- A user without React (html plugin only) needs no React installed.
+- A user on React 18 gets a React 19 shell and React 18 previews.
+- Working on Showdeck itself needs `pnpm --filter @showdeck/app build` before dev or e2e. A
+  `predev` / `pree2e` script runs it, and CI builds it once.
+
+**Risk, checked first:** a user file imported by both documents (for example a design-system
+component used in the `ui` adapter and in decks) is one module in Vite's graph, so it can't
+resolve `react` two ways. Step 1 is a spike, like the single-React check in Phase 1:
+
+- If keying on the importer is reliable in dev and build, shared files are documented as "uses
+  the shell's React when imported from the shell".
+- If it isn't, the fallback is to suffix shell-side user imports with a query (`?showdeck-shell`)
+  so the shared file gets two module instances.
+
+I'll report which one before building on it.
+
+### Fixtures and tests
+
+- `fixtures/demo-library`: `plugins: [html(), react()]`. The existing unit and e2e suites must
+  pass unchanged, apart from config-related edits.
+- New `fixtures/react18`: one React component on React 18.3 with the react plugin. E2E: every
+  example renders in dev and build, and the shell runs React 19 (checked via `React.version` in
+  each document). This answers the open "React 18 in CI" question.
+- New `fixtures/html-only`: one Web Component, html plugin only, **no React in its
+  dependencies**. E2E: dev and build render, and no React chunk is loaded by a preview.
+- Unit: a test-only plugin with a made-up kind (`.decks.txt`, a renderer that sets
+  `textContent`) goes through discovery, the manifest and a mount. This proves a third party can
+  add a framework without touching Showdeck.
+- Config validation: missing `plugins`, duplicate kind or suffix, unknown `defaultKind`, and the
+  old `renderers` key.
+
+### Order of work
+
+1. Spike: two Reacts (prebuilt shell plus the user's React) in dev and build. Report.
+2. Core: plugin types, `plugins` / `defaultKind` config, kind registry instead of fixed kinds.
+3. Move the renderers into `html-plugin` and `react-plugin`. Delete `@showdeck/renderers`.
+4. Vite plugin: kind registry, plugin Vite plugins, `virtual:showdeck/renderers`.
+5. Prebuilt shell.
+6. Fixtures `react18` and `html-only`, and the e2e projects for them. Run CI for all three.
+7. READMEs (a "Writing a framework plugin" section in core), PLAN deviations, then stop with a
+   report.
+
+### Phase 1.5 done when
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm e2e` pass, with e2e covering all three
+  fixtures in dev and build.
+- Only `react-plugin` has React as a peer dependency. `app` and `ui-default` bundle their own
+  React into the prebuilt shell.
+- `fixtures/html-only` has no `react` in its dependency tree.
