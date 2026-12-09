@@ -2,6 +2,8 @@
  * The default Showdeck UI adapter: plain React and CSS modules, styled only with --sd-* tokens.
  * Accessible (labels, focus rings, keyboard navigation in NavTree and Tabs) and RTL-safe.
  */
+// The default tokens: part of the prebuilt shell's stylesheet.
+import './tokens.css';
 import type { ShowdeckUI } from '@showdeck/core';
 import {
   AppShell,
