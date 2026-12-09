@@ -3,7 +3,6 @@ export { defineConfig } from './config/define.ts';
 export {
   validateConfig,
   resolvePath,
-  DEFAULT_RENDERERS,
   DEFAULT_THEMES,
   DEFAULT_DIRECTIONS,
   DEFAULT_VIEWPORTS,
@@ -21,6 +20,10 @@ export type {
   ResolvedProductConfig,
 } from './config/types.ts';
 export type { ClientConfig } from './config/client.ts';
+
+// Framework plugins
+export type { DeckKind, KindRegistry, ShowdeckPlugin } from './plugin/types.ts';
+export { SHELL_QUERY } from './plugin/types.ts';
 export { validateExampleMeta, validateControls } from './content/validate.ts';
 export type { ValidationResult } from './content/validate.ts';
 export { previewUrl, parsePreviewParams, PREVIEW_DOCUMENT } from './preview-url.ts';
@@ -28,7 +31,6 @@ export type { PreviewParams } from './preview-url.ts';
 
 // Content model
 export type {
-  BuiltinExampleKind,
   ExampleKind,
   Direction,
   ExampleMeta,
@@ -56,6 +58,7 @@ export {
   isDeckFile,
   isDocsFile,
   kindFromFile,
+  deckSuffixOf,
   deckIdFromFile,
   deckNameFromFile,
   metaSidecarFor,

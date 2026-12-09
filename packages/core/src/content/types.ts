@@ -3,11 +3,8 @@
  * Vite plugin builds from them. "Deck" and "example" mean the same thing.
  */
 
-/** Built-in deck kinds. Adapters for other kinds can be added later. */
-export type BuiltinExampleKind = 'html' | 'react' | 'dom';
-
-/** A deck kind: one of the built-in kinds, or the kind of a custom renderer adapter. */
-export type ExampleKind = BuiltinExampleKind | (string & {});
+/** A deck kind, as registered by a framework plugin: `react`, `html`, `dom`. */
+export type ExampleKind = string;
 
 export type Direction = 'ltr' | 'rtl';
 
@@ -132,7 +129,7 @@ export interface DeckEntry {
   order?: number;
   draft: boolean;
   height: 'auto' | number;
-  /** Ordered by `config.renderers`. The first is the default tab. */
+  /** In plugin order (the framework-tab order). */
   variants: VariantEntry[];
 }
 

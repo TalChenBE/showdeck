@@ -1,4 +1,5 @@
-import type { BuiltinExampleKind, Direction } from '../content/types.ts';
+import type { Direction } from '../content/types.ts';
+import type { DeckKind, ShowdeckPlugin } from '../plugin/types.ts';
 import { toPosix } from '../content/ids.ts';
 import { ShowdeckConfigError, formatIssues } from './errors.ts';
 import {
@@ -8,11 +9,9 @@ import {
   metadataSchema,
   previewSchema,
   productSchema,
-  wrappersSchema,
 } from './schema.ts';
 import type { ResolvedConfig, ResolvedProductConfig } from './types.ts';
 
-export const DEFAULT_RENDERERS: readonly BuiltinExampleKind[] = ['html', 'react', 'dom'];
 export const DEFAULT_THEMES: readonly string[] = ['light'];
 export const DEFAULT_DIRECTIONS: readonly Direction[] = ['ltr', 'rtl'];
 export const DEFAULT_VIEWPORTS: Readonly<Record<string, number>> = {
@@ -33,8 +32,6 @@ function knownKeysAt(path: readonly PropertyKey[]): readonly string[] {
       return Object.keys(metadataSchema.shape);
     case 'preview':
       return Object.keys(previewSchema.shape);
-    case 'preview.wrappers':
-      return Object.keys(wrappersSchema.shape);
     case 'live':
       return Object.keys(liveSchema.shape);
     default:
@@ -93,6 +90,27 @@ export interface ValidateOptions {
  * Throws `ShowdeckConfigError` with one readable line per problem.
  */
 export function validateConfig(raw: unknown, options: ValidateOptions): ResolvedConfig {
+  if (typeof raw === 'object' && raw !== null && 'renderers' in raw) {
+    throw new ShowdeckConfigError(
+      [
+        'renderers: replaced by "plugins". Install a plugin per framework and list it, e.g. plugins: [react(), html()] with react from @showdeck/react-plugin and html from @showdeck/html-plugin',
+      ],
+      options.configFile,
+    );
+  }
+  const rawPlugins: unknown =
+    typeof raw === 'object' && raw !== null && 'plugins' in raw ? raw.plugins : [];
+  if (Array.isArray(rawPlugins)) {
+    const factories = rawPlugins.flatMap((p, i) => (typeof p === 'function' ? [i] : []));
+    if (factories.length > 0)
+      throw new ShowdeckConfigError(
+        factories.map(
+          (i) =>
+            `plugins[${String(i)}]: not a Showdeck plugin. Call the plugin factory: plugins: [react()], not [react]`,
+        ),
+        options.configFile,
+      );
+  }
   const result = configSchema.safeParse(raw);
   if (!result.success) {
     throw new ShowdeckConfigError(
@@ -100,11 +118,14 @@ export function validateConfig(raw: unknown, options: ValidateOptions): Resolved
       options.configFile,
     );
   }
-  return resolveConfig(result.data, options);
+  // Zod strips members it doesn't know; keep the user's own plugin objects.
+  const plugins = (raw as { plugins: ShowdeckPlugin[] }).plugins;
+  return resolveConfig(result.data, plugins, options);
 }
 
 function resolveConfig(
   config: ParsedConfig,
+  plugins: ShowdeckPlugin[],
   { root, configFile }: ValidateOptions,
 ): ResolvedConfig {
   const absRoot = resolvePath('/', root);
@@ -132,13 +153,18 @@ function resolveConfig(
     return product;
   });
 
+  const kinds = plugins.flatMap((plugin) =>
+    plugin.kinds.map((k: DeckKind) => ({ ...k, plugin: plugin.name })),
+  );
   const preview = config.preview ?? {};
   const resolved: ResolvedConfig = {
     root: absRoot,
     title: config.title,
     base: normalizeBase(config.base),
     products,
-    renderers: [...(config.renderers ?? DEFAULT_RENDERERS)],
+    plugins,
+    kinds,
+    defaultKind: config.defaultKind ?? kinds[0]?.kind ?? '',
     preview: {
       wrappers: {},
       themes: [...(preview.themes ?? DEFAULT_THEMES)],
@@ -150,8 +176,8 @@ function resolveConfig(
   };
   if (configFile !== undefined) resolved.configFile = toPosix(configFile);
   if (preview.setup) resolved.preview.setup = resolveModuleRef(absRoot, preview.setup);
-  if (preview.wrappers?.react)
-    resolved.preview.wrappers.react = resolveModuleRef(absRoot, preview.wrappers.react);
+  for (const [kind, ref] of Object.entries(preview.wrappers ?? {}))
+    resolved.preview.wrappers[kind] = resolveModuleRef(absRoot, ref);
   if (config.ui) resolved.ui = resolveModuleRef(absRoot, config.ui);
   if (config.tokens) resolved.tokens = resolveModuleRef(absRoot, config.tokens);
   if (config.pages) resolved.pages = resolvePath(absRoot, config.pages);

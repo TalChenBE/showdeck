@@ -1,11 +1,14 @@
-import type { BuiltinExampleKind, Direction } from '../content/types.ts';
+import type { Direction } from '../content/types.ts';
 
 /** The serializable part of the config, exposed to the browser as `virtual:showdeck/config`. */
 export interface ClientConfig {
   title: string;
   base: string;
   products: { id: string; name: string; summary?: string }[];
-  renderers: BuiltinExampleKind[];
+  /** Every configured deck kind, in framework-tab order. */
+  kinds: { kind: string; label: string; language: string }[];
+  /** The framework tab selected by default. */
+  defaultKind: string;
   preview: {
     themes: string[];
     directions: Direction[];

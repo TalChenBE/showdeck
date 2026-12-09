@@ -1,4 +1,5 @@
-import type { BuiltinExampleKind, Direction } from '../content/types.ts';
+import type { Direction } from '../content/types.ts';
+import type { KindRegistry, ShowdeckPlugin } from '../plugin/types.ts';
 
 export interface ProductMetadataConfig {
   /** Path to the product's `custom-elements.json`. */
@@ -18,8 +19,8 @@ export interface ProductConfig {
   name: string;
   summary?: string;
   /**
-   * Glob(s) of folders to search, relative to the config file. Decks (`*.decks.{html,tsx,ts}`)
-   * and docs pages (`*.docs.mdx`) are discovered anywhere below them.
+   * Glob(s) of folders to search, relative to the config file. Decks (`*.decks.<ext>`, for the
+   * extensions the configured plugins handle) and docs pages (`*.docs.mdx`) are discovered anywhere below them.
    */
   content: string | string[];
   metadata?: ProductMetadataConfig;
@@ -28,8 +29,11 @@ export interface ProductConfig {
 export interface PreviewConfig {
   /** Module run once in every preview iframe: register elements, load fonts and CSS. */
   setup?: string;
-  /** Wrapper component per kind, e.g. `{ react: './showdeck/ReactWrapper.tsx' }`. */
-  wrappers?: { react?: string };
+  /**
+   * Wrapper per deck kind, passed to that kind's renderer, e.g.
+   * `{ react: './showdeck/ReactWrapper.tsx' }`. Keys must be kinds of configured plugins.
+   */
+  wrappers?: Record<string, string>;
   /** Preview theme names. The first is the default. Default `['light']`. */
   themes?: string[];
   /** Default `['ltr', 'rtl']`. The first is the default. */
@@ -53,8 +57,13 @@ export interface ShowdeckConfig {
   /** Deploy base path. Default `/`. */
   base?: string;
   products: ProductConfig[];
-  /** Enabled renderers. Also the order of framework tabs. Default `['html', 'react', 'dom']`. */
-  renderers?: BuiltinExampleKind[];
+  /**
+   * Framework plugins, e.g. `[react(), html()]` from `@showdeck/react-plugin` and
+   * `@showdeck/html-plugin`. At least one. Their order is the framework-tab order.
+   */
+  plugins: ShowdeckPlugin[];
+  /** The framework tab selected by default. Default: the first kind of the first plugin. */
+  defaultKind?: string;
   preview?: PreviewConfig;
   live?: LiveConfig;
   /** Module whose default export is a (partial) `ShowdeckUI`. Default: `@showdeck/ui-default`. */
@@ -93,10 +102,14 @@ export interface ResolvedConfig {
   /** Always starts and ends with `/`. */
   base: string;
   products: ResolvedProductConfig[];
-  renderers: BuiltinExampleKind[];
+  plugins: ShowdeckPlugin[];
+  /** Every plugin's kinds, in tab order. */
+  kinds: KindRegistry;
+  defaultKind: string;
   preview: {
     setup?: string;
-    wrappers: { react?: string };
+    /** Kind → module reference (absolute path or package specifier). */
+    wrappers: Record<string, string>;
     themes: string[];
     directions: Direction[];
     viewports: Record<string, number>;

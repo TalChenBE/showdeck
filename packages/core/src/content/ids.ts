@@ -2,9 +2,10 @@
  * Discovery and id rules. Pure functions on paths, shared by the Vite plugin and the shell.
  * All paths use forward slashes; Windows paths are normalized first.
  */
-import type { BuiltinExampleKind } from './types.ts';
+import type { DeckKind } from '../plugin/types.ts';
 
-const DECK_FILE = /\.decks\.(html|tsx|ts)$/;
+/** `*.decks.<ext>`. Which extensions are handled depends on the configured plugins. */
+const DECK_FILE = /\.decks\.[a-z\d]+$/;
 const DOCS_FILE = /\.docs\.mdx$/;
 
 /** Folder name that marks "decks live here; the component is the parent folder". */
@@ -38,28 +39,30 @@ export function toKebab(name: string): string {
     .toLowerCase();
 }
 
-/** `Basic.decks.tsx` is a deck; `_fixtures.ts`, `Playground.meta.ts` and `x.d.ts` are not. */
+/**
+ * `Basic.decks.tsx` is a deck file; `_fixtures.ts`, `Playground.meta.ts` and `x.d.ts` are not.
+ * Whether a plugin handles it is a separate question: see `kindFromFile`.
+ */
 export function isDeckFile(path: string): boolean {
   return DECK_FILE.test(basename(path));
+}
+
+/** `Basic.decks.tsx` → `.decks.tsx`; `undefined` for any other file. */
+export function deckSuffixOf(path: string): string | undefined {
+  return DECK_FILE.exec(basename(path))?.[0];
 }
 
 export function isDocsFile(path: string): boolean {
   return DOCS_FILE.test(basename(path));
 }
 
-/** The deck kind for a deck file, or `undefined` for any other file. */
-export function kindFromFile(path: string): BuiltinExampleKind | undefined {
-  const match = DECK_FILE.exec(basename(path));
-  switch (match?.[1]) {
-    case 'html':
-      return 'html';
-    case 'tsx':
-      return 'react';
-    case 'ts':
-      return 'dom';
-    default:
-      return undefined;
-  }
+/** The registered kind for a deck file, or `undefined` when no plugin handles it. */
+export function kindFromFile<K extends Pick<DeckKind, 'suffix'>>(
+  path: string,
+  kinds: readonly K[],
+): K | undefined {
+  const suffix = deckSuffixOf(path);
+  return suffix === undefined ? undefined : kinds.find((k) => k.suffix === suffix);
 }
 
 /** `Basic.decks.html` → `basic`. Throws for files that are not decks. */
@@ -74,10 +77,9 @@ export function deckNameFromFile(path: string): string {
   return basename(path).replace(DECK_FILE, '');
 }
 
-/** The sidecar metadata file for an html deck: `Range.decks.html` → `Range.meta.ts`. */
+/** The sidecar metadata file of a deck: `Range.decks.html` → `Range.meta.ts`. */
 export function metaSidecarFor(deckPath: string): string {
-  const p = toPosix(deckPath);
-  return p.replace(/\.decks\.html$/, '.meta.ts');
+  return toPosix(deckPath).replace(DECK_FILE, '.meta.ts');
 }
 
 /**

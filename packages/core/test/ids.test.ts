@@ -7,11 +7,13 @@ import {
   isDeckFile,
   isDocsFile,
   kindFromFile,
+  deckSuffixOf,
   metaSidecarFor,
   titleFromName,
   toKebab,
   variantKey,
 } from '../src/index.ts';
+import { kinds } from './plugins.ts';
 
 describe('toKebab', () => {
   it.each([
@@ -38,7 +40,7 @@ describe('deck files', () => {
     ['src/x/decks/Range.decks.html', 'html'],
   ])('%s is a %s deck', (file, kind) => {
     expect(isDeckFile(file)).toBe(true);
-    expect(kindFromFile(file)).toBe(kind);
+    expect(kindFromFile(file, kinds)?.kind).toBe(kind);
   });
 
   it.each([
@@ -46,13 +48,18 @@ describe('deck files', () => {
     'Playground.meta.ts',
     'Basic.decks.d.ts',
     'Basic.deck.tsx',
-    'Basic.decks.jsx',
     'Basic.decks.html.bak',
     'decks.ts',
     'Button.tsx',
   ])('%s is not a deck', (file) => {
     expect(isDeckFile(file)).toBe(false);
-    expect(kindFromFile(file)).toBeUndefined();
+    expect(kindFromFile(file, kinds)).toBeUndefined();
+  });
+
+  it('knows a deck file no plugin handles', () => {
+    expect(isDeckFile('Basic.decks.vue')).toBe(true);
+    expect(deckSuffixOf('a/Basic.decks.vue')).toBe('.decks.vue');
+    expect(kindFromFile('Basic.decks.vue', kinds)).toBeUndefined();
   });
 
   it('derives deck ids from file names', () => {
@@ -61,8 +68,9 @@ describe('deck files', () => {
     expect(() => deckIdFromFile('Button.tsx')).toThrow(/Not a deck file/);
   });
 
-  it('finds the sidecar meta file for html decks', () => {
+  it('finds the sidecar meta file of a deck', () => {
     expect(metaSidecarFor('a/decks/Range.decks.html')).toBe('a/decks/Range.meta.ts');
+    expect(metaSidecarFor('a/Card.decks.svelte')).toBe('a/Card.meta.ts');
   });
 
   it('recognizes docs files', () => {

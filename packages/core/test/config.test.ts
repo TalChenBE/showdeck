@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ShowdeckConfigError, defineConfig, resolvePath, validateConfig } from '../src/index.ts';
+import { htmlPlugin, reactPlugin } from './plugins.ts';
 
 const root = '/repo/site';
-const minimal = { title: 'Demo', products: [{ id: 'demo', name: 'Demo', content: 'src/**' }] };
+const minimal = {
+  title: 'Demo',
+  plugins: [htmlPlugin],
+  products: [{ id: 'demo', name: 'Demo', content: 'src/**' }],
+};
 
 function errorOf(raw: unknown): ShowdeckConfigError {
   try {
@@ -29,7 +34,9 @@ describe('validateConfig: valid configs', () => {
           metadata: { cemAnalyze: false },
         },
       ],
-      renderers: ['html', 'react', 'dom'],
+      plugins: [htmlPlugin],
+      kinds: htmlPlugin.kinds.map((k) => ({ ...k, plugin: 'html' })),
+      defaultKind: 'html',
       preview: {
         wrappers: {},
         themes: ['light'],
@@ -60,7 +67,8 @@ describe('validateConfig: valid configs', () => {
           },
           { id: 'vis', name: 'Visualisation', content: ['packages/vis/src/**', '../shared/**'] },
         ],
-        renderers: ['react', 'html'],
+        plugins: [reactPlugin, htmlPlugin],
+        defaultKind: 'dom',
         preview: {
           setup: './showdeck/preview-setup.ts',
           wrappers: { react: './showdeck/ReactWrapper.tsx' },
@@ -85,7 +93,9 @@ describe('validateConfig: valid configs', () => {
       cemAnalyze: { globs: [] },
     });
     expect(c.products[1]?.content).toEqual(['/repo/site/packages/vis/src/**', '/repo/shared/**']);
-    expect(c.renderers).toEqual(['react', 'html']);
+    expect(c.kinds.map((k) => k.kind)).toEqual(['react', 'html', 'dom']);
+    expect(c.defaultKind).toBe('dom');
+    expect(c.plugins[0]).toBe(reactPlugin);
     expect(c.preview.setup).toBe('/repo/site/showdeck/preview-setup.ts');
     expect(c.preview.wrappers.react).toBe('/repo/site/showdeck/ReactWrapper.tsx');
     expect(c.live.modules).toEqual({ '@org/design-system': '@org/design-system', react: 'react' });
@@ -112,7 +122,6 @@ describe('validateConfig: readable errors', () => {
         { id: 'dev', name: 'Dev', content: 'a/**' },
         { id: 'Design System', name: '', content: [] },
       ],
-      renderers: ['html', 'vue'],
       preview: { directions: ['up'], viewports: { phone: -1 } },
     });
     expect(err.message).toMatchInlineSnapshot(`
@@ -122,17 +131,17 @@ describe('validateConfig: readable errors', () => {
         - products[1].id: must be kebab-case: lowercase letters, digits and single dashes, e.g. "design-system"
         - products[1].name: name must not be empty
         - products[1].content: content must list at least one glob
-        - renderers[1]: unknown renderer "vue". Available: html, react, dom
+        - plugins: required
         - preview.directions[0]: "up" is not a direction. Use "ltr" or "rtl"
         - preview.viewports.phone: must be a positive width in px"
     `);
   });
 
   it('suggests the closest option for a typo', () => {
-    const err = errorOf({ ...minimal, renderer: ['html'], preview: { theme: ['dark'] } });
+    const err = errorOf({ ...minimal, plugin: [], preview: { theme: ['dark'] } });
     expect([...err.issues].sort()).toEqual([
+      'plugin: unknown option. Did you mean "plugins"?',
       'preview.theme: unknown option. Did you mean "themes"?',
-      'renderer: unknown option. Did you mean "renderers"?',
     ]);
   });
 
@@ -146,18 +155,20 @@ describe('validateConfig: readable errors', () => {
     ]);
   });
 
-  it('rejects duplicate product ids and renderers', () => {
+  it('rejects duplicate product ids, kinds and suffixes, and an unknown defaultKind', () => {
     const err = errorOf({
       ...minimal,
       products: [
         { id: 'a', name: 'A', content: 'x' },
         { id: 'a', name: 'A2', content: 'y' },
       ],
-      renderers: ['html', 'html'],
+      plugins: [htmlPlugin, { ...reactPlugin, kinds: [{ ...reactPlugin.kinds[0], kind: 'dom' }] }],
+      defaultKind: 'vue',
     });
     expect(err.issues).toEqual([
       'products[1].id: duplicate product id "a" (also used by products[0])',
-      'renderers: "html" is listed twice',
+      'plugins[1].kinds[0].kind: kind "dom" is registered by both plugin "html" and plugin "react"',
+      'defaultKind: no configured plugin provides kind "vue". Available: html, dom',
     ]);
   });
 
@@ -178,5 +189,54 @@ describe('resolvePath', () => {
     expect(resolvePath('/a/b', '/x/y')).toBe('/x/y');
     expect(resolvePath('/a/b', 'C:\\x\\y')).toBe('C:/x/y');
     expect(resolvePath('C:/a', '../b')).toBe('C:/b');
+  });
+});
+
+describe('validateConfig: plugins', () => {
+  it('requires at least one plugin', () => {
+    expect(errorOf({ ...minimal, plugins: [] }).issues).toEqual([
+      'plugins: add at least one framework plugin, e.g. html() from @showdeck/html-plugin',
+    ]);
+    expect(errorOf({ title: 'x', products: minimal.products }).issues).toEqual([
+      'plugins: required',
+    ]);
+  });
+
+  it('explains a plugin factory passed without calling it', () => {
+    const err = errorOf({ ...minimal, plugins: [() => htmlPlugin] });
+    expect(err.issues).toEqual([
+      'plugins[0]: not a Showdeck plugin. Call the plugin factory: plugins: [react()], not [react]',
+    ]);
+  });
+
+  it('checks deck kinds', () => {
+    const bad = {
+      name: 'vue',
+      kinds: [{ kind: 'Vue', suffix: '.vue', label: 'Vue', language: 'vue', renderer: './r.ts' }],
+    };
+    expect(errorOf({ ...minimal, plugins: [bad] }).issues).toEqual([
+      'plugins[0].kinds[0].kind: kind must be kebab-case, e.g. "react"',
+      'plugins[0].kinds[0].suffix: suffix must look like ".decks.<ext>", e.g. ".decks.tsx"',
+      'plugins[0].kinds[0].renderer: renderer must be an absolute path or a package specifier, not a relative path',
+    ]);
+  });
+
+  it('checks wrapper kinds', () => {
+    const err = errorOf({ ...minimal, preview: { wrappers: { react: './W.tsx' } } });
+    expect(err.issues).toEqual([
+      'preview.wrappers.react: no configured plugin provides kind "react". Available: html, dom',
+    ]);
+  });
+
+  it('keeps plugin members the schema does not know', () => {
+    const future = { ...reactPlugin, controls: { applies: true } };
+    const c = validateConfig({ ...minimal, plugins: [future] }, { root });
+    expect(c.plugins[0]).toBe(future);
+  });
+
+  it('points the old renderers option to plugins', () => {
+    expect(errorOf({ ...minimal, renderers: ['html'] }).issues[0]).toMatch(
+      /^renderers: replaced by "plugins"/,
+    );
   });
 });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ShowdeckPlugin } from '../plugin/types.ts';
 import type { ShowdeckConfig } from './types.ts';
 
 /** Product ids that would clash with the shell's own routes. */
@@ -20,9 +21,37 @@ const productId = z
       `"${String(issue.input)}" is reserved because it is used by a Showdeck route. Reserved ids: ${RESERVED_PRODUCT_IDS.join(', ')}`,
   });
 
-const renderer = z.enum(['html', 'react', 'dom'], {
-  error: (issue) => `unknown renderer ${JSON.stringify(issue.input)}. Available: html, react, dom`,
+// Plain (non-strict) objects: plugins may carry members added by later Showdeck versions.
+const deckKindSchema = z.object({
+  kind: z
+    .string({ error: 'kind must be a string' })
+    .regex(KEBAB, 'kind must be kebab-case, e.g. "react"'),
+  suffix: z
+    .string({ error: 'suffix must be a string' })
+    .regex(/^\.decks\.[a-z\d]+$/, 'suffix must look like ".decks.<ext>", e.g. ".decks.tsx"'),
+  label: nonEmpty('label'),
+  language: nonEmpty('language'),
+  renderer: nonEmpty('renderer').refine(
+    (r) => !r.startsWith('.'),
+    'renderer must be an absolute path or a package specifier, not a relative path',
+  ),
+  metaSidecar: z.boolean().optional(),
+  importQuery: z.string().optional(),
 });
+
+type ViteHook = NonNullable<ShowdeckPlugin['vite']>;
+
+const pluginSchema = z.object(
+  {
+    name: nonEmpty('plugin name'),
+    kinds: z.array(deckKindSchema).min(1, 'a plugin must register at least one deck kind'),
+    vite: z.custom<ViteHook>((v) => typeof v === 'function', 'vite must be a function').optional(),
+    optimizeDeps: z.array(nonEmpty('module name')).optional(),
+  },
+  {
+    error: 'not a Showdeck plugin. Call the plugin factory: plugins: [react()], not [react]',
+  },
+);
 
 const direction = z.enum(['ltr', 'rtl'], {
   error: (issue) => `${JSON.stringify(issue.input)} is not a direction. Use "ltr" or "rtl"`,
@@ -56,9 +85,7 @@ export const productSchema = z.strictObject({
 
 const moduleName = nonEmpty('module name');
 
-export const wrappersSchema = z.strictObject({
-  react: nonEmpty('preview.wrappers.react').optional(),
-});
+export const wrappersSchema = z.record(z.string(), nonEmpty('wrapper'));
 
 export const previewSchema = z.strictObject({
   setup: nonEmpty('preview.setup').optional(),
@@ -91,7 +118,13 @@ export const configSchema = z
     products: z
       .array(productSchema, { error: 'products must be a list' })
       .min(1, 'add at least one product'),
-    renderers: z.array(renderer).min(1, 'enable at least one renderer').optional(),
+    plugins: z
+      .array(pluginSchema, {
+        error:
+          'plugins must be a list, e.g. plugins: [html()] with html from @showdeck/html-plugin',
+      })
+      .min(1, 'add at least one framework plugin, e.g. html() from @showdeck/html-plugin'),
+    defaultKind: nonEmpty('defaultKind').optional(),
     preview: previewSchema.optional(),
     live: liveSchema.optional(),
     ui: nonEmpty('ui').optional(),
@@ -114,11 +147,41 @@ export const configSchema = z
         seen.set(p.id, i);
       }
     });
-    const renderers = config.renderers ?? [];
-    const dup = renderers.find((r, i) => renderers.indexOf(r) !== i);
-    if (dup) {
-      ctx.addIssue({ code: 'custom', path: ['renderers'], message: `"${dup}" is listed twice` });
-    }
+    const kindOwner = new Map<string, string>();
+    const suffixOwner = new Map<string, string>();
+    config.plugins.forEach((plugin, i) => {
+      plugin.kinds.forEach((k, j) => {
+        const path = ['plugins', i, 'kinds', j];
+        const kindBy = kindOwner.get(k.kind);
+        if (kindBy !== undefined)
+          ctx.addIssue({
+            code: 'custom',
+            path: [...path, 'kind'],
+            message: `kind "${k.kind}" is registered by both plugin "${kindBy}" and plugin "${plugin.name}"`,
+          });
+        else kindOwner.set(k.kind, plugin.name);
+        const suffixBy = suffixOwner.get(k.suffix);
+        if (suffixBy !== undefined)
+          ctx.addIssue({
+            code: 'custom',
+            path: [...path, 'suffix'],
+            message: `"${k.suffix}" files are claimed by both plugin "${suffixBy}" and plugin "${plugin.name}"`,
+          });
+        else suffixOwner.set(k.suffix, plugin.name);
+      });
+    });
+    const known = [...kindOwner.keys()];
+    const checkKind = (kind: string, path: PropertyKey[]) => {
+      if (kindOwner.size === 0 || kindOwner.has(kind)) return;
+      ctx.addIssue({
+        code: 'custom',
+        path,
+        message: `no configured plugin provides kind "${kind}". Available: ${known.join(', ')}`,
+      });
+    };
+    if (config.defaultKind !== undefined) checkKind(config.defaultKind, ['defaultKind']);
+    for (const kind of Object.keys(config.preview?.wrappers ?? {}))
+      checkKind(kind, ['preview', 'wrappers', kind]);
   });
 
 /** The validated config, before defaults and path resolution. */
