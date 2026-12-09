@@ -1,6 +1,8 @@
 # Showdeck: implementation plan (Phases 0, 1 and 1.5)
 
-Status: Phases 0 and 1 **done**. Phase 1.5 (framework plugins, [section 4](#4-phase-15-framework-plugins)) **done**. Next: Phase 2.
+Status: Phases 0 and 1 **done**. Phase 1.5 (framework plugins, [section 4](#4-phase-15-framework-plugins)) **done**. Phase 2 (controls and API, [section 5](#5-phase-2-controls-and-api)) **done**.
+
+**Dec 9:** the user asked for Phases 2 to 5 to run without a stop between phases, with one review at the end. Each phase still ends with its checks passing, a commit and a push, and its decisions recorded here.
 
 ## Approved decisions
 
@@ -503,3 +505,61 @@ I'll report which one before building on it.
 - **Third-party kind test** covers discovery and the manifest (`.decks.txt`, unhandled
   `.decks.vue`). Mounting is covered per renderer in each plugin's tests, not with the made-up
   kind.
+
+## 5. Phase 2: Controls and API
+
+Built without a stop for approval (see Status). Decisions made on the way:
+
+### Where each piece lives
+
+| Piece | Home | Why |
+| --- | --- | --- |
+| `toHtml`, `toJsx`, `autoControls`, `withDefaultBindings`, `eventNames`, `toCloneable`, `forwardDomEvents` | `@showdeck/core` | Pure; shared by the prebuilt shell, the preview and plugins. |
+| CEM reading (+ `cemAnalyze` watch) | `@showdeck/html-plugin` | Web Components are that plugin's business. |
+| react-docgen-typescript | `@showdeck/react-plugin` | Same for React; the dependency stays out of html-only projects. |
+| Merging, caching, HMR of `virtual:showdeck/api` | `@showdeck/vite-plugin` | Framework-free. |
+| Controls panel, events panel, `<Playground>`, `<PropsTable>` | `@showdeck/app` | Through `useUI()` only. |
+
+### Plugin interface additions (optional members)
+
+- `ShowdeckPlugin.api(request)`: batch per product (one TypeScript program for all React files),
+  first plugin in `plugins` order wins per component.
+- `DeckKind.snippet: 'html' | 'jsx'`: which built-in generator writes the kind's generated-code
+  tab. The shell is prebuilt, so generators can't come from plugin code; a declarative choice
+  keeps that boundary. A third-party framework (Vue) would need a new generator in core.
+- `RenderContext.events`: event names to forward.
+
+### Deviations and choices
+
+- **Bindings in the preview.** The preview computes them as explicit controls over auto
+  controls, with `attr` filled in where the API lists that attribute. So `<Playground auto />`
+  needs no extra message: the parent only sends `set-props`, on `ready` and on every change.
+  Initial props still come from the explicit controls only, so a plain `<Example>` never gets
+  API defaults applied.
+- **Events** are caught on the mount element in the capture phase (non-bubbling events
+  included, re-rendered elements covered), not on the target only. `on*` React props are
+  wrapped. Details go through `toCloneable` (DOM nodes, functions, cycles).
+- **`children: ReactNode`** becomes a text control in auto controls (the spec says skip
+  ReactNode): otherwise an auto Button playground has no label.
+- **`radio`** renders as a select: the UI adapter has no radio group. An optional `RadioGroup`
+  could be added to `ShowdeckUI` later.
+- **Generated code target.** Tag: `api.tagName`, else the `data-showdeck-target` element or the
+  first custom element in the html variant's source. JSX name: `api.exportName`, else the tag,
+  else the PascalCase component id.
+- **`ShowdeckUI.Table`** gets an optional `label` (several tables per page need distinct names).
+- **React docgen** only reads `.tsx`/`.jsx` files (a Web Component class in a `.ts` file read as
+  a prop-less component) and drops props declared in `node_modules` (DOM attributes).
+- **Dev page** shows controls and events under the canvas, like Storybook's addon panel.
+- **Fix of a Phase 1.5 regression:** the default tokens were missing from the prebuilt
+  `shell.css` (the site rendered unstyled; e2e only checked previews). `ui-default` imports its
+  tokens now, and an e2e test checks the shell's computed styles.
+
+### Acceptance
+
+| Criterion | Evidence |
+| --- | --- |
+| Toggling a control updates the preview without reload | `e2e/tests/demo/controls.spec.ts` (React Button, `<demo-date-input>`, auto `<demo-toggle>`; a marker on the preview window survives) |
+| Generated code matches snapshots | `packages/core/test/controls.test.ts` (inline snapshots) |
+| `<demo-date-input>` events appear in the panel | `controls.spec.ts`, with the `detail` |
+| `<PropsTable>` is filled for all four fixture components | `controls.spec.ts`, plus `vite-plugin` integration test on `virtual:showdeck/api` |
+

@@ -99,16 +99,57 @@ page. It is not a security sandbox: previews run on the same origin as the site.
 `<Name>.docs.mdx` next to the component. Frontmatter: `title`, `summary`, `status`
 (`stable | beta | experimental | deprecated`), `category`, `tags`, `order`. Available tags:
 
-| Tag                                           | Renders                                                      |
-| --------------------------------------------- | ------------------------------------------------------------ |
-| `<Hero id="basic" />`                         | Large preview without code, for the top of the page.         |
-| `<Example id="variants" />`                   | Preview with title, description, framework tabs and code.    |
-| `<Example id="x" component="card" />`         | A deck of another component (`product` works too).           |
-| `<Example id="x" variant="react" hideCode />` | Start on a variant; hide the code panel.                     |
-| `<Playground id="playground" />`              | Phase 1: same as `Example`. Phase 2 adds the controls panel. |
-| `<PropsTable />`                              | Phase 1: a placeholder in dev, nothing in the build.         |
+| Tag                                           | Renders                                                                                                                                       |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<Hero id="basic" />`                         | Large preview without code, for the top of the page.                                                                                          |
+| `<Example id="variants" />`                   | Preview with title, description, framework tabs and code.                                                                                     |
+| `<Example id="x" component="card" />`         | A deck of another component (`product` works too).                                                                                            |
+| `<Example id="x" variant="react" hideCode />` | Start on a variant; hide the code panel.                                                                                                      |
+| `<Playground id="playground" />`              | Preview with a controls panel, generated code and an events panel.                                                                            |
+| `<Playground id="basic" auto />`              | Controls built from the component's API when the deck exports none.                                                                           |
+| `<PropsTable />`                              | The component's API: props or attributes and properties, events, slots, CSS parts and custom properties. `component="x"` shows another one's. |
 
-A component without a docs page gets a generated one that lists its decks.
+A component without a docs page gets a generated one that lists its decks, then its API.
+
+### Controls
+
+A deck exports `controls` (an html deck puts them in its `X.meta.ts`):
+
+```ts
+export const controls = {
+  variant: { type: 'select', options: ['primary', 'ghost'], default: 'primary' },
+  disabled: { type: 'boolean', default: false },
+  children: { type: 'text', default: 'Click me', label: 'Label' },
+} satisfies ControlsSchema;
+```
+
+Types: `boolean`, `text`, `number`, `select`, `radio`, `color`, `date` (ISO string), `json`.
+Each control can set `label`, `description` and `group`, and how its value is applied (`bind`):
+
+| `bind`                     | React deck                                   | Web Component (html and TypeScript decks)                        |
+| -------------------------- | -------------------------------------------- | ---------------------------------------------------------------- |
+| `prop`                     | a prop                                       | a property of the target element (dates become `Date`)           |
+| `attr` (`attr` renames it) | a prop of the attribute's name               | an attribute; booleans by presence                               |
+| `slot` (`slot` names it)   | `children`, or the prop named after the slot | the text of the default slot, or of the child with `slot="name"` |
+
+Without `bind`, a control is an attribute when the component's API lists an attribute with that
+name, otherwise a prop. The **target** of an html deck is the element with
+`data-showdeck-target`, else the first custom element. Changing a control updates the preview in
+place, without reloading it.
+
+The code under a playground is generated from the current values, one tab per framework that has
+a generator (HTML markup and JSX). Values equal to their default are left out.
+
+### API and events
+
+`<PropsTable>`, `auto` controls and the events panel use the component's API, which the framework
+plugins extract: `@showdeck/html-plugin` reads the Custom Elements Manifest (`metadata.cem`, or
+`customElements` in package.json), `@showdeck/react-plugin` reads the props of the `.tsx`
+component in the folder with react-docgen-typescript (`metadata.tsconfig`). In dev the tables
+update when a component changes.
+
+The events panel lists the last 50 events with their time and `detail`: the component's events
+from its API, its `on*` function props, and names listed in `meta.events`.
 
 ## Two Reacts: the site's and yours
 
