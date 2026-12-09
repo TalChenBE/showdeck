@@ -563,3 +563,51 @@ Built without a stop for approval (see Status). Decisions made on the way:
 | `<demo-date-input>` events appear in the panel | `controls.spec.ts`, with the `detail` |
 | `<PropsTable>` is filled for all four fixture components | `controls.spec.ts`, plus `vite-plugin` integration test on `virtual:showdeck/api` |
 
+
+## 6. Phase 3: Live editing
+
+Built without a stop for approval (see Status).
+
+### Where each piece lives
+
+| Piece | Home |
+| --- | --- |
+| `LiveTools`, `LiveTransform`, `LiveSyntaxError`, `LiveImportError`; `DeckKind.live`, `ShowdeckPlugin.liveModules` | `@showdeck/core` |
+| Transforms: tsx (react-plugin), ts and html (html-plugin, html reuses `splitHtmlDeck`) | the plugins |
+| sucrase + es-module-lexer runtime, CodeMirror editor, lz-string share links | `@showdeck/live` (three entries, one per document) |
+| `virtual:showdeck/live` (allowed modules, per-deck relative imports, transforms) | `@showdeck/vite-plugin` |
+| Runner (`preview.html?live=1`), Edit mode, share guard, dev toolbar | `@showdeck/app` |
+
+### Deviations and choices
+
+- **Transforms come from plugins** (`DeckKind.live`), like renderers, instead of a transform per
+  language in the live package. A kind without one gets no Edit button (the read-only fallback).
+- **Imports: shim modules instead of `__showdeck.require`.** Rewriting to a require call would
+  change ESM semantics (live bindings, `export * from`, dynamic import). Each allowed specifier
+  becomes a Blob URL of a module that re-exports the already loaded namespace, so the code keeps
+  its syntax.
+- **Relative imports** of the original deck stay allowed (decks import `../Button`); the Vite
+  plugin resolves them per deck. New relative imports are rejected like unknown packages.
+- **One iframe per run.** The runner never re-mounts in place: a fresh document per run avoids
+  custom element redefinition and leaked globals. Two iframes overlap during a run, so the last
+  good render stays on screen until the new one sends `rendered` (a new bridge message). Errors
+  carry `line`/`column` (also new) for the editor's lint marker.
+- **Share links** go in the hash (`#live=`, never sent to the server) and need a click on **Run
+  shared code** before they run: shared code runs with the site's origin.
+- **Dev toolbar**: theme and direction go through `set-env` (no reload; `PreviewFrame` keeps the
+  first values in the URL); viewport sets the iframe width.
+- **Editor chunk** is about 190 kB gzipped (CodeMirror with the HTML language, which embeds CSS
+  and JS). It loads on the first Edit only. Splitting per language is possible later.
+- Typecheck now runs clean again in every package (two casts that a newer `@types` setup
+  rejected).
+
+### Acceptance
+
+| Criterion | Evidence |
+| --- | --- |
+| React and HTML edits re-render within 1 s | `e2e/tests/demo/live.spec.ts` (1 s timeouts, dev and build) |
+| A syntax error shows an overlay and keeps the last render | `live.spec.ts`, plus the lint marker and its clearing |
+| Share link restores the code, behind Run | `live.spec.ts` (second page, runner absent until Run) |
+| No custom-element redefinition error | `live.spec.ts` HTML test runs twice with no console errors |
+| Dev toolbar | `live.spec.ts` (theme and dir in place, viewport width) |
+| Transforms and runtime | `packages/live/test`, `html-plugin` live html test, `vite-plugin` live module tests |

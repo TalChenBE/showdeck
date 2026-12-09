@@ -151,6 +151,39 @@ update when a component changes.
 The events panel lists the last 50 events with their time and `detail`: the component's events
 from its API, its `on*` function props, and names listed in `meta.events`.
 
+### Live editing
+
+Every `<Example>` whose framework supports it has an **Edit** button. It opens the deck's source
+in an editor and re-renders the example as you type (300 ms after the last key). Each run gets a
+fresh isolated preview document, so code that defines custom elements or sets globals can run
+again. If the code does not compile or throws, the error is shown over the preview and marked in
+the editor, and the last good render stays on screen.
+
+- **Reset** goes back to the deck's source; **Copy** copies the edited code; **Done** closes the
+  editor.
+- **Share** puts the edited code in the address (`#live=…`) and copies the link. Someone who opens
+  it sees the example as written, plus a notice: the shared code runs only when they click
+  **Run shared code**.
+- Edited code may import the packages in `live.modules`, the framework's own (`react` and
+  `react/jsx-runtime` for React decks), and the relative imports the deck already has
+  (`../Button`, `./_fixtures.ts`). Anything else is reported with the list of what is available.
+
+```ts
+live: {
+  modules: ['@org/design-system'];
+}
+// or, when the browser entry differs: { '@org/ds': '@org/ds/dist/index.js' }; './src/index.ts' also works
+```
+
+Live editing is a convenience, not a security boundary: shared code runs with the site's origin
+in the preview iframe, which is why it waits for **Run**.
+
+### Dev toolbar
+
+`/dev` pages have a toolbar for the preview: theme (`preview.themes`), direction
+(`preview.directions`) and viewport width (`preview.viewports`). Theme and direction change in
+place, without reloading the preview.
+
 ## Two Reacts: the site's and yours
 
 The site (navigation, docs pages) is prebuilt with its own React 19. Previews run in iframes on
