@@ -10,9 +10,10 @@
     "lint": "eslint . && prettier --check . && node scripts/check-logical-css.ts",
     "format": "prettier --write .",
     "typecheck": "tsc -p . && pnpm -r --parallel typecheck",
-    "test": "vitest run",
+    "test": "pnpm build:shell && vitest run",
     "test:watch": "vitest",
-    "e2e": "pnpm --filter @showdeck/e2e e2e"
+    "e2e": "pnpm build:shell && pnpm --filter @showdeck/e2e e2e",
+    "build:shell": "pnpm --filter @showdeck/app build"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

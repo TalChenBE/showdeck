@@ -1,3 +1,5 @@
+import html from '@showdeck/html-plugin';
+import react from '@showdeck/react-plugin';
 import { defineConfig } from 'showdeck';
 
 export default defineConfig({
@@ -11,7 +13,8 @@ export default defineConfig({
       metadata: { cem: 'custom-elements.json', tsconfig: 'tsconfig.json' },
     },
   ],
-  renderers: ['html', 'react', 'dom'],
+  // Framework-tab order: HTML, TypeScript, React.
+  plugins: [html(), react()],
   preview: {
     setup: './showdeck/preview-setup.ts',
     wrappers: { react: './showdeck/ReactWrapper.tsx' },
