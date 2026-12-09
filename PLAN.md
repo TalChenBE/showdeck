@@ -1,6 +1,6 @@
 # Showdeck: implementation plan (Phases 0, 1 and 1.5)
 
-Status: Phases 0 and 1 **done**. Phase 1.5 (framework plugins, [section 4](#4-phase-15-framework-plugins)) **done**. Phase 2 (controls and API, [section 5](#5-phase-2-controls-and-api)) **done**.
+Status: Phases 0 and 1 **done**. Phase 1.5 (framework plugins, [section 4](#4-phase-15-framework-plugins)) **done**. Phase 2 (controls and API, [section 5](#5-phase-2-controls-and-api)) **done**. Phase 3 (live editing, [section 6](#6-phase-3-live-editing)), Phase 4 (product layer, [section 7](#7-phase-4-product-layer)) and Phase 5 (packaging and adoption, [section 8](#8-phase-5-packaging-and-adoption)) **done**, awaiting review.
 
 **Dec 9:** the user asked for Phases 2 to 5 to run without a stop between phases, with one review at the end. Each phase still ends with its checks passing, a commit and a push, and its decisions recorded here.
 
@@ -660,3 +660,40 @@ Built without a stop for approval (see Status).
 - Should frontmatter get `package` / `import` fields so the shell can render an install and
   import snippet in the developer section automatically?
 - Git-based "last updated" dates instead of file times?
+
+## 8. Phase 5: Packaging and adoption
+
+Built without a stop for approval (see Status).
+
+### What was built
+
+- **`create-showdeck`** (`packages/create-showdeck`, bin `create-showdeck`, no runtime
+  dependencies): detects package or monorepo (`pnpm-workspace.yaml` or `workspaces`) and the
+  framework (React in dependencies → react plugin, otherwise html), writes `showdeck.config.ts`
+  (one product per workspace package with a `src` folder, in a monorepo), a `Hello` sample
+  component (React, or a custom element with a preview setup), `docs:dev|build|preview` scripts,
+  devDependencies and a `.gitignore` entry. It never overwrites a file and keeps existing scripts
+  and dependencies. `scaffold()` is exported for tools.
+- **UI adapter guide**: `packages/showdeck/UI-ADAPTERS.md` (tokens mapping, adapter module, where
+  it runs, the per-component contract with the accessibility behavior to keep, MDX overrides).
+- **Custom adapter fixture**: `fixtures/html-only/showdeck/ui.tsx` replaces `Button` and `Tabs`
+  (with its own CSS) in a project that installs no React, only `@types/react`.
+
+### Acceptance
+
+| Criterion | Evidence |
+| --- | --- |
+| The CLI in an empty Vite package produces a working site with one example | `e2e/scripts/scaffold-e2e.ts` creates an empty Vite + React package, runs the real CLI, links the workspace packages as the install, builds; `e2e/tests/scaffold/scaffold.spec.ts` checks the home page, the sample page, its previews, a playground control and the API table |
+| A custom UI adapter for `Button` and `Tabs` changes the shell without touching `packages/app` | `e2e/tests/frameworks/html-only.spec.ts` (custom markup and styles, keyboard still works, other components stay default), dev and build |
+| Unit | `packages/create-showdeck/test/scaffold.test.ts`: React package, html package, monorepo, no overwrite, missing package.json |
+
+### Not done (optional items) and open points
+
+- **CSF codemod** and **prerendering** (both optional in the spec) are not built. Prerendering
+  would also remove the need for an SPA fallback on static hosts (Phase 4).
+- **Publishing.** Packages still run from TypeScript source (`bin/*.js` import `src/*.ts`, Node
+  22.18+ strips types) and are `private`. Publishing needs a build step per package, real
+  versions (create-showdeck writes `^0.1.0`), and a decision on which `@showdeck/*` packages are
+  public. Open question for the review.
+- The default adapter's contract is now documented as the stable surface of `ShowdeckUI`; the
+  plugin interface is still marked experimental in `@showdeck/core`'s README.

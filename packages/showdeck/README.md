@@ -208,6 +208,12 @@ in the preview iframe, which is why it waits for **Run**.
 (`preview.directions`) and viewport width (`preview.viewports`). Theme and direction change in
 place, without reloading the preview.
 
+## Your design system in the site
+
+Map the site's `--sd-*` tokens to yours with `tokens`, and replace any of its components (button,
+tabs, tables, dialog, …) with your library's through a `ui` adapter. See
+[UI-ADAPTERS.md](./UI-ADAPTERS.md).
+
 ## Two Reacts: the site's and yours
 
 The site (navigation, docs pages) is prebuilt with its own React 19. Previews run in iframes on
