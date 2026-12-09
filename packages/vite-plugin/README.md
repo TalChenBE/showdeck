@@ -38,6 +38,14 @@ other config edits restart the server on their own.
 - **Documents.** Dev: `index.html` for every route, `preview.html` for previews, plus the
   `/preview/:p/:c/:d` alias. Build: both are virtual Rollup inputs and land flat in `outDir`.
 
+## Component APIs
+
+`virtual:showdeck/api` maps component keys to `ComponentApi`. It calls every plugin's `api` hook
+per product (`extractApis`), with each component's own source files (`componentFiles`), and
+merges the results, first plugin first. In dev a change to a script or JSON file re-runs the
+extraction after a short pause; when the result differs, the module hot-updates and dispatches
+`showdeck:api` (`API_EVENT`) on `window`, so open API tables update without a reload.
+
 ## HMR
 
 `hotUpdate` sorts each change:

@@ -20,8 +20,15 @@ import {
   type ResolvedConfig as ViteResolvedConfig,
   type ViteDevServer,
 } from 'vite';
-import { isDeckFile, isDocsFile, toPosix, type ResolvedConfig } from '@showdeck/core';
+import {
+  isDeckFile,
+  isDocsFile,
+  toPosix,
+  type ApiResult,
+  type ResolvedConfig,
+} from '@showdeck/core';
 import { buildManifest, type ManifestResult } from './discovery/build.ts';
+import { extractApis } from './api.ts';
 import { writeDecksTsconfig } from './decks-tsconfig.ts';
 import {
   DECK_UPDATED_EVENT,
@@ -41,6 +48,7 @@ import {
 import {
   MANIFEST_DEPENDENT,
   SHELL_ONLY,
+  apiModule,
   VIRTUAL,
   generate,
   resolvedId,
@@ -54,6 +62,8 @@ export { scanContent } from './discovery/scan.ts';
 export { loadShowdeckConfig, findConfigFile, CONFIG_FILES } from './load-config.ts';
 export { writeDecksTsconfig } from './decks-tsconfig.ts';
 export { DECK_UPDATED_EVENT, PREVIEW_RELOAD_EVENT, VIRTUAL };
+export { API_EVENT } from './virtual.ts';
+export { extractApis, componentFiles } from './api.ts';
 export type { PreviewReloadPayload };
 
 export interface ShowdeckPluginOptions {
@@ -90,6 +100,37 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
   let contentError: Error | undefined;
   let fingerprint = '';
   let server: ViteDevServer | undefined;
+  let apis: Promise<ApiResult> | undefined;
+  let apiJson = '';
+  let apiTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const warn = (msg: string) => {
+    if (server) server.config.logger.warn(msg, { timestamp: true });
+    else console.warn(msg);
+  };
+
+  function getApis(): Promise<ApiResult> {
+    if (!state) return Promise.resolve({});
+    apis ??= extractApis(config, state.manifest, dev ? 'serve' : 'build', warn).then((a) => {
+      apiJson = JSON.stringify(a);
+      return a;
+    });
+    return apis;
+  }
+
+  /** A source file changed: re-extract, and hot-update the api module if anything differs. */
+  function scheduleApiRefresh(): void {
+    clearTimeout(apiTimer);
+    apiTimer = setTimeout(() => {
+      const before = apiJson;
+      apis = undefined;
+      void getApis().then(() => {
+        if (apiJson === before || !server) return;
+        const mod = server.moduleGraph.getModuleById(resolvedId('api'));
+        if (mod) void server.reloadModule(mod);
+      });
+    }, 150);
+  }
 
   const htmlEntry = (name: 'index' | 'preview') => `${root}/${name}.html`;
 
@@ -128,6 +169,7 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
       if (!dev) throw e;
       server?.config.logger.error(contentError.message, { timestamp: true });
     }
+    if (before !== fingerprint) apis = undefined;
     return before !== fingerprint;
   }
 
@@ -274,11 +316,12 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
       return undefined;
     },
 
-    load(id) {
+    async load(id) {
       const name = virtualNameOf(id);
       if (name) {
         if (contentError && (MANIFEST_DEPENDENT as string[]).includes(name)) throw contentError;
         if (!state) throw new Error('Showdeck manifest is not ready');
+        if (name === 'api') return apiModule(await getApis());
         return generate(name, { config, manifest: state.manifest, files: state.files, paths, dev });
       }
       if (id === htmlEntry('index')) return template('index');
@@ -348,6 +391,12 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
         this.environment.hot.send({ type: 'full-reload' });
         return [];
       }
+      if (
+        /\.(?:[cm]?[jt]sx?|json)$/.test(f) &&
+        f.startsWith(`${config.root}/`) &&
+        !f.includes('/node_modules/')
+      )
+        scheduleApiRefresh();
       if (type !== 'update') return undefined;
       const debug = process.env['SHOWDECK_DEBUG_HMR']
         ? (msg: string) => {

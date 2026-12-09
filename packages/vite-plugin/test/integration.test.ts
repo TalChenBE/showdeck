@@ -3,7 +3,7 @@ import { rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createServer, type ViteDevServer } from 'vite';
-import type { Manifest } from '@showdeck/core';
+import type { ComponentApi, Manifest } from '@showdeck/core';
 import { showdeck } from '../src/index.ts';
 
 const root = fileURLToPath(new URL('../../../fixtures/demo-library', import.meta.url));
@@ -48,6 +48,7 @@ describe('plugin on the fixture', () => {
     // Decks with an explicit `order` come first, then the rest by id.
     expect(m.components['demo/date-input']?.decks).toEqual([
       'demo/date-input/range',
+      'demo/date-input/playground',
       'demo/date-input/basic',
       'demo/date-input/draft',
     ]);
@@ -55,6 +56,27 @@ describe('plugin on the fixture', () => {
     expect(Object.keys(m.examples).some((k) => k.includes('fixtures') || k.includes('meta'))).toBe(
       false,
     );
+  });
+
+  it('extracts the API of every component, from the CEM and from React types', async () => {
+    const mod = await server.environments.client.transformRequest('virtual:showdeck/api');
+    const json = /export default ([\s\S]*?);\nif \(import\.meta\.hot\)/.exec(mod?.code ?? '')?.[1];
+    const apis = JSON.parse(json ?? '{}') as Record<string, ComponentApi>;
+    expect(Object.keys(apis).sort()).toEqual([
+      'demo/button',
+      'demo/card',
+      'demo/date-input',
+      'demo/toggle',
+    ]);
+    expect(apis['demo/button']?.exportName).toBe('Button');
+    expect(apis['demo/card']?.members.map((m) => m.name)).toEqual([
+      'title',
+      'elevated',
+      'footer',
+      'children',
+    ]);
+    expect(apis['demo/date-input']?.tagName).toBe('demo-date-input');
+    expect(apis['demo/toggle']?.events.map((e) => e.name)).toEqual(['change']);
   });
 
   it('compiles html decks into markup plus lazy scripts', async () => {
