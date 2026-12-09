@@ -2,8 +2,14 @@ import { resolve } from 'node:path';
 import { buildManifest, loadShowdeckConfig } from '@showdeck/vite-plugin';
 import type { Manifest } from '@showdeck/core';
 
-/** The fixture every e2e test runs against. */
-export const FIXTURE = resolve(import.meta.dirname, '../../fixtures/demo-library');
+/** The fixtures e2e tests run against, in `fixtures/`. */
+export type FixtureName = 'demo-library' | 'react18' | 'html-only';
+
+export const fixtureDir = (name: FixtureName) =>
+  resolve(import.meta.dirname, '../../fixtures', name);
+
+/** The demo library: most tests run against it. */
+export const FIXTURE = fixtureDir('demo-library');
 
 export interface Content {
   manifest: Manifest;
@@ -12,8 +18,12 @@ export interface Content {
 }
 
 /** Builds the manifest the same way the plugin does, so tests cover every deck without a list. */
-export async function loadContent(includeDrafts: boolean): Promise<Content> {
-  const { config } = await loadShowdeckConfig(FIXTURE);
+export async function loadContent(
+  includeDrafts: boolean,
+  fixture: FixtureName = 'demo-library',
+): Promise<Content> {
+  const root = fixtureDir(fixture);
+  const { config } = await loadShowdeckConfig(root);
   const { manifest, files } = await buildManifest(config, { includeDrafts });
   return { manifest, files: files.variants };
 }

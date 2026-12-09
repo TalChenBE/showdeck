@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { loadContent } from '../src/content.ts';
-import { expect, expectAllFramesReady, test, waitForStableLayout } from './fixtures.ts';
+import { loadContent } from '../../src/content.ts';
+import { expect, expectAllFramesReady, test, waitForStableLayout } from '../fixtures.ts';
 
 const { files } = await loadContent(true);
 

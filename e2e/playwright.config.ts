@@ -1,55 +1,79 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/test';
 
 /**
- * E2E tests run against fixtures/demo-library, served two ways:
- * - `dev`: `showdeck dev` (drafts and /dev routes on)
- * - `build`: `showdeck build` then `showdeck preview` (the static site)
- * `dev-hmr` edits fixture files, so it runs after `dev` has finished.
+ * Each fixture in fixtures/ is served two ways, each its own project:
+ * - `<fixture>-dev`: `showdeck dev` (drafts and /dev routes on)
+ * - `<fixture>-build`: `showdeck build` then `showdeck preview` (the static site)
+ * `demo-library-hmr` edits fixture files, so it runs after `demo-library-dev` has finished.
  */
-const DEV_PORT = 5190;
-const BUILD_PORT = 5191;
-const fixture = '../fixtures/demo-library';
 const desktop = devices['Desktop Chrome'];
+type Project = NonNullable<PlaywrightTestConfig['projects']>[number];
+type WebServer = Extract<NonNullable<PlaywrightTestConfig['webServer']>, unknown[]>[number];
+
+const fixtures = [
+  { name: 'demo-library', port: 5190, testDir: './tests/demo', testIgnore: /hmr\.spec\.ts/ },
+  { name: 'react18', port: 5192, testDir: './tests/frameworks', testMatch: /react18\.spec\.ts/ },
+  {
+    name: 'html-only',
+    port: 5194,
+    testDir: './tests/frameworks',
+    testMatch: /html-only\.spec\.ts/,
+  },
+] as const;
+
+const url = (port: number) => `http://localhost:${String(port)}`;
+const projects: Project[] = [];
+const webServer: WebServer[] = [];
+
+for (const f of fixtures) {
+  const select = 'testMatch' in f ? { testMatch: f.testMatch } : { testIgnore: f.testIgnore };
+  projects.push(
+    {
+      name: `${f.name}-dev`,
+      testDir: f.testDir,
+      ...select,
+      use: { ...desktop, baseURL: url(f.port) },
+    },
+    {
+      name: `${f.name}-build`,
+      testDir: f.testDir,
+      ...select,
+      use: { ...desktop, baseURL: url(f.port + 1) },
+    },
+  );
+  const cwd = `../fixtures/${f.name}`;
+  webServer.push(
+    {
+      command: `pnpm exec showdeck dev --port ${String(f.port)} --strictPort`,
+      cwd,
+      url: `${url(f.port)}/`,
+      reuseExistingServer: !process.env['CI'],
+      timeout: 60_000,
+    },
+    {
+      command: `pnpm exec showdeck build --outDir dist-e2e && pnpm exec showdeck preview --outDir dist-e2e --port ${String(f.port + 1)} --strictPort`,
+      cwd,
+      url: `${url(f.port + 1)}/`,
+      reuseExistingServer: !process.env['CI'],
+      timeout: 120_000,
+    },
+  );
+}
+
+projects.push({
+  name: 'demo-library-hmr',
+  testDir: './tests/demo',
+  testMatch: /hmr\.spec\.ts/,
+  dependencies: ['demo-library-dev'],
+  use: { ...desktop, baseURL: url(5190) },
+});
 
 export default defineConfig({
-  testDir: './tests',
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['github'], ['list']] : 'list',
   use: { trace: 'off' },
-  projects: [
-    {
-      name: 'dev',
-      testIgnore: /hmr\.spec\.ts/,
-      use: { ...desktop, baseURL: `http://localhost:${String(DEV_PORT)}` },
-    },
-    {
-      name: 'build',
-      testIgnore: /hmr\.spec\.ts/,
-      use: { ...desktop, baseURL: `http://localhost:${String(BUILD_PORT)}` },
-    },
-    {
-      name: 'dev-hmr',
-      testMatch: /hmr\.spec\.ts/,
-      dependencies: ['dev'],
-      use: { ...desktop, baseURL: `http://localhost:${String(DEV_PORT)}` },
-    },
-  ],
-  webServer: [
-    {
-      command: `pnpm exec showdeck dev --port ${String(DEV_PORT)} --strictPort`,
-      cwd: fixture,
-      url: `http://localhost:${String(DEV_PORT)}/`,
-      reuseExistingServer: !process.env['CI'],
-      timeout: 60_000,
-    },
-    {
-      command: `pnpm exec showdeck build --outDir dist-e2e && pnpm exec showdeck preview --outDir dist-e2e --port ${String(BUILD_PORT)} --strictPort`,
-      cwd: fixture,
-      url: `http://localhost:${String(BUILD_PORT)}/`,
-      reuseExistingServer: !process.env['CI'],
-      timeout: 120_000,
-    },
-  ],
+  projects,
+  webServer,
 });

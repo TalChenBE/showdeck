@@ -1,8 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Frame, Page } from '@playwright/test';
-import { FIXTURE } from '../src/content.ts';
-import { expect, expectAllFramesReady, test } from './fixtures.ts';
+import { FIXTURE } from '../../src/content.ts';
+import { expect, expectAllFramesReady, test } from '../fixtures.ts';
 
 /** Dev only. Each test edits a fixture file and restores it afterwards. */
 test.describe.configure({ mode: 'serial' });

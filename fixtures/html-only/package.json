@@ -1,0 +1,17 @@
+{
+  "name": "@fixtures/html-only",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Showdeck test bed: Web Components with the html plugin only, and no React installed.",
+  "type": "module",
+  "scripts": {
+    "dev": "showdeck dev",
+    "build": "showdeck build",
+    "preview": "showdeck preview",
+    "typecheck": "showdeck tsconfig && tsc -p .showdeck/tsconfig.decks.json"
+  },
+  "devDependencies": {
+    "@showdeck/html-plugin": "workspace:*",
+    "showdeck": "workspace:*"
+  }
+}

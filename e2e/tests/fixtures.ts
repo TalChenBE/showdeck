@@ -13,7 +13,8 @@ export const test = base.extend<{ consoleErrors: string[] }>({
 });
 export { expect };
 
-export const isBuild = (projectName: string) => projectName === 'build';
+/** Projects are named `<fixture>-dev`, `<fixture>-build` or `<fixture>-hmr`. */
+export const isBuild = (projectName: string) => projectName.endsWith('-build');
 
 /** Waits until the preview document reports `ready` and its root has a height. */
 export async function expectReady(frame: Frame): Promise<void> {
