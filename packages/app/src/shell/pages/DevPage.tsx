@@ -1,12 +1,21 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
-import { withDefaultBindings, type NavItem } from '@showdeck/core';
+import { withDefaultBindings, type Direction, type NavItem } from '@showdeck/core';
 import { ControlsPanel } from '../controls/ControlsPanel.tsx';
 import { EventsPanel } from '../controls/EventsPanel.tsx';
 import { useControls } from '../controls/use-controls.ts';
 import { PreviewFrame } from '../PreviewFrame.tsx';
 import { ShellFrame } from '../ShellFrame.tsx';
-import { componentsOf, decksOf, href, kindInfo, manifest, pickVariant, useApi } from '../data.ts';
+import {
+  componentsOf,
+  config,
+  decksOf,
+  href,
+  kindInfo,
+  manifest,
+  pickVariant,
+  useApi,
+} from '../data.ts';
 import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
 import { NotFound } from './NotFound.tsx';
@@ -23,6 +32,11 @@ export function DevPage() {
   const api = useApi(`${product ?? ''}/${component ?? ''}`);
   const schema = useMemo(() => withDefaultBindings(variant?.controls, api), [variant, api]);
   const controls = useControls(schema, variant?.key ?? '');
+  const { themes, directions, viewports } = config.preview;
+  const [theme, setTheme] = useState(themes[0] ?? 'light');
+  const [dir, setDir] = useState<Direction>(directions[0] ?? 'ltr');
+  const [viewport, setViewport] = useState('');
+  const width = viewport ? viewports[viewport] : undefined;
 
   const items: NavItem[] = manifest.products.map((p) => ({
     id: `p:${p.id}`,
@@ -82,8 +96,45 @@ export function DevPage() {
             }))}
           />
         ) : null}
+        <div className={s.devToolbar} role="toolbar" aria-label={strings.previewSettings}>
+          {themes.length > 1 ? (
+            <ui.Select
+              label={strings.theme}
+              value={theme}
+              options={themes.map((t) => ({ value: t, label: t }))}
+              onChange={setTheme}
+            />
+          ) : null}
+          {directions.length > 1 ? (
+            <ui.Select
+              label={strings.direction}
+              value={dir}
+              options={directions.map((d) => ({ value: d, label: d.toUpperCase() }))}
+              onChange={(d) => {
+                setDir(d === 'rtl' ? 'rtl' : 'ltr');
+              }}
+            />
+          ) : null}
+          {Object.keys(viewports).length > 0 ? (
+            <ui.Select
+              label={strings.viewport}
+              value={viewport}
+              options={[
+                { value: '', label: strings.fullWidth },
+                ...Object.entries(viewports).map(([name, px]) => ({
+                  value: name,
+                  label: `${name} (${String(px)}px)`,
+                })),
+              ]}
+              onChange={setViewport}
+            />
+          ) : null}
+        </div>
         <PreviewFrame
           key={variant.key}
+          theme={theme}
+          dir={dir}
+          {...(width === undefined ? {} : { width })}
           product={product}
           component={component}
           deck={deck}

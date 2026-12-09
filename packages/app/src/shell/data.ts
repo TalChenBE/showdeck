@@ -12,11 +12,14 @@ export function kindInfo(kind: string): {
   label: string;
   language: string;
   snippet?: 'html' | 'jsx';
+  /** The kind's plugin supports live editing. */
+  live: boolean;
 } {
   const k = config.kinds.find((x) => x.kind === kind);
   return {
     label: k?.label ?? kind,
     language: k?.language ?? kind,
+    live: k?.live === true,
     ...(k?.snippet ? { snippet: k.snippet } : {}),
   };
 }

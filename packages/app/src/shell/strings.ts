@@ -52,6 +52,26 @@ export const strings = {
   apiDescription: 'Description',
   apiRequired: '(required)',
   defaultSlot: '(default)',
+  editExample: 'Edit',
+  editorOf: (file: string) => `Edit ${file}`,
+  editorTools: 'Editor actions',
+  editorFailed: 'The editor failed to load:',
+  livePreviewOf: (title: string) => `${title} live preview`,
+  liveError: (line: number | undefined) =>
+    line === undefined ? 'Error:' : `Error on line ${String(line)}:`,
+  resetCode: 'Reset',
+  shareCode: 'Share',
+  linkCopied: 'Link copied',
+  doneEditing: 'Done',
+  sharedCode:
+    'This link contains edited code for this example. Run it only if you trust its source.',
+  runShared: 'Run shared code',
+  dismiss: 'Dismiss',
+  previewSettings: 'Preview settings',
+  theme: 'Theme',
+  direction: 'Direction',
+  viewport: 'Viewport',
+  fullWidth: 'Full width',
   noApi:
     'No API found for this component. Web Components: set metadata.cem to your custom-elements.json. React: the component must be in a .tsx file in this folder.',
 } as const;

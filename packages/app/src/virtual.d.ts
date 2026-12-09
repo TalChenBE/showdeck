@@ -49,3 +49,12 @@ declare module '*.module.css' {
   const classes: Record<string, string>;
   export default classes;
 }
+declare module 'virtual:showdeck/live' {
+  type Loader = () => Promise<unknown>;
+  /** Bare specifiers the live editor allows. */
+  export const modules: Record<string, Loader>;
+  /** Variant key → the relative imports its deck has, resolved. */
+  export const relative: Record<string, Record<string, Loader>>;
+  /** Kind → its plugin's live transform. */
+  export const transforms: Record<string, () => Promise<import('@showdeck/core').LiveTransform>>;
+}

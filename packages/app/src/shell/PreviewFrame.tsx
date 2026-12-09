@@ -58,17 +58,47 @@ export function PreviewFrame(props: PreviewFrameProps) {
   const [error, setError] = useState<string>();
   const iframe = useRef<HTMLIFrameElement>(null);
   const ready = useRef(false);
-  const latest = useRef({ values: props.values, onEvent: props.onEvent });
-  useLayoutEffect(() => {
-    latest.current = { values: props.values, onEvent: props.onEvent };
+  const latest = useRef({
+    values: props.values,
+    onEvent: props.onEvent,
+    theme: props.theme,
+    dir: props.dir,
   });
+  useLayoutEffect(() => {
+    latest.current = {
+      values: props.values,
+      onEvent: props.onEvent,
+      theme: props.theme,
+      dir: props.dir,
+    };
+  });
+  // The URL keeps the first theme and direction; later changes go through set-env (no reload).
+  const [initialEnv] = useState(() => ({ theme: props.theme, dir: props.dir }));
+
+  const post = useCallback(
+    (message: ParentMessage) => {
+      iframe.current?.contentWindow?.postMessage(envelope(frameId, message), location.origin);
+    },
+    [frameId],
+  );
 
   const sendValues = useCallback(() => {
     const values = latest.current.values;
     if (!values || !ready.current) return;
-    const message: ParentMessage = { type: 'set-props', payload: values };
-    iframe.current?.contentWindow?.postMessage(envelope(frameId, message), location.origin);
-  }, [frameId]);
+    post({ type: 'set-props', payload: values });
+  }, [post]);
+
+  const sendEnv = useCallback(() => {
+    const { theme, dir } = latest.current;
+    if (!ready.current || (theme === initialEnv.theme && dir === initialEnv.dir)) return;
+    post({
+      type: 'set-env',
+      payload: {
+        theme: theme ?? config.preview.themes[0] ?? 'light',
+        dir: dir ?? config.preview.directions[0] ?? 'ltr',
+      },
+    });
+  }, [post, initialEnv]);
 
   useEffect(() => {
     if (visible || !box.current) return;
@@ -94,6 +124,7 @@ export function PreviewFrame(props: PreviewFrameProps) {
       else if (msg.type === 'ready') {
         setError(undefined);
         ready.current = true;
+        sendEnv();
         sendValues();
       } else if (msg.type === 'event') latest.current.onEvent?.(msg.payload);
       else if (msg.type === 'error' && msg.payload.phase !== 'runtime')
@@ -103,11 +134,15 @@ export function PreviewFrame(props: PreviewFrameProps) {
     return () => {
       window.removeEventListener('message', onMessage);
     };
-  }, [frameId, height, minHeight, sendValues]);
+  }, [frameId, height, minHeight, sendValues, sendEnv]);
 
   useEffect(() => {
     sendValues();
   }, [props.values, sendValues]);
+
+  useEffect(() => {
+    sendEnv();
+  }, [props.theme, props.dir, sendEnv]);
 
   const src = previewUrl(config.base, {
     product,
@@ -116,8 +151,8 @@ export function PreviewFrame(props: PreviewFrameProps) {
     frameId,
     embed: true,
     ...(variant ? { variant } : {}),
-    ...(props.theme ? { theme: props.theme } : {}),
-    ...(props.dir ? { dir: props.dir } : {}),
+    ...(initialEnv.theme ? { theme: initialEnv.theme } : {}),
+    ...(initialEnv.dir ? { dir: initialEnv.dir } : {}),
   });
 
   return (

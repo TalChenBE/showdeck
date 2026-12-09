@@ -4,7 +4,7 @@ import { strings } from './strings.ts';
 import { useUI } from './ui-context.tsx';
 import s from './shell.module.css';
 
-async function copyText(text: string): Promise<void> {
+export async function copyText(text: string): Promise<void> {
   // navigator.clipboard only exists in secure contexts (https, localhost); a dev server opened
   // through a LAN address needs the fallback.
   if (window.isSecureContext && 'clipboard' in navigator) {

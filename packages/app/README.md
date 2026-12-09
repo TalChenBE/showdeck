@@ -48,9 +48,14 @@ from the API) and the event names to forward.
 It talks to the parent with `postMessage` (types in `@showdeck/core`, every message carries
 `source: 'showdeck'`, a version and the frame id; both sides check `event.origin`):
 
-| Direction        | Messages                                                                           |
-| ---------------- | ---------------------------------------------------------------------------------- |
-| preview → parent | `ready`, `resize { height }`, `event { name, detail }`, `error { message, phase }` |
-| parent → preview | `set-props`, `set-env { theme, dir }`, `run-code` (Phase 4)                        |
+| Direction        | Messages                                                                                                       |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| preview → parent | `ready`, `rendered`, `resize { height }`, `event { name, detail }`, `error { message, phase, line?, column? }` |
+| parent → preview | `set-props`, `set-env { theme, dir }`, `run-code { kind, code }`                                               |
+
+With `live=1` the preview is the live editor's runner: after `ready` it waits for `run-code`,
+turns the code into a deck module with the kind's live transform, mounts it and sends
+`rendered`. One run per document: the shell loads a new iframe for every run
+(`shell/live/LiveRunner.tsx`), keeping the previous one on screen until the new one renders.
 
 Opened directly (no parent), the preview works on its own, which is how `/preview/…` URLs work.

@@ -229,3 +229,49 @@
   color: var(--sd-color-muted);
   font-size: var(--sd-font-size-sm);
 }
+.live {
+  display: grid;
+  gap: var(--sd-space-2);
+}
+.liveStage {
+  position: relative;
+}
+.livePending {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  visibility: hidden;
+}
+.liveError {
+  position: absolute;
+  inset-block-end: var(--sd-space-2);
+  inset-inline: var(--sd-space-2);
+  max-block-size: 60%;
+  overflow: auto;
+}
+.liveToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sd-space-2);
+  align-items: center;
+}
+.liveStatus {
+  font-size: var(--sd-font-size-sm);
+  color: var(--sd-color-muted);
+}
+.liveEditor {
+  min-block-size: 8rem;
+  max-block-size: 32rem;
+  overflow: auto;
+  border: 1px solid var(--sd-color-border);
+  border-radius: var(--sd-radius-md);
+}
+.shareGuard {
+  margin-block-end: var(--sd-space-2);
+}
+.devToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sd-space-3);
+  align-items: end;
+}

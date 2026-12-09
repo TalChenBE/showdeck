@@ -12,6 +12,8 @@ import {
   autoControls,
   defaultValues,
   eventNames,
+  LiveImportError,
+  LiveSyntaxError,
   parsePreviewParams,
   withDefaultBindings,
   type Direction,
@@ -43,20 +45,56 @@ function applyEnv(theme: string, dir: Direction): void {
   html.dir = dir;
 }
 
+const HEADINGS: Record<ErrorPhase, string> = {
+  load: 'Could not load this example',
+  transpile: 'This code does not compile',
+  runtime: 'This example threw an error',
+};
+
 function fail(phase: ErrorPhase, error: unknown): void {
   const err = error instanceof Error ? error : new Error(String(error));
   setState('error');
   const box = document.createElement('pre');
   box.className = 'sd-preview-error';
   box.setAttribute('role', 'alert');
-  box.textContent = `${phase === 'load' ? 'Could not load this example' : 'This example threw an error'}:\n${err.message}`;
+  box.textContent = `${HEADINGS[phase]}:\n${err.message}`;
   root.replaceChildren(box);
-  const payload: { message: string; stack?: string; phase: ErrorPhase } = {
-    message: err.message,
-    phase,
-  };
-  if (err.stack) payload.stack = err.stack;
+  const payload: {
+    message: string;
+    stack?: string;
+    phase: ErrorPhase;
+    line?: number;
+    column?: number;
+  } = { message: err.message, phase };
+  if (err.stack && phase !== 'transpile') payload.stack = err.stack;
+  if (err instanceof LiveSyntaxError) {
+    if (err.line !== undefined) payload.line = err.line;
+    if (err.column !== undefined) payload.column = err.column;
+  }
   bridge.send({ type: 'error', payload });
+}
+
+/** The live runner: the deck's code comes from the editor (`run-code`), once per page load. */
+async function liveDeck(kind: string, variantKey: string): Promise<() => Promise<unknown>> {
+  const [live, { createLiveTools }] = await Promise.all([
+    import('virtual:showdeck/live'),
+    import('@showdeck/live/runtime'),
+  ]);
+  const loadTransform = live.transforms[kind];
+  if (!loadTransform) throw new Error(`The "${kind}" plugin does not support live editing.`);
+  const transform = await loadTransform();
+  const tools = createLiveTools({
+    modules: live.modules,
+    relative: live.relative[variantKey] ?? {},
+  });
+  const code = new Promise<string>((resolve) => {
+    bridge.on('run-code', (payload) => {
+      if (payload.kind === kind) resolve(payload.code);
+    });
+  });
+  // Ready for code: the parent answers with run-code.
+  bridge.send({ type: 'ready' });
+  return async () => transform(await code, tools);
 }
 
 window.addEventListener('error', (e) => {
@@ -84,11 +122,6 @@ function observeHeight(): void {
 }
 
 async function main(): Promise<void> {
-  if (new URLSearchParams(location.search).get('live') === '1') {
-    root.textContent = 'The live editor runner is not available yet.';
-    setState('ready');
-    return;
-  }
   if (!params) {
     fail(
       'load',
@@ -119,9 +152,11 @@ async function main(): Promise<void> {
   let mod: unknown;
   let factory: RendererFactory;
   let wrapper: unknown;
+  let runCode: (() => Promise<unknown>) | undefined;
   try {
     await import('virtual:showdeck/preview-setup');
-    const load = decks[variant.key];
+    if (params.live) runCode = await liveDeck(variant.kind, variant.key);
+    const load = runCode ? () => Promise.resolve(undefined) : decks[variant.key];
     if (!load) throw new Error(`No loader for "${variant.key}".`);
     const loadRenderer = renderers[variant.kind];
     if (!loadRenderer)
@@ -137,6 +172,14 @@ async function main(): Promise<void> {
   } catch (e) {
     fail('load', e);
     return;
+  }
+  if (runCode) {
+    try {
+      mod = await runCode();
+    } catch (e) {
+      fail(e instanceof LiveSyntaxError || e instanceof LiveImportError ? 'transpile' : 'load', e);
+      return;
+    }
   }
 
   currentVariantKey = variant.key;
@@ -170,7 +213,7 @@ async function main(): Promise<void> {
   });
   observeHeight();
   setState('ready');
-  bridge.send({ type: 'ready' });
+  bridge.send(runCode ? { type: 'rendered' } : { type: 'ready' });
 }
 
 if (import.meta.hot) {

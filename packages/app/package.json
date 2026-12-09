@@ -15,9 +15,10 @@
   },
   "dependencies": {
     "@showdeck/core": "workspace:*",
-    "react-router": "^7.18.7",
+    "@showdeck/live": "workspace:*",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.7"
   },
   "devDependencies": {
     "@types/mdx": "^2.0.14",
