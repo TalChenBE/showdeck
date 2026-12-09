@@ -38,6 +38,12 @@ const deckKindSchema = z.object({
   metaSidecar: z.boolean().optional(),
   importQuery: z.string().optional(),
   snippet: z.enum(['html', 'jsx']).optional(),
+  live: nonEmpty('live')
+    .refine(
+      (r) => !r.startsWith('.'),
+      'live must be an absolute path or a package specifier, not a relative path',
+    )
+    .optional(),
 });
 
 type ViteHook = NonNullable<ShowdeckPlugin['vite']>;
@@ -50,6 +56,7 @@ const pluginSchema = z.object(
     vite: z.custom<ViteHook>((v) => typeof v === 'function', 'vite must be a function').optional(),
     optimizeDeps: z.array(nonEmpty('module name')).optional(),
     api: z.custom<ApiHook>((v) => typeof v === 'function', 'api must be a function').optional(),
+    liveModules: z.array(nonEmpty('module name')).optional(),
   },
   {
     error: 'not a Showdeck plugin. Call the plugin factory: plugins: [react()], not [react]',

@@ -37,6 +37,12 @@ export interface DeckKind {
    * `html` (`toHtml`, for markup) or `jsx` (`toJsx`). Kinds without one get no generated tab.
    */
   snippet?: 'html' | 'jsx';
+  /**
+   * Module that default-exports this kind's `LiveTransform`: edited source in, the deck module
+   * the renderer expects out. Runs in the live runner (the preview document). Kinds without one
+   * can't be edited live. Same rules as `renderer`.
+   */
+  live?: string;
 }
 
 /** One component whose API a plugin may extract. */
@@ -83,6 +89,11 @@ export interface ShowdeckPlugin {
    * `plugins` order wins.
    */
   api?: (request: ApiRequest) => ApiResult | Promise<ApiResult>;
+  /**
+   * Bare imports always available in the live editor for this framework, on top of the
+   * config's `live.modules`, e.g. `['react', 'react/jsx-runtime']`.
+   */
+  liveModules?: string[];
 }
 
 /** The kinds of all plugins, in config order, with the plugin that registered each. */

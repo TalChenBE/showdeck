@@ -14,6 +14,8 @@ export interface PreviewParams {
   embed?: boolean;
   theme?: string;
   dir?: Direction;
+  /** The live editor's runner: waits for `run-code` and mounts that code instead of the deck. */
+  live?: boolean;
 }
 
 export const PREVIEW_DOCUMENT = 'preview.html';
@@ -26,6 +28,7 @@ export function previewUrl(base: string, params: PreviewParams): string {
   if (params.embed) q.set('embed', '1');
   if (params.theme) q.set('theme', params.theme);
   if (params.dir) q.set('dir', params.dir);
+  if (params.live) q.set('live', '1');
   return `${base}${PREVIEW_DOCUMENT}?${q.toString()}`;
 }
 
@@ -44,6 +47,7 @@ export function parsePreviewParams(search: string): PreviewParams | undefined {
   if (v) params.variant = v;
   if (f) params.frameId = f;
   if (q.get('embed') === '1') params.embed = true;
+  if (q.get('live') === '1') params.live = true;
   if (theme) params.theme = theme;
   if (dir === 'ltr' || dir === 'rtl') params.dir = dir;
   return params;

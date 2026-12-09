@@ -89,7 +89,7 @@ function fromMember(
   const d = parseDefault(member.default, shape);
   if (d !== undefined) def['default'] = d;
   if (member.description) def['description'] = member.description;
-  return def as ControlDefinition;
+  return def as unknown as ControlDefinition;
 }
 
 const REACT_NODE = /^(React\.)?ReactNode$/;

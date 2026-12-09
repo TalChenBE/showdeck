@@ -26,9 +26,21 @@ export type ParentMessage =
 /** preview → parent */
 export type PreviewMessage =
   | { type: 'ready'; payload?: undefined }
+  /** Live runner: the code sent with `run-code` is mounted. */
+  | { type: 'rendered'; payload?: undefined }
   | { type: 'resize'; payload: { height: number } }
   | { type: 'event'; payload: PreviewEvent }
-  | { type: 'error'; payload: { message: string; stack?: string; phase: ErrorPhase } };
+  | {
+      type: 'error';
+      payload: {
+        message: string;
+        stack?: string;
+        phase: ErrorPhase;
+        /** 1-based position in the edited code, for transpile errors in the live editor. */
+        line?: number;
+        column?: number;
+      };
+    };
 
 export type BridgeMessage = ParentMessage | PreviewMessage;
 export type BridgeMessageType = BridgeMessage['type'];
@@ -36,7 +48,13 @@ export type BridgeMessageType = BridgeMessage['type'];
 export type WithEnvelope<M extends BridgeMessage> = M & Envelope;
 
 const PARENT_TYPES: ReadonlySet<string> = new Set(['set-props', 'set-env', 'run-code']);
-const PREVIEW_TYPES: ReadonlySet<string> = new Set(['ready', 'resize', 'event', 'error']);
+const PREVIEW_TYPES: ReadonlySet<string> = new Set([
+  'ready',
+  'rendered',
+  'resize',
+  'event',
+  'error',
+]);
 
 export function envelope<M extends BridgeMessage>(frameId: string, message: M): WithEnvelope<M> {
   return { ...message, source: BRIDGE_SOURCE, v: BRIDGE_VERSION, frameId };

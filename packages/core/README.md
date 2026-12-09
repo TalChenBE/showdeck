@@ -58,7 +58,8 @@ previewUrl('/docs/', { product: 'ds', component: 'button', deck: 'basic', varian
 parsePreviewParams('?p=ds&c=button&d=basic'); // { product, component, deck } or undefined
 ```
 
-Optional params: `variant` (`v`), `frameId` (`f`), `embed`, `theme`, `dir`.
+Optional params: `variant` (`v`), `frameId` (`f`), `embed`, `theme`, `dir`, `live` (the live
+runner: waits for `run-code`).
 
 ## Validating deck metadata
 
@@ -102,6 +103,7 @@ export function solid(): ShowdeckPlugin {
 | `vite()`                | Vite plugins the framework needs. Called once per server or build, in Node. |
 | `optimizeDeps`          | Bare imports to prebundle for previews.                                     |
 | `api(request)`          | Extracts component APIs (below). Optional.                                  |
+| `liveModules`           | Bare imports the live editor always allows for this framework. Optional.    |
 
 | `DeckKind` member   |                                                                                                                                                                |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -112,6 +114,7 @@ export function solid(): ShowdeckPlugin {
 | `metaSidecar`       | `meta` and `controls` come from `X.meta.ts` instead of the deck (formats that can't export values, like HTML).                                                 |
 | `importQuery`       | Query added when the deck is imported, for a format the plugin's own Vite plugin turns into JS (the html plugin uses `showdeck-deck&lang.js`).                 |
 | `snippet`           | `'html'` or `'jsx'`: the generator for this kind's tab in a playground's generated code. Kinds without one get no tab.                                         |
+| `live`              | Module whose default export is a `LiveTransform` (below): enables the Edit button. Same path rules as `renderer`.                                              |
 
 The renderer gets the deck module as Vite loaded it, and one renderer instance per mount:
 
@@ -148,6 +151,24 @@ export default create;
 Previews and the site run in different documents with different Reacts (the site's is prebuilt).
 Plugins that transform React code should leave modules with the `SHELL_QUERY` query
 (`?showdeck-shell`) out of Fast Refresh.
+
+### Live transforms
+
+```ts
+type LiveTransform = (code: string, tools: LiveTools) => Promise<unknown>;
+```
+
+Runs in the live runner (a preview document) with the edited source. Return the module your
+renderer expects, as if Vite had loaded the deck. `tools.transpile(code, { typescript, jsx })`
+strips types and compiles JSX (automatic runtime), `tools.evaluate(js)` runs JavaScript as an ES
+module and returns its exports, `tools.import(specifier)` loads one allowed import. Imports the
+editor does not allow throw `LiveImportError`; throw `LiveSyntaxError(message, line, column)`
+for errors with a position in the edited code, so the editor can mark it.
+
+```ts
+const transform: LiveTransform = (code, t) => t.evaluate(t.transpile(code, { typescript: true }));
+export default transform;
+```
 
 ### Component APIs
 

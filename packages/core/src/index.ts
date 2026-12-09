@@ -31,6 +31,10 @@ export type {
   ApiResult,
 } from './plugin/types.ts';
 
+// Live editing
+export type { LiveTools, LiveTransform } from './live/types.ts';
+export { LiveSyntaxError, LiveImportError } from './live/types.ts';
+
 // Controls
 export { defaultValues, withDefaultBindings, sameValue, changedValues } from './controls/values.ts';
 export { toHtml, toJsx } from './controls/codegen.ts';
