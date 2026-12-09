@@ -30,3 +30,25 @@ test('previews load no React, and defaultKind picks the first tab shown', async 
   await expect(page.locator('html')).toHaveAttribute('data-showdeck-react', /^19\./);
   expect(consoleErrors).toEqual([]);
 });
+
+test('a custom UI adapter replaces Button and Tabs in the shell, and nothing else', async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto('/wc/greeting');
+  const tabs = page.getByRole('tablist', { name: 'Framework' });
+  await expect(tabs).toHaveAttribute('data-acme-tabs');
+  await expect(tabs).toHaveCSS('display', 'flex');
+  // Keyboard still works: the adapter keeps the tab pattern.
+  await tabs.getByRole('tab', { name: 'TypeScript' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tabs.getByRole('tab', { name: 'HTML' })).toHaveAttribute('aria-selected', 'true');
+  const edit = page.getByRole('button', { name: 'Edit', exact: true });
+  await expect(edit).toHaveAttribute('data-acme-button');
+  await expect(edit).toHaveCSS('border-top-color', 'rgb(109, 40, 217)');
+  // Components the adapter leaves out are the default ones.
+  await expect(page.getByRole('button', { name: 'Copy code' })).not.toHaveAttribute(
+    'data-acme-button',
+  );
+  expect(consoleErrors).toEqual([]);
+});
