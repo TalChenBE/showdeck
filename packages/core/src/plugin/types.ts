@@ -3,6 +3,8 @@
  * API extraction, live editing), so plugins written now keep working.
  */
 import type { PluginOption } from 'vite';
+import type { ResolvedProductConfig } from '../config/types.ts';
+import type { ComponentApi } from '../content/types.ts';
 
 /** One kind of deck file a plugin handles, e.g. `.decks.tsx` → React. */
 export interface DeckKind {
@@ -30,7 +32,37 @@ export interface DeckKind {
    * plugin's own Vite plugin turns `file?<query>` into the module its renderer expects.
    */
   importQuery?: string;
+  /**
+   * Which built-in snippet generator writes this kind's code in the playground's code panel:
+   * `html` (`toHtml`, for markup) or `jsx` (`toJsx`). Kinds without one get no generated tab.
+   */
+  snippet?: 'html' | 'jsx';
 }
+
+/** One component whose API a plugin may extract. */
+export interface ApiComponent {
+  /** `<product>/<component>`: the key of the result. */
+  key: string;
+  id: string;
+  /** Absolute component folder. */
+  dir: string;
+  /**
+   * Absolute paths of the component's own source files: scripts in its folder, outside `decks/`,
+   * excluding decks, `*.meta.ts`, tests, stories and declaration files.
+   */
+  files: string[];
+}
+
+export interface ApiRequest {
+  /** Absolute project root. */
+  root: string;
+  product: ResolvedProductConfig;
+  components: ApiComponent[];
+  command: 'serve' | 'build';
+}
+
+/** Component key → its API. Components the plugin knows nothing about are left out. */
+export type ApiResult = Record<string, ComponentApi>;
 
 export interface ShowdeckPlugin {
   /** Shown in errors: `react`, `html`. */
@@ -44,6 +76,13 @@ export interface ShowdeckPlugin {
   vite?: () => PluginOption;
   /** Bare imports to prebundle for previews, e.g. `['react', 'react-dom/client']`. */
   optimizeDeps?: string[];
+  /**
+   * Extracts component APIs (props, attributes, events, slots…) for `<PropsTable>`, auto-generated
+   * controls and the events panel. Called per product in Node, again when a file it may depend on
+   * changes; cache what is expensive. When several plugins describe one component, the first in
+   * `plugins` order wins.
+   */
+  api?: (request: ApiRequest) => ApiResult | Promise<ApiResult>;
 }
 
 /** The kinds of all plugins, in config order, with the plugin that registered each. */

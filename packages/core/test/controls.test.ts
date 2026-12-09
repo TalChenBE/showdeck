@@ -1,0 +1,277 @@
+import { describe, expect, it } from 'vitest';
+import {
+  autoControls,
+  controlShapeOf,
+  defaultValues,
+  eventNames,
+  splitUnion,
+  toCloneable,
+  toHtml,
+  toJsx,
+  withDefaultBindings,
+  type ComponentApi,
+  type ControlsSchema,
+} from '../src/index.ts';
+
+const buttonSchema = {
+  variant: { type: 'select', options: ['primary', 'secondary', 'ghost'], default: 'primary' },
+  size: { type: 'radio', options: ['sm', 'md', 'lg'], default: 'md' },
+  disabled: { type: 'boolean', default: false },
+  children: { type: 'text', default: 'Click me' },
+} satisfies ControlsSchema;
+
+const dateSchema = {
+  value: { type: 'date', bind: 'attr' },
+  locale: { type: 'text', bind: 'attr', default: 'en-US' },
+  disabled: { type: 'boolean', bind: 'attr', default: false },
+  valueAsDate: { type: 'date' },
+  label: { type: 'text', bind: 'slot', slot: 'label' },
+  note: { type: 'text', bind: 'slot' },
+} satisfies ControlsSchema;
+
+const toggleApi: ComponentApi = {
+  tagName: 'demo-toggle',
+  members: [
+    { name: 'checked', kind: 'attribute', type: 'boolean', description: 'On.' },
+    { name: 'disabled', kind: 'attribute', type: 'boolean', default: 'false' },
+    { name: 'size', kind: 'property', type: "'s' | 'l'", default: "'s'" },
+    { name: 'items', kind: 'property', type: 'string[]' },
+  ],
+  events: [{ name: 'change' }],
+  slots: [{ name: '', description: 'The label.' }, { name: 'icon' }],
+  cssParts: [],
+  cssProperties: [],
+};
+
+const buttonApi: ComponentApi = {
+  exportName: 'Button',
+  members: [
+    {
+      name: 'variant',
+      kind: 'prop',
+      type: '"primary" | "secondary" | "ghost"',
+      default: '"primary"',
+    },
+    { name: 'disabled', kind: 'prop', type: 'boolean | undefined', default: 'false' },
+    { name: 'count', kind: 'prop', type: 'number' },
+    { name: 'label', kind: 'prop', type: 'string' },
+    { name: 'onClick', kind: 'prop', type: '() => void' },
+    { name: 'icon', kind: 'prop', type: 'ReactNode' },
+    { name: 'style', kind: 'prop', type: '{ color: string }' },
+    { name: 'children', kind: 'prop', type: 'ReactNode', required: true },
+  ],
+  events: [],
+  slots: [],
+  cssParts: [],
+  cssProperties: [],
+};
+
+describe('toJsx', () => {
+  it('leaves defaults out', () => {
+    expect(toJsx('Button', defaultValues(buttonSchema), buttonSchema)).toMatchInlineSnapshot(
+      `"<Button />"`,
+    );
+  });
+  it('writes changed values as props and children', () => {
+    expect(
+      toJsx(
+        'Button',
+        { variant: 'ghost', disabled: true, size: 'md', children: 'Save' },
+        buttonSchema,
+      ),
+    ).toMatchInlineSnapshot(`"<Button variant="ghost" disabled>Save</Button>"`);
+  });
+  it('quotes values JSX cannot hold as plain strings', () => {
+    expect(
+      toJsx(
+        'Button',
+        { variant: 'say "hi"', children: 'a {b} <c>', disabled: false },
+        buttonSchema,
+      ),
+    ).toMatchInlineSnapshot(`"<Button variant={"say \\"hi\\""}>{"a {b} <c>"}</Button>"`);
+  });
+  it('writes numbers, false and objects as expressions', () => {
+    const schema = {
+      n: { type: 'number', default: 1 },
+      on: { type: 'boolean', default: true },
+      data: { type: 'json' },
+    } satisfies ControlsSchema;
+    expect(toJsx('Chart', { n: 3, on: false, data: { a: [1, 2] } }, schema)).toMatchInlineSnapshot(
+      `"<Chart n={3} on={false} data={{"a":[1,2]}} />"`,
+    );
+  });
+  it('maps slots: default to children, named to props', () => {
+    expect(
+      toJsx('demo-date-input', { label: 'When', note: 'hi', locale: 'he-IL' }, dateSchema),
+    ).toMatchInlineSnapshot(`"<demo-date-input locale="he-IL" label="When">hi</demo-date-input>"`);
+  });
+  it('breaks long tags over several lines', () => {
+    expect(
+      toJsx(
+        'Button',
+        {
+          variant: 'secondary',
+          size: 'lg',
+          disabled: true,
+          children: 'A rather long button label',
+        },
+        buttonSchema,
+      ),
+    ).toMatchInlineSnapshot(`
+      "<Button
+        variant="secondary"
+        size="lg"
+        disabled
+      >
+        A rather long button label
+      </Button>"
+    `);
+  });
+});
+
+describe('toHtml', () => {
+  it('writes attributes, booleans by presence', () => {
+    expect(
+      toHtml(
+        'demo-date-input',
+        { value: '2026-12-06', locale: 'he-IL', disabled: true },
+        dateSchema,
+      ),
+    ).toMatchInlineSnapshot(
+      `"<demo-date-input value="2026-12-06" locale="he-IL" disabled></demo-date-input>"`,
+    );
+  });
+  it('leaves defaults and false booleans out', () => {
+    expect(
+      toHtml('demo-date-input', { locale: 'en-US', disabled: false }, dateSchema),
+    ).toMatchInlineSnapshot(`"<demo-date-input></demo-date-input>"`);
+  });
+  it('escapes attribute values and text', () => {
+    expect(
+      toHtml('demo-date-input', { locale: 'a"<b>&', note: '<i>' }, dateSchema),
+    ).toMatchInlineSnapshot(
+      `"<demo-date-input locale="a&quot;&lt;b&gt;&amp;">&lt;i&gt;</demo-date-input>"`,
+    );
+  });
+  it('puts slots on their own lines when there are several', () => {
+    expect(toHtml('demo-date-input', { label: 'When', note: 'Pick one' }, dateSchema))
+      .toMatchInlineSnapshot(`
+        "<demo-date-input>
+          <span slot="label">When</span>
+          Pick one
+        </demo-date-input>"
+      `);
+  });
+  it('sets property-bound values from a module script', () => {
+    expect(toHtml('demo-date-input', { valueAsDate: '2026-12-06', locale: 'he-IL' }, dateSchema))
+      .toMatchInlineSnapshot(`
+        "<demo-date-input locale="he-IL"></demo-date-input>
+        <script type="module">
+          const el = document.querySelector("demo-date-input");
+          el.valueAsDate = new Date("2026-12-06");
+        </script>"
+      `);
+  });
+});
+
+describe('autoControls', () => {
+  it('maps React props and skips functions, nodes and objects', () => {
+    expect(autoControls(buttonApi)).toEqual({
+      variant: { type: 'select', options: ['primary', 'secondary', 'ghost'], default: 'primary' },
+      disabled: { type: 'boolean', default: false },
+      count: { type: 'number' },
+      label: { type: 'text' },
+      children: { type: 'text' },
+    });
+  });
+  it('maps attributes, then primitive properties, then slots', () => {
+    const schema = autoControls(toggleApi);
+    expect(Object.keys(schema)).toEqual([
+      'checked',
+      'disabled',
+      'size',
+      'slot:default',
+      'slot:icon',
+    ]);
+    expect(schema['checked']).toEqual({ type: 'boolean', bind: 'attr', description: 'On.' });
+    expect(schema['disabled']).toEqual({ type: 'boolean', bind: 'attr', default: false });
+    expect(schema['size']).toEqual({
+      type: 'select',
+      options: ['s', 'l'],
+      default: 's',
+      bind: 'prop',
+    });
+    expect(schema['slot:default']).toEqual({
+      type: 'text',
+      bind: 'slot',
+      label: 'Default slot',
+      description: 'The label.',
+    });
+    expect(schema['slot:icon']).toEqual({
+      type: 'text',
+      bind: 'slot',
+      label: 'icon slot',
+      slot: 'icon',
+    });
+  });
+  it('is empty without an API', () => {
+    expect(autoControls(undefined)).toEqual({});
+  });
+});
+
+describe('types', () => {
+  it('splits unions at the top level only', () => {
+    expect(splitUnion(`'a|b' | ((x: 1 | 2) => void) | undefined`)).toEqual([
+      `'a|b'`,
+      '((x: 1 | 2) => void)',
+      'undefined',
+    ]);
+    expect(splitUnion('(x: 1) => void | undefined')).toEqual(['(x: 1) => void', 'undefined']);
+  });
+  it('recognizes primitive shapes', () => {
+    expect(controlShapeOf('true | false')).toEqual({ type: 'boolean' });
+    expect(controlShapeOf('1 | 2')).toEqual({ type: 'select', options: [1, 2] });
+    expect(controlShapeOf('Date | null')).toBeUndefined();
+  });
+});
+
+describe('bindings and events', () => {
+  it('binds to attributes the API lists, otherwise leaves the binding as is', () => {
+    const schema = withDefaultBindings(
+      {
+        checked: { type: 'boolean' },
+        extra: { type: 'text' },
+        slotted: { type: 'text', bind: 'slot' },
+      },
+      toggleApi,
+    );
+    expect(schema['checked']?.bind).toBe('attr');
+    expect(schema['extra']?.bind).toBeUndefined();
+    expect(schema['slotted']?.bind).toBe('slot');
+  });
+  it('lists API events, on* function props and extra names once', () => {
+    expect(eventNames(toggleApi, ['change', 'input'])).toEqual(['change', 'input']);
+    expect(eventNames(buttonApi)).toEqual(['onClick']);
+  });
+});
+
+describe('toCloneable', () => {
+  it('keeps data and drops what postMessage cannot clone', () => {
+    const cyclic: Record<string, unknown> = { a: 1 };
+    cyclic['self'] = cyclic;
+    expect(
+      toCloneable({ f: () => 1, d: new Date('2026-12-06T00:00:00Z'), cyclic, _private: 1 }),
+    ).toEqual({
+      f: '[function]',
+      d: '2026-12-06T00:00:00.000Z',
+      cyclic: { a: 1, self: '[circular]' },
+    });
+  });
+  it('summarizes events and nodes', () => {
+    const el = document.createElement('demo-toggle');
+    expect(toCloneable(new CustomEvent('change', { detail: { on: true, el } }))).toEqual({
+      type: 'change',
+      detail: { on: true, el: '<demo-toggle>' },
+    });
+  });
+});

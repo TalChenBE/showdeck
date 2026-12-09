@@ -6,7 +6,7 @@ export interface ClientConfig {
   base: string;
   products: { id: string; name: string; summary?: string }[];
   /** Every configured deck kind, in framework-tab order. */
-  kinds: { kind: string; label: string; language: string }[];
+  kinds: { kind: string; label: string; language: string; snippet?: 'html' | 'jsx' }[];
   /** The framework tab selected by default. */
   defaultKind: string;
   preview: {

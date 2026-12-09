@@ -101,6 +101,7 @@ export function solid(): ShowdeckPlugin {
 | `kinds`                 | The deck kinds, in tab order.                                               |
 | `vite()`                | Vite plugins the framework needs. Called once per server or build, in Node. |
 | `optimizeDeps`          | Bare imports to prebundle for previews.                                     |
+| `api(request)`          | Extracts component APIs (below). Optional.                                  |
 
 | `DeckKind` member   |                                                                                                                                                                |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,6 +111,7 @@ export function solid(): ShowdeckPlugin {
 | `renderer`          | Module whose default export is a `RendererFactory` (below). Runs in the preview iframe only. An absolute path (as above) or a package specifier; not relative. |
 | `metaSidecar`       | `meta` and `controls` come from `X.meta.ts` instead of the deck (formats that can't export values, like HTML).                                                 |
 | `importQuery`       | Query added when the deck is imported, for a format the plugin's own Vite plugin turns into JS (the html plugin uses `showdeck-deck&lang.js`).                 |
+| `snippet`           | `'html'` or `'jsx'`: the generator for this kind's tab in a playground's generated code. Kinds without one get no tab.                                         |
 
 The renderer gets the deck module as Vite loaded it, and one renderer instance per mount:
 
@@ -137,10 +139,64 @@ const create: RendererFactory<{ default: (props: object) => Node }> = (options) 
 export default create;
 ```
 
+`ctx.bindings` says how each control value applies (`prop`, `attr`, `slot`; see `withDefaultBindings`).
+`ctx.events` lists event names for the events panel: forward them with `ctx.emit`.
+`forwardDomEvents(el, ctx.events, ctx.emit)` covers DOM events; `on*` names are function props
+(`isHandlerProp`). `toCloneable` makes a detail safe for `postMessage`.
+
 `options.wrapper` is the default export of `preview.wrappers[kind]`, when the user configured one.
 Previews and the site run in different documents with different Reacts (the site's is prebuilt).
 Plugins that transform React code should leave modules with the `SHELL_QUERY` query
 (`?showdeck-shell`) out of Fast Refresh.
+
+### Component APIs
+
+```ts
+api(request: ApiRequest): ApiResult | Promise<ApiResult>
+```
+
+Called in Node once per product, and again in dev when a source file changes. `request` has the
+project `root`, the `product` config (with `metadata.cem` and `metadata.tsconfig`), `command`, and
+`components`: each with its `key`, `id`, absolute `dir` and `files` (its own scripts, outside
+`decks/`). Return `ComponentApi` objects keyed by component key; leave out components you know
+nothing about. When several plugins describe a component, the first in `plugins` order wins.
+
+```ts
+interface ComponentApi {
+  tagName?: string; // Web Components
+  exportName?: string; // React
+  members: {
+    name: string;
+    kind: 'prop' | 'attribute' | 'property';
+    type: string;
+    default?: string;
+    description?: string;
+    required?: boolean;
+  }[];
+  events: { name: string; type?: string; description?: string }[];
+  slots: { name: string; description?: string }[]; // '' is the default slot
+  cssParts: { name: string; description?: string }[];
+  cssProperties: { name: string; default?: string; description?: string }[];
+}
+```
+
+`type` is TypeScript-like text (`'a' | 'b'`, `boolean`); `autoControls` reads it.
+
+## Controls
+
+Pure functions, shared by the site and the previews:
+
+| Export                                                                      |                                                                                                                                                                          |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `toHtml(tagName, values, schema)`                                           | `<demo-date-input locale="he-IL" disabled></demo-date-input>`; property-bound values as a module script that sets them.                                                  |
+| `toJsx(componentName, values, schema)`                                      | `<Button variant="ghost" disabled>Save</Button>`; long tags break over lines.                                                                                            |
+| `autoControls(api)`                                                         | A schema from an API: React props (booleans, strings, numbers, literal unions; `children: ReactNode` as text), Web Component attributes, primitive properties and slots. |
+| `withDefaultBindings(schema, api)`                                          | Fills in `bind`: `attr` when the API lists that attribute.                                                                                                               |
+| `defaultValues(schema)`, `changedValues(values, schema)`, `sameValue(a, b)` | Defaults; the values that differ from them.                                                                                                                              |
+| `eventNames(api, extra)`                                                    | API events plus `on*` function props plus `extra` (`meta.events`).                                                                                                       |
+
+Both generators leave out values equal to their control's default and escape what they write, so
+their output is stable for snapshot tests.
 
 ## Decks and the id rules
 

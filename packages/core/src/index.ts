@@ -22,7 +22,21 @@ export type {
 export type { ClientConfig } from './config/client.ts';
 
 // Framework plugins
-export type { DeckKind, KindRegistry, ShowdeckPlugin } from './plugin/types.ts';
+export type {
+  DeckKind,
+  KindRegistry,
+  ShowdeckPlugin,
+  ApiComponent,
+  ApiRequest,
+  ApiResult,
+} from './plugin/types.ts';
+
+// Controls
+export { defaultValues, withDefaultBindings, sameValue, changedValues } from './controls/values.ts';
+export { toHtml, toJsx } from './controls/codegen.ts';
+export { autoControls, eventNames, controlShapeOf, splitUnion } from './controls/auto.ts';
+export { toCloneable } from './controls/cloneable.ts';
+export { forwardDomEvents, isHandlerProp } from './controls/events.ts';
 export { SHELL_QUERY } from './plugin/types.ts';
 export { validateExampleMeta, validateControls } from './content/validate.ts';
 export type { ValidationResult } from './content/validate.ts';

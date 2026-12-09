@@ -16,6 +16,12 @@ export interface RenderContext {
   bindings?: ControlsSchema;
   theme: string;
   dir: Direction;
+  /**
+   * Event names to forward with `emit`: the component's events from its API, `on*` function props
+   * and `meta.events`. A renderer listens for them on the deck's target element, or wraps
+   * same-named function props.
+   */
+  events?: readonly string[];
   /** Forwards component events to the parent. */
   emit(event: PreviewEvent): void;
 }

@@ -88,7 +88,12 @@ export interface ShowdeckUI {
   }>;
   // display
   Badge: FC<{ tone: Tone; children: ReactNode }>;
-  Table: FC<{ columns: Column[]; rows: Record<string, ReactNode>[] }>;
+  Table: FC<{
+    columns: Column[];
+    rows: Record<string, ReactNode>[];
+    /** Addition to the spec: accessible name of the table. */
+    label?: string;
+  }>;
   Callout: FC<{ tone: 'info' | 'warning' | 'danger'; children: ReactNode }>;
   Tooltip: FC<{ content: ReactNode; children: ReactElement }>;
   // additions to the spec (see PLAN.md 1.2 #17)

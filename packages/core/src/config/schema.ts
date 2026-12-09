@@ -37,9 +37,11 @@ const deckKindSchema = z.object({
   ),
   metaSidecar: z.boolean().optional(),
   importQuery: z.string().optional(),
+  snippet: z.enum(['html', 'jsx']).optional(),
 });
 
 type ViteHook = NonNullable<ShowdeckPlugin['vite']>;
+type ApiHook = NonNullable<ShowdeckPlugin['api']>;
 
 const pluginSchema = z.object(
   {
@@ -47,6 +49,7 @@ const pluginSchema = z.object(
     kinds: z.array(deckKindSchema).min(1, 'a plugin must register at least one deck kind'),
     vite: z.custom<ViteHook>((v) => typeof v === 'function', 'vite must be a function').optional(),
     optimizeDeps: z.array(nonEmpty('module name')).optional(),
+    api: z.custom<ApiHook>((v) => typeof v === 'function', 'api must be a function').optional(),
   },
   {
     error: 'not a Showdeck plugin. Call the plugin factory: plugins: [react()], not [react]',
