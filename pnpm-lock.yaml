@@ -90,6 +90,9 @@ importers:
       '@showdeck/html-plugin':
         specifier: workspace:*
         version: link:../../packages/html-plugin
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
       showdeck:
         specifier: workspace:*
         version: link:../../packages/showdeck
@@ -169,7 +172,11 @@ importers:
         specifier: ^8.4.1
         version: 8.4.1(@types/node@24.19.4)(yaml@2.9.1)
 
-  packages/create-showdeck: {}
+  packages/create-showdeck:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.4
 
   packages/html-plugin:
     dependencies:
