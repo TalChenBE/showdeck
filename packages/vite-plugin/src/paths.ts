@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 import { toPosix } from '@showdeck/core';
@@ -11,20 +12,36 @@ function packageDir(name: string): string {
 /** Absolute locations of the files the plugin wires together. */
 export function showdeckPaths() {
   const app = packageDir('@showdeck/app');
-  const uiDefault = packageDir('@showdeck/ui-default');
-  const renderers = packageDir('@showdeck/renderers');
+  const shellDist = `${app}/dist/shell`;
   return {
     app,
-    uiDefault,
-    renderers,
     core: packageDir('@showdeck/core'),
     indexHtml: `${app}/html/index.html`,
     previewHtml: `${app}/html/preview.html`,
-    shellEntry: `${app}/src/shell/main.tsx`,
     previewEntry: `${app}/src/preview/main.ts`,
-    uiDefaultEntry: `${uiDefault}/src/index.ts`,
-    uiDefaultTokens: `${uiDefault}/src/tokens.css`,
+    /** The prebuilt shell (`pnpm --filter @showdeck/app build`). */
+    shellDist,
+    shellEntry: `${shellDist}/shell.js`,
+    shellCss: `${shellDist}/shell.css`,
+    uiDefault: `${shellDist}/ui-default.js`,
+    /** The shell's own React, for user modules that run in the shell document. */
+    shellReact: {
+      react: `${shellDist}/react.js`,
+      'react-dom': `${shellDist}/react-dom.js`,
+      'react-dom/client': `${shellDist}/react-dom-client.js`,
+      'react/jsx-runtime': `${shellDist}/jsx-runtime.js`,
+      'react/jsx-dev-runtime': `${shellDist}/jsx-dev-runtime.js`,
+    } as Record<string, string>,
   };
 }
 
 export type ShowdeckPaths = ReturnType<typeof showdeckPaths>;
+
+/** Fails early, with the fix, when the shell has not been built. */
+export function assertShellBuilt(paths: ShowdeckPaths): void {
+  if (!existsSync(paths.shellEntry)) {
+    throw new Error(
+      `Showdeck: the prebuilt shell is missing (${paths.shellEntry}). Run: pnpm --filter @showdeck/app build`,
+    );
+  }
+}

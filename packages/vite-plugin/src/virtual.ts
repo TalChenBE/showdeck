@@ -1,6 +1,10 @@
 /** Virtual module ids and the code generated for each. */
-import type { ClientConfig, Manifest, ResolvedConfig } from '@showdeck/core';
-import { HTML_DECK_QUERY } from './html-deck.ts';
+import {
+  kindFromFile,
+  type ClientConfig,
+  type Manifest,
+  type ResolvedConfig,
+} from '@showdeck/core';
 import { DECK_UPDATED_EVENT } from './hmr.ts';
 import type { ManifestFiles } from './discovery/build.ts';
 import type { ShowdeckPaths } from './paths.ts';
@@ -16,9 +20,13 @@ export const VIRTUAL = {
   mdxComponents: 'virtual:showdeck/mdx-components',
   previewSetup: 'virtual:showdeck/preview-setup',
   wrappers: 'virtual:showdeck/wrappers',
+  renderers: 'virtual:showdeck/renderers',
 } as const;
 
 export type VirtualName = keyof typeof VIRTUAL;
+
+/** Modules imported only by the shell document: what they import runs on the shell's React. */
+export const SHELL_ONLY: readonly VirtualName[] = ['ui', 'mdxComponents', 'docs'];
 
 /** Modules whose content depends on the manifest. */
 export const MANIFEST_DEPENDENT: readonly VirtualName[] = [
@@ -63,7 +71,8 @@ export function clientConfig({
         ? { id: p.id, name: p.name }
         : { id: p.id, name: p.name, summary: p.summary },
     ),
-    renderers: config.renderers,
+    kinds: config.kinds.map(({ kind, label, language }) => ({ kind, label, language })),
+    defaultKind: config.defaultKind,
     preview: {
       themes: config.preview.themes,
       directions: config.preview.directions,
@@ -75,8 +84,9 @@ export function clientConfig({
   };
 }
 
-function deckImportPath(file: string): string {
-  return file.endsWith('.decks.html') ? `${file}?${HTML_DECK_QUERY}` : file;
+function deckImportPath(config: ResolvedConfig, file: string): string {
+  const kind = kindFromFile(file, config.kinds);
+  return kind?.importQuery ? `${file}?${kind.importQuery}` : file;
 }
 
 export function generate(name: VirtualName, ctx: CodegenContext): string {
@@ -89,11 +99,11 @@ export function generate(name: VirtualName, ctx: CodegenContext): string {
     case 'loaders': {
       const entries = [...files.variants];
       const lines = entries.map(
-        ([key, file]) => `  ${str(key)}: () => import(${str(deckImportPath(file))}),`,
+        ([key, file]) => `  ${str(key)}: () => import(${str(deckImportPath(config, file))}),`,
       );
       // Accepting the decks stops an update (e.g. a React deck that fails Fast Refresh because it
       // also exports \`meta\`) from reloading every page; the preview that shows it reloads itself.
-      const deps = entries.map(([, file]) => str(deckImportPath(file)));
+      const deps = entries.map(([, file]) => str(deckImportPath(config, file)));
       const keys = entries.map(([key]) => str(key));
       return (
         `export const decks = {\n${lines.join('\n')}\n};\n` +
@@ -122,10 +132,8 @@ export function generate(name: VirtualName, ctx: CodegenContext): string {
     case 'api':
       return `export default {};\n`;
     case 'ui': {
-      const lines = [
-        `import defaultUI from ${str(paths.uiDefaultEntry)};`,
-        `import ${str(paths.uiDefaultTokens)};`,
-      ];
+      // The default UI and its tokens are part of the prebuilt shell (shell.js / shell.css).
+      const lines = [`import defaultUI from ${str(paths.uiDefault)};`];
       if (config.ui) lines.push(`import customUI from ${str(config.ui)};`);
       if (config.tokens) lines.push(`import ${str(config.tokens)};`);
       lines.push(
@@ -140,8 +148,17 @@ export function generate(name: VirtualName, ctx: CodegenContext): string {
     case 'previewSetup':
       return config.preview.setup ? `import ${str(config.preview.setup)};\n` : 'export {};\n';
     case 'wrappers': {
-      const react = config.preview.wrappers.react;
-      return `export const wrappers = {\n${react ? `  react: () => import(${str(react)}).then((m) => m.default),\n` : ''}};\n`;
+      const lines = Object.entries(config.preview.wrappers).map(
+        ([kind, ref]) => `  ${str(kind)}: () => import(${str(ref)}).then((m) => m.default),`,
+      );
+      return `export const wrappers = {\n${lines.join('\n')}\n};\n`;
+    }
+    case 'renderers': {
+      // One chunk per kind: an html preview never downloads React.
+      const lines = config.kinds.map(
+        (k) => `  ${str(k.kind)}: () => import(${str(k.renderer)}).then((m) => m.default),`,
+      );
+      return `export const renderers = {\n${lines.join('\n')}\n};\n`;
     }
   }
 }

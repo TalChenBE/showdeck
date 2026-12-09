@@ -18,7 +18,7 @@ function viteConfig(options: CommonOptions, extra: InlineConfig = {}): InlineCon
   return {
     root,
     configFile: false,
-    plugins: [showdeck(options.config ? { configFile: options.config } : {})],
+    plugins: [showdeck(options.config ? { root, configFile: options.config } : { root })],
     ...extra,
   };
 }

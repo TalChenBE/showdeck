@@ -1,24 +1,28 @@
 /**
  * The Showdeck Vite plugin. The Vite root is the consumer project; the shell and preview HTML come
  * from @showdeck/app and are served (dev) or emitted (build) without touching the project.
+ *
+ * Framework-free: deck kinds, renderers and framework Vite plugins come from the configured
+ * Showdeck plugins (`config.plugins`). The shell is prebuilt with its own React (see
+ * shell-side.ts); previews use the project's.
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { dirname } from 'node:path';
 import mdx from '@mdx-js/rollup';
-import react from '@vitejs/plugin-react';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter';
-import { searchForWorkspaceRoot, type Plugin, type PluginOption, type ViteDevServer } from 'vite';
+import {
+  createIdResolver,
+  searchForWorkspaceRoot,
+  type Plugin,
+  type PluginOption,
+  type ResolvedConfig as ViteResolvedConfig,
+  type ViteDevServer,
+} from 'vite';
 import { isDeckFile, isDocsFile, toPosix, type ResolvedConfig } from '@showdeck/core';
 import { buildManifest, type ManifestResult } from './discovery/build.ts';
 import { writeDecksTsconfig } from './decks-tsconfig.ts';
-import {
-  cleanId,
-  htmlDeckModule,
-  htmlDeckScript,
-  htmlScriptIndex,
-  isHtmlDeckModuleId,
-} from './html-deck.ts';
 import {
   DECK_UPDATED_EVENT,
   PREVIEW_RELOAD_EVENT,
@@ -26,33 +30,61 @@ import {
   type PreviewReloadPayload,
 } from './hmr.ts';
 import { loadShowdeckConfig } from './load-config.ts';
-import { showdeckPaths } from './paths.ts';
-import { MANIFEST_DEPENDENT, VIRTUAL, generate, resolvedId, virtualNameOf } from './virtual.ts';
+import { assertShellBuilt, showdeckPaths } from './paths.ts';
+import {
+  cleanId,
+  hasShellQuery,
+  isBareImport,
+  looksLikeCommonJs,
+  withShellQuery,
+} from './shell-side.ts';
+import {
+  MANIFEST_DEPENDENT,
+  SHELL_ONLY,
+  VIRTUAL,
+  generate,
+  resolvedId,
+  virtualNameOf,
+} from './virtual.ts';
 
 export { buildManifest, buildManifestFromFiles, ShowdeckContentError } from './discovery/build.ts';
 export type { ManifestResult, ManifestFiles, BuildManifestOptions } from './discovery/build.ts';
 export { readStaticExports, StaticMetaError } from './discovery/static-meta.ts';
 export { scanContent } from './discovery/scan.ts';
 export { loadShowdeckConfig, findConfigFile, CONFIG_FILES } from './load-config.ts';
-export { splitHtmlDeck } from './html-deck.ts';
 export { writeDecksTsconfig } from './decks-tsconfig.ts';
 export { DECK_UPDATED_EVENT, PREVIEW_RELOAD_EVENT, VIRTUAL };
 export type { PreviewReloadPayload };
 
 export interface ShowdeckPluginOptions {
-  /** Path to the config file, relative to the Vite root. Default: `showdeck.config.{ts,mts,js,mjs}`. */
+  /** Path to the config file, relative to `root`. Default: `showdeck.config.{ts,mts,js,mjs}`. */
   configFile?: string;
+  /** The project root; must match Vite's `root`. Default: the current directory. */
+  root?: string;
 }
 
 const SHELL_URL = '/@showdeck/shell';
+const SHELL_CSS_URL = '/@showdeck/shell.css';
+/** Deck suffixes whose files are JavaScript, scanned by the dependency optimizer. */
+const SCRIPT_SUFFIX = /\.(?:[cm]?[jt]sx?)$/;
 const PREVIEW_URL = '/@showdeck/preview';
 const PREVIEW_ALIAS = /^\/preview\/([^/?#]+)\/([^/?#]+)\/([^/?#]+)\/?$/;
 
-export function showdeck(options: ShowdeckPluginOptions = {}): PluginOption[] {
+/**
+ * Async because the config decides which framework plugins (and so which Vite plugins) run.
+ * Vite accepts a promise in `plugins`.
+ */
+export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<PluginOption[]> {
   const paths = showdeckPaths();
-  let root = '';
-  let config!: ResolvedConfig;
-  let configDeps: string[] = [];
+  assertShellBuilt(paths);
+  const root = toPosix(resolve(options.root ?? process.cwd()));
+  const initial = await loadShowdeckConfig(root, options.configFile);
+  let config: ResolvedConfig = initial.config;
+  let configDeps: string[] = initial.dependencies;
+  let firstConfig = true;
+  /** Resolves bare imports past the dependency optimizer (see resolveShellSide). */
+  let idResolver: ReturnType<typeof createIdResolver> | undefined;
+  const warned = new Set<string>();
   let dev = false;
   let state: ManifestResult | undefined;
   let contentError: Error | undefined;
@@ -62,7 +94,9 @@ export function showdeck(options: ShowdeckPluginOptions = {}): PluginOption[] {
   const htmlEntry = (name: 'index' | 'preview') => `${root}/${name}.html`;
 
   function template(name: 'index' | 'preview'): string {
-    const html = readFileSync(name === 'index' ? paths.indexHtml : paths.previewHtml, 'utf8');
+    let html = readFileSync(name === 'index' ? paths.indexHtml : paths.previewHtml, 'utf8');
+    // Dev serves the prebuilt stylesheet as a file; the build resolves the URL (resolveId).
+    if (dev) html = html.replace(SHELL_CSS_URL, `/@fs${paths.shellCss}`);
     return html.replaceAll(
       '%SHOWDECK_TITLE%',
       config.title.replace(/[<&]/g, (c) => (c === '<' ? '&lt;' : '&amp;')),
@@ -81,6 +115,13 @@ export function showdeck(options: ShowdeckPluginOptions = {}): PluginOption[] {
         [...state.files.docs],
       ]);
       writeDecksTsconfig(config.root, state.files.variants.values());
+      for (const [suffix, list] of state.unhandled) {
+        if (warned.has(suffix)) continue;
+        warned.add(suffix);
+        const msg = `Showdeck: ${String(list.length)} "${suffix}" file(s) found, but no configured plugin handles "${suffix}" (e.g. ${list[0] ?? ''}). Add the framework's plugin to "plugins" in the config.`;
+        if (server) server.config.logger.warn(msg, { timestamp: true });
+        else console.warn(msg);
+      }
     } catch (e) {
       contentError = e as Error;
       fingerprint = `error:${contentError.message}`;
@@ -90,26 +131,79 @@ export function showdeck(options: ShowdeckPluginOptions = {}): PluginOption[] {
     return before !== fingerprint;
   }
 
+  const rendererDirs = () => config.kinds.map((k) => toPosix(dirname(k.renderer)));
+
   const isOwnModule = (mod: { id: string | null; file: string | null }) =>
     (mod.id?.startsWith('\0') ?? false) ||
-    [paths.app, paths.renderers, paths.uiDefault, paths.core].some((dir) =>
-      mod.file?.startsWith(`${dir}/`),
-    );
+    [paths.app, paths.core, ...rendererDirs()].some((dir) => mod.file?.startsWith(`${dir}/`));
+
+  /** Shell-side importers: the shell-only virtual modules, MDX pages and `?showdeck-shell` ids. */
+  const isShellSide = (importer: string) => {
+    if (importer.startsWith(`${paths.shellDist}/`)) return false; // the prebuilt shell itself
+    const name = virtualNameOf(importer);
+    if (name) return SHELL_ONLY.includes(name);
+    return hasShellQuery(importer) || cleanId(importer).endsWith('.mdx');
+  };
+
+  type Resolved = { id: string; external?: boolean | 'absolute' | 'relative' } | null;
+
+  /** Resolves an import made by a shell-side module. */
+  async function resolveShellSide(
+    env: Parameters<ReturnType<typeof createIdResolver>>[0],
+    resolveDefault: (source: string, importer: string) => Promise<Resolved>,
+    source: string,
+    importer: string,
+  ): Promise<string | Resolved | undefined> {
+    const react = paths.shellReact[source];
+    if (react) return react;
+    if (source.startsWith('\0') || source.startsWith('/@') || source.startsWith('virtual:'))
+      return undefined;
+    let id: string | undefined;
+    if (isBareImport(source) && idResolver) {
+      // The dependency optimizer bundles packages with the project's React; resolve the
+      // package's own files instead.
+      id = await idResolver(env, source, cleanId(importer)).catch(() => undefined);
+    }
+    if (id === undefined) {
+      const r = await resolveDefault(source, importer);
+      if (!r || r.external || r.id.startsWith('\0')) return r;
+      id = r.id;
+    }
+    // Docs pages only ever run in the shell; @mdx-js/rollup wants a clean extension.
+    if (cleanId(id).endsWith('.mdx')) return id;
+    return withShellQuery(id);
+  }
 
   const core: Plugin = {
     name: 'showdeck',
     enforce: 'pre',
 
     async config(user, env) {
-      root = toPosix(resolve(user.root ?? process.cwd()));
+      const viteRoot = toPosix(resolve(user.root ?? process.cwd()));
+      if (viteRoot !== root) {
+        throw new Error(
+          `Showdeck: Vite's root (${viteRoot}) differs from the plugin's (${root}). Pass the same folder: showdeck({ root }).`,
+        );
+      }
       dev = env.command === 'serve' && env.isPreview !== true;
-      const loaded = await loadShowdeckConfig(root, options.configFile);
-      config = loaded.config;
-      configDeps = loaded.dependencies;
+      if (!firstConfig) {
+        // A restart (the config changed). The framework plugins were fixed when the server was
+        // created, so a changed plugin list needs a new `showdeck dev`.
+        const loaded = await loadShowdeckConfig(root, options.configFile);
+        const before = config.kinds.map((k) => k.kind).join();
+        config = loaded.config;
+        configDeps = loaded.dependencies;
+        if (config.kinds.map((k) => k.kind).join() !== before)
+          console.warn('Showdeck: "plugins" changed. Restart showdeck to apply it.');
+      }
+      firstConfig = false;
+      const scriptDecks = config.kinds
+        .filter((k) => !k.importQuery && SCRIPT_SUFFIX.test(k.suffix))
+        .map((k) => k.suffix.slice(1));
+      const absRef = (ref: string | undefined) => (ref?.startsWith('/') ? [ref] : []);
       return {
         appType: env.isPreview ? 'spa' : 'custom',
         base: config.base,
-        resolve: { dedupe: ['react', 'react-dom'] },
         server: {
           fs: {
             allow: [
@@ -117,31 +211,24 @@ export function showdeck(options: ShowdeckPluginOptions = {}): PluginOption[] {
               root,
               config.root,
               paths.app,
-              paths.uiDefault,
-              paths.renderers,
               paths.core,
+              ...rendererDirs(),
             ],
           },
         },
         optimizeDeps: {
+          // The preview's graph only: the shell is prebuilt and has no bare imports.
           entries: [
-            paths.shellEntry,
             paths.previewEntry,
             ...config.products.flatMap((p) =>
-              p.content.map((g) => `${g.replace(/\/+$/, '')}/**/*.decks.{ts,tsx}`),
+              scriptDecks.length === 0
+                ? []
+                : p.content.map((g) => `${g.replace(/\/+$/, '')}/**/*.{${scriptDecks.join(',')}}`),
             ),
-            ...(config.preview.setup?.startsWith('/') ? [config.preview.setup] : []),
-            ...(config.preview.wrappers.react?.startsWith('/')
-              ? [config.preview.wrappers.react]
-              : []),
+            ...absRef(config.preview.setup),
+            ...Object.values(config.preview.wrappers).flatMap(absRef),
           ],
-          include: [
-            'react',
-            'react-dom',
-            'react-dom/client',
-            'react/jsx-runtime',
-            'react/jsx-dev-runtime',
-          ],
+          include: [...new Set(config.plugins.flatMap((p) => p.optimizeDeps ?? []))],
         },
         build: {
           rolldownOptions: { input: { index: htmlEntry('index'), preview: htmlEntry('preview') } },
@@ -149,17 +236,41 @@ export function showdeck(options: ShowdeckPluginOptions = {}): PluginOption[] {
       };
     },
 
+    configResolved(resolved: ViteResolvedConfig) {
+      // `scan: true` skips the optimized-dependency lookup.
+      idResolver = createIdResolver(resolved, { scan: true });
+    },
+
     async buildStart() {
       if (!state && !contentError) await refresh();
     },
 
-    resolveId(id) {
+    async resolveId(id, importer) {
       if (id === SHELL_URL) return paths.shellEntry;
+      if (id === SHELL_CSS_URL) return paths.shellCss;
       if (id === PREVIEW_URL) return paths.previewEntry;
       for (const [name, bare] of Object.entries(VIRTUAL)) {
         if (id === bare) return resolvedId(name as keyof typeof VIRTUAL);
       }
       if (id === htmlEntry('index') || id === htmlEntry('preview')) return id;
+      if (importer && isShellSide(importer)) {
+        return resolveShellSide(
+          this.environment,
+          (source, from) => this.resolve(source, from, { skipSelf: true }),
+          id,
+          importer,
+        );
+      }
+      return undefined;
+    },
+
+    transform(code, id) {
+      if (dev && hasShellQuery(id) && id.includes('/node_modules/') && looksLikeCommonJs(code)) {
+        const pkg = /\/node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(cleanId(id))?.[1] ?? cleanId(id);
+        this.error(
+          `Showdeck: "${pkg}" is CommonJS, and the shell (a docs page, the ui adapter or mdxComponents) imports it. Shell-side packages must ship ES modules in dev. Import it from a deck instead, or use the package's ESM build.`,
+        );
+      }
       return undefined;
     },
 
@@ -172,17 +283,6 @@ export function showdeck(options: ShowdeckPluginOptions = {}): PluginOption[] {
       }
       if (id === htmlEntry('index')) return template('index');
       if (id === htmlEntry('preview')) return template('preview');
-      if (isHtmlDeckModuleId(id)) {
-        const file = cleanId(id);
-        this.addWatchFile(file);
-        return htmlDeckModule(readFileSync(file, 'utf8'), file);
-      }
-      const script = htmlScriptIndex(id);
-      if (script !== undefined) {
-        const file = cleanId(id);
-        this.addWatchFile(file);
-        return htmlDeckScript(readFileSync(file, 'utf8'), script, file);
-      }
       return undefined;
     },
 
@@ -276,14 +376,10 @@ export function showdeck(options: ShowdeckPluginOptions = {}): PluginOption[] {
     {
       enforce: 'pre',
       // No providerImportSource: the shell passes MDX components through the `components` prop.
+      // The JSX runtime import resolves to the shell's React (MDX pages are shell-side).
       ...mdx({ remarkPlugins: [remarkFrontmatter, remarkMdxFrontmatter] }),
     },
-    react({
-      include: /\.(mdx|js|jsx|ts|tsx)$/,
-      // Decks export `meta`/`controls` next to the component, which Fast Refresh rejects. Their
-      // previews reload instead (see hmr.ts); components the decks import keep Fast Refresh.
-      refreshExclude: [/\/node_modules\//, /\.decks\.tsx$/],
-    }),
+    ...config.plugins.map((p) => p.vite?.()),
   ];
 }
 

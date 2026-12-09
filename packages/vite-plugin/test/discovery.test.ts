@@ -1,11 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { validateConfig } from '@showdeck/core';
+import { validateConfig, type DeckKind, type ShowdeckPlugin } from '@showdeck/core';
 import { buildManifestFromFiles, ShowdeckContentError } from '../src/discovery/build.ts';
 import type { ScannedProduct } from '../src/discovery/scan.ts';
+
+const kind = (k: string, suffix: string, extra: Partial<DeckKind> = {}): DeckKind => ({
+  kind: k,
+  suffix,
+  label: k,
+  language: k,
+  renderer: `/renderers/${k}.ts`,
+  ...extra,
+});
+const plugin = (name: string, kinds: DeckKind[]): ShowdeckPlugin => ({ name, kinds });
+
+/** Same kinds as the html and react plugins, in the order html, react, dom. */
+const plugins = [
+  plugin('html', [kind('html', '.decks.html', { metaSidecar: true })]),
+  plugin('react', [kind('react', '.decks.tsx')]),
+  plugin('dom', [kind('dom', '.decks.ts')]),
+];
 
 const config = validateConfig(
   {
     title: 'T',
+    plugins,
     products: [
       { id: 'ds', name: 'Design System', content: 'ds/**' },
       { id: 'vis', name: 'Vis', content: 'vis/**' },
@@ -14,18 +32,18 @@ const config = validateConfig(
   { root: '/r' },
 );
 
-function build(files: Record<string, string>, includeDrafts = true) {
-  const scanned: ScannedProduct[] = config.products.map((p) => {
+function build(files: Record<string, string>, includeDrafts = true, cfg = config) {
+  const scanned: ScannedProduct[] = cfg.products.map((p) => {
     const mine = Object.keys(files)
       .filter((f) => f.startsWith(`/r/${p.id}/`))
       .sort();
     return {
       id: p.id,
-      decks: mine.filter((f) => /\.decks\.(html|tsx|ts)$/.test(f)),
+      decks: mine.filter((f) => /\.decks\.[a-z]+$/.test(f)),
       docs: mine.filter((f) => f.endsWith('.docs.mdx')),
     };
   });
-  return buildManifestFromFiles(config, scanned, {
+  return buildManifestFromFiles(cfg, scanned, {
     includeDrafts,
     read: (f) => {
       const v = files[f];
@@ -119,5 +137,45 @@ describe('buildManifestFromFiles', () => {
       'ds/Worse/decks/A.decks.tsx: `export const controls` must be a plain object literal',
     );
     expect(message).toContain('status "done" is not one of stable, beta, experimental, deprecated');
+  });
+});
+
+describe('kinds come from plugins', () => {
+  it('discovers a kind a third-party plugin registers', () => {
+    const withText = validateConfig(
+      {
+        title: 'T',
+        plugins: [...plugins, plugin('text', [kind('text', '.decks.txt', { metaSidecar: true })])],
+        products: [{ id: 'ds', name: 'DS', content: 'ds/**' }],
+      },
+      { root: '/r' },
+    );
+    const { manifest, files } = build(
+      {
+        '/r/ds/Note/decks/Hello.decks.txt': 'Hello',
+        '/r/ds/Note/decks/Hello.meta.ts': "export const meta = { title: 'Greeting' };",
+        '/r/ds/Note/decks/Hello.decks.tsx': tsx(),
+      },
+      true,
+      withText,
+    );
+    const deck = manifest.examples['ds/note/hello'];
+    expect(deck?.variants[1]?.meta.title).toBe('Greeting');
+    expect(deck?.variants.map((v) => v.kind)).toEqual(['react', 'text']);
+    expect(deck?.variants[1]?.metaFile).toBe('ds/Note/decks/Hello.meta.ts');
+    expect(files.variants.get('ds/note/hello:text')).toBe('/r/ds/Note/decks/Hello.decks.txt');
+  });
+
+  it('reports deck files no plugin handles instead of failing', () => {
+    const { manifest, unhandled } = build({
+      '/r/ds/Card/decks/Basic.decks.vue': '<template />',
+      '/r/ds/Card/decks/Other.decks.vue': '<template />',
+      '/r/ds/Card/decks/Basic.decks.tsx': tsx(),
+    });
+    expect(manifest.examples['ds/card/basic']?.variants.map((v) => v.kind)).toEqual(['react']);
+    expect(unhandled.get('.decks.vue')).toEqual([
+      'ds/Card/decks/Basic.decks.vue',
+      'ds/Card/decks/Other.decks.vue',
+    ]);
   });
 });

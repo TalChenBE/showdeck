@@ -8,6 +8,7 @@ import {
   deckIdFromFile,
   deckKey,
   deckNameFromFile,
+  deckSuffixOf,
   kindFromFile,
   metaSidecarFor,
   titleFromName,
@@ -55,6 +56,8 @@ export interface ManifestFiles {
 export interface ManifestResult {
   manifest: Manifest;
   files: ManifestFiles;
+  /** Deck files no configured plugin handles, by suffix (`.decks.vue` → files). */
+  unhandled: Map<string, string[]>;
 }
 
 interface DraftComponent {
@@ -81,8 +84,9 @@ export function buildManifestFromFiles(
   const errors: string[] = [];
   const files: ManifestFiles = { variants: new Map(), docs: new Map(), watched: new Set() };
   const manifest: Manifest = { products: [], components: {}, examples: {} };
+  const unhandled = new Map<string, string[]>();
   const kindOrder = (kind: string) => {
-    const i = (config.renderers as string[]).indexOf(kind);
+    const i = config.kinds.findIndex((k) => k.kind === kind);
     return i === -1 ? Number.MAX_SAFE_INTEGER : i;
   };
 
@@ -137,15 +141,20 @@ export function buildManifestFromFiles(
     }
 
     for (const file of found.decks) {
-      const kind = kindFromFile(file);
-      if (!kind || !(config.renderers as string[]).includes(kind)) continue;
+      const deckKind = kindFromFile(file, config.kinds);
+      if (!deckKind) {
+        const suffix = deckSuffixOf(file) ?? '';
+        unhandled.set(suffix, [...(unhandled.get(suffix) ?? []), rel(config, file)]);
+        continue;
+      }
+      const kind = deckKind.kind;
       const comp = componentFor(componentDirOfDeck(file));
       if (!comp) continue;
       const deck = deckIdFromFile(file);
       files.watched.add(file);
       try {
         let metaSource = file;
-        if (kind === 'html') {
+        if (deckKind.metaSidecar) {
           const sidecar = metaSidecarFor(file);
           files.watched.add(sidecar);
           metaSource = exists(sidecar) ? sidecar : '';
@@ -166,7 +175,7 @@ export function buildManifestFromFiles(
           file: rel(config, file),
           meta,
         };
-        if (kind === 'html' && metaSource) variant.metaFile = rel(config, metaSource);
+        if (deckKind.metaSidecar && metaSource) variant.metaFile = rel(config, metaSource);
         if (statics.controls !== undefined) {
           const r = validateControls(statics.controls);
           if (r.ok) variant.controls = r.value;
@@ -256,7 +265,7 @@ export function buildManifestFromFiles(
       `Showdeck found problems in your content:\n${errors.map((e) => `  - ${e.replace(/\n/g, '\n    ')}`).join('\n')}`,
     );
   }
-  return { manifest, files };
+  return { manifest, files, unhandled };
 }
 
 export async function buildManifest(

@@ -20,7 +20,7 @@ beforeAll(async () => {
     root,
     configFile: false,
     logLevel: 'silent',
-    plugins: [showdeck()],
+    plugins: [showdeck({ root })],
     server: { port: 0 },
     optimizeDeps: { noDiscovery: true, include: [] },
   });
@@ -37,8 +37,8 @@ describe('plugin on the fixture', () => {
     expect(m.products[0]?.components).toEqual(['button', 'card', 'date-input', 'toggle']);
     expect(m.examples['demo/toggle/basic']?.variants.map((v) => v.kind)).toEqual([
       'html',
-      'react',
       'dom',
+      'react',
     ]);
     expect(m.examples['demo/date-input/range']?.title).toBe('Date range');
     expect(m.examples['demo/date-input/draft']?.draft).toBe(true);

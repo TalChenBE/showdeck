@@ -18,7 +18,8 @@ export async function scanContent(config: ResolvedConfig): Promise<ScannedProduc
       const patterns = product.content.flatMap((g) => {
         const rel = toPosix(relative(config.root, g)) || '.';
         const base = rel.replace(/\/+$/, '');
-        return [`${base}/**/*.decks.{html,tsx,ts}`, `${base}/**/*.docs.mdx`];
+        // Every `*.decks.*`: decks no plugin handles are reported, not silently skipped.
+        return [`${base}/**/*.decks.*`, `${base}/**/*.docs.mdx`];
       });
       const files = await glob(patterns, {
         cwd: config.root,
