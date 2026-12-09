@@ -9,22 +9,27 @@ runs in Node and in the browser. Users import these through the `showdeck` packa
 import { defineConfig, validateConfig, ShowdeckConfigError } from '@showdeck/core';
 ```
 
-| Export                                                                           | What it does                                                                                                                                                                                                                                                  |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `defineConfig(config)`                                                           | Typed identity helper for `showdeck.config.ts`.                                                                                                                                                                                                               |
-| `validateConfig(raw, { root, configFile? })`                                     | Validates a raw config with zod and returns a `ResolvedConfig`: defaults applied, `content` always a list, paths absolute with forward slashes, `base` wrapped in `/…/`, `live.modules` normalized to a `name → specifier` map. Throws `ShowdeckConfigError`. |
-| `ShowdeckConfigError`                                                            | `message` is ready to print, one line per problem. `issues` holds the lines.                                                                                                                                                                                  |
-| `resolvePath(root, path)`                                                        | POSIX join and normalize, without `node:path`.                                                                                                                                                                                                                |
-| `RESERVED_PRODUCT_IDS`                                                           | `dev`, `pages`, `preview`, `assets`: these would clash with shell routes.                                                                                                                                                                                     |
-| `DEFAULT_RENDERERS`, `DEFAULT_THEMES`, `DEFAULT_DIRECTIONS`, `DEFAULT_VIEWPORTS` | The defaults `validateConfig` applies.                                                                                                                                                                                                                        |
+| Export                                                      | What it does                                                                                                                                                                                                                                                  |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `defineConfig(config)`                                      | Typed identity helper for `showdeck.config.ts`.                                                                                                                                                                                                               |
+| `validateConfig(raw, { root, configFile? })`                | Validates a raw config with zod and returns a `ResolvedConfig`: defaults applied, `content` always a list, paths absolute with forward slashes, `base` wrapped in `/…/`, `live.modules` normalized to a `name → specifier` map. Throws `ShowdeckConfigError`. |
+| `ShowdeckConfigError`                                       | `message` is ready to print, one line per problem. `issues` holds the lines.                                                                                                                                                                                  |
+| `resolvePath(root, path)`                                   | POSIX join and normalize, without `node:path`.                                                                                                                                                                                                                |
+| `RESERVED_PRODUCT_IDS`                                      | `dev`, `pages`, `preview`, `assets`: these would clash with shell routes.                                                                                                                                                                                     |
+| `DEFAULT_THEMES`, `DEFAULT_DIRECTIONS`, `DEFAULT_VIEWPORTS` | The defaults `validateConfig` applies.                                                                                                                                                                                                                        |
 
 Example error:
 
 ```
 Invalid Showdeck config (/repo/showdeck.config.ts):
   - products[0].id: "dev" is reserved because it is used by a Showdeck route. Reserved ids: dev, pages, preview, assets
-  - renderer: unknown option. Did you mean "renderers"?
+  - plugin: unknown option. Did you mean "plugins"?
+  - plugins[1].kinds[0].suffix: ".decks.ts" files are claimed by both plugin "html" and plugin "solid"
 ```
+
+`plugins` must list at least one plugin, and each kind and suffix may be registered once.
+`defaultKind` and the keys of `preview.wrappers` must be kinds of a configured plugin. The old
+`renderers` option fails with a pointer to `plugins`.
 
 ### Paths in the config
 
@@ -60,15 +65,93 @@ Optional params: `variant` (`v`), `frameId` (`f`), `embed`, `theme`, `dir`.
 `validateExampleMeta(value)` and `validateControls(value)` check what static reading produced.
 Both return `{ ok: true, value }` or `{ ok: false, issues }` (one readable line per problem).
 
+## Framework plugins
+
+A framework plugin tells Showdeck which deck files it handles, how to render them in a preview,
+and which Vite plugins it needs. `@showdeck/html-plugin` and `@showdeck/react-plugin` are written
+against this interface and nothing else. **Experimental until Phase 4:** later phases add
+optional members (controls, API tables, live editing), so plugins written now keep working.
+
+```ts
+import { fileURLToPath } from 'node:url';
+import type { ShowdeckPlugin } from '@showdeck/core';
+import solidVite from 'vite-plugin-solid';
+
+export function solid(): ShowdeckPlugin {
+  return {
+    name: 'solid',
+    kinds: [
+      {
+        kind: 'solid', // in variant keys and ?v=
+        suffix: '.decks.jsx', // must be ".decks.<ext>"
+        label: 'Solid', // framework tab
+        language: 'tsx', // code panel
+        renderer: fileURLToPath(new URL('./renderer.ts', import.meta.url)),
+      },
+    ],
+    vite: () => solidVite(),
+    optimizeDeps: ['solid-js', 'solid-js/web'],
+  };
+}
+```
+
+| `ShowdeckPlugin` member |                                                                             |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `name`                  | Shown in errors.                                                            |
+| `kinds`                 | The deck kinds, in tab order.                                               |
+| `vite()`                | Vite plugins the framework needs. Called once per server or build, in Node. |
+| `optimizeDeps`          | Bare imports to prebundle for previews.                                     |
+
+| `DeckKind` member   |                                                                                                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kind`              | Kebab-case id, unique across plugins.                                                                                                                          |
+| `suffix`            | `.decks.<ext>`, unique across plugins.                                                                                                                         |
+| `label`, `language` | Tab label, code-panel language.                                                                                                                                |
+| `renderer`          | Module whose default export is a `RendererFactory` (below). Runs in the preview iframe only. An absolute path (as above) or a package specifier; not relative. |
+| `metaSidecar`       | `meta` and `controls` come from `X.meta.ts` instead of the deck (formats that can't export values, like HTML).                                                 |
+| `importQuery`       | Query added when the deck is imported, for a format the plugin's own Vite plugin turns into JS (the html plugin uses `showdeck-deck&lang.js`).                 |
+
+The renderer gets the deck module as Vite loaded it, and one renderer instance per mount:
+
+```ts
+import type { RendererFactory } from '@showdeck/core';
+
+const create: RendererFactory<{ default: (props: object) => Node }> = (options) => {
+  let el: HTMLElement | undefined;
+  return {
+    kind: 'solid',
+    mount(target, mod, ctx) {
+      el = target; /* render mod.default(ctx.props) into target */
+    },
+    update(props) {
+      /* new control values */
+    },
+    setEnv(env) {
+      /* theme or dir changed; optional */
+    },
+    unmount() {
+      el?.replaceChildren();
+    },
+  };
+};
+export default create;
+```
+
+`options.wrapper` is the default export of `preview.wrappers[kind]`, when the user configured one.
+Previews and the site run in different documents with different Reacts (the site's is prebuilt).
+Plugins that transform React code should leave modules with the `SHELL_QUERY` query
+(`?showdeck-shell`) out of Fast Refresh.
+
 ## Decks and the id rules
 
-A **deck** is one example file. Discovery is by suffix only:
+A **deck** is one example file, `*.decks.<ext>`. Discovery is by suffix only, and the
+configured plugins say which suffixes exist:
 
-| File           | Kind    |
-| -------------- | ------- |
-| `*.decks.html` | `html`  |
-| `*.decks.tsx`  | `react` |
-| `*.decks.ts`   | `dom`   |
+| File           | Kind    | Plugin                   |
+| -------------- | ------- | ------------------------ |
+| `*.decks.html` | `html`  | `@showdeck/html-plugin`  |
+| `*.decks.ts`   | `dom`   | `@showdeck/html-plugin`  |
+| `*.decks.tsx`  | `react` | `@showdeck/react-plugin` |
 
 Every other file (helpers, `_fixtures.ts`, `*.meta.ts`, `*.d.ts`) is ignored.
 
@@ -78,11 +161,11 @@ Every other file (helpers, `_fixtures.ts`, `*.meta.ts`, `*.d.ts`) is ignored.
   Ids are unique within a product, not across products.
 - **Deck id:** the file name without `.decks.<ext>`, in kebab case (`WithIcon.decks.tsx` → `with-icon`).
 - **Variants:** files with the same deck id and different kinds are one deck, shown as tabs in
-  `config.renderers` order.
+  plugin order.
 - **Keys:** `<product>/<component>` for components, `<product>/<component>/<deck>` for decks,
   `<deck key>:<kind>` for variants.
 
-Helpers: `isDeckFile`, `isDocsFile`, `kindFromFile`, `deckIdFromFile`, `deckNameFromFile`,
+Helpers: `isDeckFile`, `isDocsFile`, `deckSuffixOf`, `kindFromFile(path, kinds)`, `deckIdFromFile`, `deckNameFromFile`,
 `metaSidecarFor`, `componentDirOfDeck`, `componentDirOfDocs`, `componentIdFromDir`, `toKebab`,
 `titleFromName`, `componentKey`, `deckKey`, `variantKey`, `toPosix`.
 

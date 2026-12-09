@@ -1,7 +1,8 @@
 # @showdeck/ui-default
 
 Internal. The default UI adapter: every component of the `ShowdeckUI` interface, styled with
-CSS modules and `--sd-*` tokens. The shell never imports it directly; it reaches the active
+CSS modules and `--sd-*` tokens. It is bundled into the prebuilt shell (`ui-default.js`,
+`shell.css`) and has no React peer of its own. The shell never imports it directly; it reaches the active
 adapter through `useUI()`, and a user adapter (`config.ui`) may replace any subset.
 
 ```ts

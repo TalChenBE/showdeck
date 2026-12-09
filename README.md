@@ -1,7 +1,8 @@
 # Showdeck
 
 One tool to build components and to show them off. Developers work against the same example files
-(**decks**) that the public showcase displays. Web Components and React are both first class.
+(**decks**) that the public showcase displays. Frameworks are plugins: `@showdeck/html-plugin`
+(Web Components, plain HTML and TypeScript) and `@showdeck/react-plugin` (React 18 and 19).
 
 See `PLAN.md` for the implementation plan and the decisions taken on top of the design spec.
 
@@ -10,7 +11,8 @@ See `PLAN.md` for the implementation plan and the decisions taken on top of the 
 | Phase | Scope                                              | Status |
 | ----- | -------------------------------------------------- | ------ |
 | 0     | Workspace, tooling, fixture library, config schema | done   |
-| 1     | Discovery, previews, dev mode, docs pages          | next   |
+| 1     | Discovery, previews, dev mode, docs pages          | done   |
+| 1.5   | Framework plugins, prebuilt shell                  | done   |
 | 2     | Controls and API tables                            |        |
 | 3     | Live editing                                       |        |
 | 4     | Product layer, search, production build            |        |
@@ -23,26 +25,32 @@ packages/
   showdeck/          # the package users install: CLI + defineConfig
   core/              # types, config schema, id rules, bridge types
   vite-plugin/       # discovery, virtual modules, MDX, metadata
-  renderers/         # html, react and dom adapters
-  app/               # React site shell + preview document
+  html-plugin/       # framework plugin: .decks.html and .decks.ts
+  react-plugin/      # framework plugin: .decks.tsx (React 18.2+ and 19)
+  app/               # site shell (prebuilt, own React) + preview document
   ui-default/        # default UI adapter
   live/              # live editor
   create-showdeck/   # scaffolding CLI
-fixtures/demo-library/  # 2 React + 2 Web Components, the test bed
-e2e/                    # Playwright tests against the fixture
+fixtures/
+  demo-library/      # 2 React + 2 Web Components, the main test bed
+  react18/           # a React 18 project (the shell stays on React 19)
+  html-only/         # Web Components only, no React installed
+e2e/                 # Playwright tests against the fixtures, in dev and build
 ```
 
 ## Development
 
-Requires Node 22.12+ and pnpm 10.
+Requires Node 22.18+ and pnpm 10.
 
 ```sh
 pnpm install
 pnpm lint        # eslint, prettier, logical-CSS check
 pnpm typecheck
-pnpm test        # vitest
-pnpm e2e         # playwright
+pnpm test        # builds the shell, then vitest
+pnpm e2e         # builds the shell, then playwright
 ```
 
-Packages are consumed from source (`exports` point at `src/*.ts`), so there is no build step in
-development. Publishable builds come with packaging in Phase 5.
+Packages are consumed from source (`exports` point at `src/*.ts`), with one exception: the shell
+is prebuilt with its own React (`pnpm build:shell`, or `pnpm --filter @showdeck/app dev` to
+rebuild on change). `pnpm test` and `pnpm e2e` build it first; to run a fixture's `showdeck dev`
+by hand, run `pnpm build:shell` once. Publishable builds come with packaging in Phase 5.

@@ -1,6 +1,6 @@
 # Showdeck: implementation plan (Phases 0, 1 and 1.5)
 
-Status: Phases 0 and 1 **done**. Phase 1.5 (framework plugins, [section 4](#4-phase-15-framework-plugins)) **proposed** Dec 8, 2026, waiting for approval.
+Status: Phases 0 and 1 **done**. Phase 1.5 (framework plugins, [section 4](#4-phase-15-framework-plugins)) **done**. Next: Phase 2.
 
 ## Approved decisions
 
@@ -476,3 +476,30 @@ I'll report which one before building on it.
 - Only `react-plugin` has React as a peer dependency. `app` and `ui-default` bundle their own
   React into the prebuilt shell.
 - `fixtures/html-only` has no `react` in its dependency tree.
+
+### Phase 1.5 result: deviations from the plan
+
+- **Spike outcome:** the `?showdeck-shell` query route (the fallback) is what shipped. Keying on
+  the importer alone can't give one file two Reacts. Shell-side ids get the query; shell-side
+  bare imports resolve through Vite's scan resolver, bypassing the deps optimizer. Approved
+  condition: shell-side packages must be ES modules in dev (a clear error names a CommonJS one).
+  Optional pre-bundling stays a possible fallback.
+- **Interface:** `vite()` takes no context (no plugin needed it) and may return any
+  `PluginOption`. `DeckKind.load` became `importQuery`: the html plugin's own Vite plugin turns
+  `X.decks.html?showdeck-deck` into a module, which keeps file watching and HMR in Vite's hands.
+  `renderer` is an absolute path (`fileURLToPath(new URL(…))`) rather than a package subpath.
+- **`showdeck()` is async** and needs `root`: the plugin list must be known before Vite's plugin
+  array is final. Changing `plugins` needs a restart (logged); other config edits still restart
+  on their own.
+- **`preview.wrappers`** is a map from kind to module, validated against the configured kinds.
+- **`html({ ts })`**: `ts: false` leaves `.decks.ts` free for another plugin.
+- **Unhandled suffixes** (`*.decks.vue` with no plugin for it) are warnings, not errors.
+- **No `predev`/`pree2e`:** the root `test` and `e2e` scripts run `build:shell` first;
+  `pnpm build:shell` is there for manual use.
+- **`data-showdeck-react`** (the React version) is set on the shell's and the React preview's
+  `<html>`; the e2e uses it to tell the two Reacts apart.
+- **`fixtures/react18`** maps `react` to its own `@types/react` 18 through tsconfig `paths`: the
+  workspace hoists `@types/react` 19, which a real React 18 project wouldn't have.
+- **Third-party kind test** covers discovery and the manifest (`.decks.txt`, unhandled
+  `.decks.vue`). Mounting is covered per renderer in each plugin's tests, not with the made-up
+  kind.

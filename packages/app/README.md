@@ -3,9 +3,24 @@
 Internal. The two documents the site is made of. The Vite plugin serves them; nothing imports
 this package directly.
 
+## The prebuilt shell
+
+The shell is built ahead of time (`pnpm build:shell`, or `pnpm --filter @showdeck/app dev` to
+watch) into `dist/shell`, with its own production React 19, so the user's React version never
+matters to it:
+
+| File                                                                                      | What                                                                 |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `shell.js`, `shell.css`                                                                   | The app and its styles.                                              |
+| `ui-default.js`                                                                           | `@showdeck/ui-default`, for `virtual:showdeck/ui`.                   |
+| `react.js`, `react-dom.js`, `react-dom-client.js`, `jsx-runtime.js`, `jsx-dev-runtime.js` | React 19 as ES modules, for shell-side user code (UI adapters, MDX). |
+
+`virtual:showdeck/*` imports stay external and are served by the Vite plugin. `dist/` is not
+committed; the root `test` and `e2e` scripts build it first.
+
 ## `index.html`: the shell
 
-A React app (React Router 7, so React 18.2+ and 19 both work). It renders the products page,
+A React 19 app (React Router 7). It renders the products page,
 component docs pages (MDX), and the `/dev` pages, all through `useUI()`. Links inside MDX and
 the nav are client-side.
 
@@ -16,9 +31,10 @@ preview's `resize` messages.
 
 ## `preview.html`: the preview document
 
-Reads `p`, `c`, `d`, `v`, `theme`, `dir` (and `f`, the frame id) from the query string, runs
-`preview.setup`, loads the deck through `virtual:showdeck/loaders` and mounts it with the
-renderer for its kind.
+Plain TypeScript, no React of its own. Reads `p`, `c`, `d`, `v`, `theme`, `dir` (and `f`, the
+frame id) from the query string, runs `preview.setup`, loads the deck through
+`virtual:showdeck/loaders` and mounts it with the renderer its framework plugin provides
+(`virtual:showdeck/renderers`), wrapped in `preview.wrappers[kind]` when configured.
 
 `<html data-showdeck-state>` is `loading`, then `ready` or `error`. Tests and tools can wait on it.
 

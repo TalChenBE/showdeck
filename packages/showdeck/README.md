@@ -1,27 +1,45 @@
 # showdeck
 
-The one package you install. It contains the CLI, `defineConfig` and the public types. The
-`@showdeck/*` packages are internal and may change without notice.
+The package you install, plus one plugin per framework your decks use. It contains the CLI,
+`defineConfig` and the public types. Other `@showdeck/*` packages are internal and may change
+without notice.
 
 ```sh
-pnpm add -D showdeck
+pnpm add -D showdeck @showdeck/html-plugin    # Web Components, plain HTML and TypeScript decks
+pnpm add -D @showdeck/react-plugin            # React decks (React 18.2+ or 19)
 ```
 
-Requires Node 22.18 or newer, and React 18.2+ or 19 in your project (the shell and React decks
-use your copy of React; there is only ever one).
+Requires Node 22.18 or newer. The site itself ships with its own React, so your project needs
+React only for React decks, and any version the React plugin supports works.
+
+## Framework plugins
+
+| Plugin                   | Deck files    | Tab        |
+| ------------------------ | ------------- | ---------- |
+| `@showdeck/html-plugin`  | `.decks.html` | HTML       |
+|                          | `.decks.ts`   | TypeScript |
+| `@showdeck/react-plugin` | `.decks.tsx`  | React      |
+
+The order of `plugins` is the order of the framework tabs, and the first tab is the default.
+`defaultKind` overrides the default (`'html'`, `'dom'` or `'react'`); `<Example variant="…">`
+overrides it for one example. Deck files no plugin handles are reported in the terminal.
+Writing a plugin for another framework: see [`@showdeck/core`](../core/README.md#framework-plugins).
 
 ## Config
 
 ```ts
 // showdeck.config.ts
+import html from '@showdeck/html-plugin';
+import react from '@showdeck/react-plugin';
 import { defineConfig } from 'showdeck';
 
 export default defineConfig({
   title: 'Foundation UI',
+  plugins: [react(), html()], // React tab first
   products: [{ id: 'ds', name: 'Design System', content: 'src/components/**' }],
   preview: {
     setup: './showdeck/preview-setup.ts', // runs once in every preview, e.g. registers elements
-    wrappers: { react: './showdeck/ReactWrapper.tsx' }, // wraps every React deck
+    wrappers: { react: './showdeck/ReactWrapper.tsx' }, // per deck kind: wraps every React deck
     themes: ['light', 'dark'],
   },
 });
@@ -91,6 +109,20 @@ page. It is not a security sandbox: previews run on the same origin as the site.
 | `<PropsTable />`                              | Phase 1: a placeholder in dev, nothing in the build.         |
 
 A component without a docs page gets a generated one that lists its decks.
+
+## Two Reacts: the site's and yours
+
+The site (navigation, docs pages) is prebuilt with its own React 19. Previews run in iframes on
+your project's React, through the React plugin. So a React 18 project gets a React 19 site and
+React 18 previews, and a Web Components project needs no React at all.
+
+Code of yours that runs **in the site** uses the site's React: docs pages (`*.docs.mdx` and what
+they import), the `ui` adapter and `mdxComponents`. A component file imported there and by a deck
+renders on each side's React. Packages imported there must ship ES modules: in `showdeck dev`, a
+CommonJS-only package fails with a message naming it (the build works either way). Import such a
+package from decks instead.
+
+Changes to `plugins` need a restart of `showdeck dev`; other config changes restart it for you.
 
 ## CLI
 

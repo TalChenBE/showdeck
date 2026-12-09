@@ -5,10 +5,14 @@ shell and the preview document come from `@showdeck/app`.
 
 ```ts
 import { showdeck } from '@showdeck/vite-plugin';
-const plugins = showdeck({ configFile: 'showdeck.config.ts' }); // returns several plugins
+const plugins = await showdeck({ root, configFile: 'showdeck.config.ts' }); // several plugins
 ```
 
-`showdeck()` returns the Showdeck core plugin, `@mdx-js/rollup` and `@vitejs/plugin-react`.
+`showdeck()` is async: it loads the config first, because the framework plugins it lists decide
+which Vite plugins run. It returns the Showdeck core plugin, `@mdx-js/rollup`, and every
+configured framework plugin's `vite()` plugins, in config order. `root` is required and must
+match Vite's `root`. A change to `plugins` in the config needs a restart (a warning says so);
+other config edits restart the server on their own.
 
 ## What it does
 
@@ -16,20 +20,23 @@ const plugins = showdeck({ configFile: 'showdeck.config.ts' }); // returns sever
   config or a file it imports restarts the server.
 - **Discovery.** Globs each product's `content` with tinyglobby (`scanContent`), reads deck
   `meta`/`controls` and docs frontmatter statically, and builds the `Manifest`
-  (`buildManifest`). Problems in several files are reported together as one
+  (`buildManifest`). Files named `*.decks.<ext>` that no configured plugin handles are reported
+  as warnings (`ManifestResult.unhandled`), not errors. Problems in several files are reported together as one
   `ShowdeckContentError`. Static reading is done on the TypeScript AST (`readStaticExports`);
   a non-literal export throws `StaticMetaError` naming the file, export and property.
 - **Virtual modules** (`VIRTUAL`): `config` (the `ClientConfig`), `manifest`, `loaders`
-  (variant key → `() => import(deck)`), `docs` (component key → `() => import(mdx)`), `sources`
+  (variant key → `() => import(deck)`), `renderers` (kind → `() => import(renderer)`), `docs` (component key → `() => import(mdx)`), `sources`
   (variant key → `() => import(deck?raw)`), `ui`, `mdx-components`, `preview-setup`,
-  `wrappers`, `api` (empty until Phase 3).
-- **HTML decks.** `X.decks.html` is imported as a JS module `{ html, scripts }`
-  (`splitHtmlDeck`). Each `<script type="module">` becomes its own module, so its relative
-  imports resolve and hot-update normally.
+  `wrappers` (kind → wrapper), `api` (empty until Phase 3). A deck is imported with its kind's
+  `importQuery`, so a plugin can turn non-JS decks into modules (the html plugin does).
+- **Shell-side modules.** The site is prebuilt (`@showdeck/app`, its own React 19). User code it
+  imports (a `config.ui` adapter, MDX docs and what they import) is _shell-side_: React imports
+  there resolve to the prebuilt React, bare imports skip the deps optimizer, and the module id
+  gets `?showdeck-shell` so it never shares an instance with the preview's copy. In dev, a
+  CommonJS package imported shell-side fails with an error naming it: shell-side packages must
+  be ES modules. Previews resolve everything normally, on the project's own React.
 - **Documents.** Dev: `index.html` for every route, `preview.html` for previews, plus the
   `/preview/:p/:c/:d` alias. Build: both are virtual Rollup inputs and land flat in `outDir`.
-- **React.** Dedupes `react` and `react-dom` so the shell, the user's components and React decks
-  share one copy (React 18.2+ or 19).
 
 ## HMR
 
@@ -42,8 +49,8 @@ const plugins = showdeck({ configFile: 'showdeck.config.ts' }); // returns sever
 | only reached by previews (e.g. a Web Component)       | `showdeck:preview-reload` with the changed URLs; only previews that loaded one of them reload |
 | a deck or docs page added/removed, or `meta` changed  | manifest rebuilt, shell reloads                                                               |
 
-Decks are excluded from Fast Refresh because they export `meta` and `controls` next to the
-component. `SHOWDECK_DEBUG_HMR=1` logs every decision.
+Shell-side modules run on a production React with no Fast Refresh, so editing one reloads the
+site. `SHOWDECK_DEBUG_HMR=1` logs every decision.
 
 ## Other exports
 
