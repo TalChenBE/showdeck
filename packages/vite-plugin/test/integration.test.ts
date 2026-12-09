@@ -3,7 +3,14 @@ import { rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createServer, type ViteDevServer } from 'vite';
-import type { ComponentApi, Manifest } from '@showdeck/core';
+import MiniSearch from 'minisearch';
+import {
+  SEARCH_OPTIONS,
+  type ComponentApi,
+  type Manifest,
+  type SearchEntry,
+  type SiteData,
+} from '@showdeck/core';
 import { showdeck } from '../src/index.ts';
 
 const root = fileURLToPath(new URL('../../../fixtures/demo-library', import.meta.url));
@@ -92,6 +99,25 @@ describe('plugin on the fixture', () => {
     expect(code).toContain('live-html.ts');
     expect(code).toContain('live-dom.ts');
     expect(code).toMatch(/"react": \(\) => import\("[^"]*\/live\.ts"\)/);
+  });
+
+  it('builds the search index and last-updated dates', async () => {
+    const mod = await server.environments.client.transformRequest('virtual:showdeck/site');
+    const json = /export default (.*);\n/.exec(mod?.code ?? '')?.[1];
+    const site = JSON.parse(json ?? '{}') as SiteData;
+    expect(Object.keys(site.updated).sort()).toEqual([
+      'demo/button',
+      'demo/card',
+      'demo/date-input',
+      'demo/toggle',
+    ]);
+    const index = MiniSearch.loadJSON<SearchEntry>(site.search, {
+      fields: [...SEARCH_OPTIONS.fields],
+      storeFields: [...SEARCH_OPTIONS.storeFields],
+    });
+    const hits = index.search('when to use');
+    expect(hits.some((h) => h['href'] === '/demo/button#when-to-use')).toBe(true);
+    expect(index.search('switch')[0]?.['href']).toBe('/demo/toggle'); // a tag
   });
 
   it('compiles html decks into markup plus lazy scripts', async () => {

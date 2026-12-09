@@ -38,6 +38,7 @@ import {
 } from './hmr.ts';
 import { loadShowdeckConfig } from './load-config.ts';
 import { liveModule } from './live.ts';
+import { siteData } from './site.ts';
 import { assertShellBuilt, showdeckPaths } from './paths.ts';
 import {
   cleanId,
@@ -72,6 +73,14 @@ export interface ShowdeckPluginOptions {
   configFile?: string;
   /** The project root; must match Vite's `root`. Default: the current directory. */
   root?: string;
+  /** Overrides the config's `base` (e.g. `showdeck build --base /docs/`). */
+  base?: string;
+}
+
+function withBase(config: ResolvedConfig, base: string | undefined): ResolvedConfig {
+  if (!base) return config;
+  const b = `/${base.replace(/^\/+|\/+$/g, '')}/`.replace(/^\/\/$/, '/');
+  return { ...config, base: b };
 }
 
 const SHELL_URL = '/@showdeck/shell';
@@ -90,7 +99,7 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
   assertShellBuilt(paths);
   const root = toPosix(resolve(options.root ?? process.cwd()));
   const initial = await loadShowdeckConfig(root, options.configFile);
-  let config: ResolvedConfig = initial.config;
+  let config: ResolvedConfig = withBase(initial.config, options.base);
   let configDeps: string[] = initial.dependencies;
   let firstConfig = true;
   /** Resolves bare imports past the dependency optimizer (see resolveShellSide). */
@@ -234,7 +243,7 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
         // created, so a changed plugin list needs a new `showdeck dev`.
         const loaded = await loadShowdeckConfig(root, options.configFile);
         const before = config.kinds.map((k) => k.kind).join();
-        config = loaded.config;
+        config = withBase(loaded.config, options.base);
         configDeps = loaded.dependencies;
         if (config.kinds.map((k) => k.kind).join() !== before)
           console.warn('Showdeck: "plugins" changed. Restart showdeck to apply it.');
@@ -323,6 +332,8 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
         if (contentError && (MANIFEST_DEPENDENT as string[]).includes(name)) throw contentError;
         if (!state) throw new Error('Showdeck manifest is not ready');
         if (name === 'api') return apiModule(await getApis());
+        if (name === 'site')
+          return `export default ${JSON.stringify(await siteData(state.manifest, state.files))};\n`;
         if (name === 'live')
           return liveModule(config, state.files.variants, async (spec, importer) => {
             const r = await this.resolve(spec, importer, { skipSelf: true });
@@ -396,6 +407,11 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
         }
         this.environment.hot.send({ type: 'full-reload' });
         return [];
+      }
+      if (isContent) {
+        // Headings or dates changed: the next page load gets a fresh search index.
+        const site = this.environment.moduleGraph.getModuleById(resolvedId('site'));
+        if (site) this.environment.moduleGraph.invalidateModule(site);
       }
       if (
         /\.(?:[cm]?[jt]sx?|json)$/.test(f) &&

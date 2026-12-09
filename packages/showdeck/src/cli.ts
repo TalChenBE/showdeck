@@ -11,6 +11,7 @@ import {
 interface CommonOptions {
   config?: string;
   root?: string;
+  base?: string;
 }
 
 function viteConfig(options: CommonOptions, extra: InlineConfig = {}): InlineConfig {
@@ -18,7 +19,13 @@ function viteConfig(options: CommonOptions, extra: InlineConfig = {}): InlineCon
   return {
     root,
     configFile: false,
-    plugins: [showdeck(options.config ? { root, configFile: options.config } : { root })],
+    plugins: [
+      showdeck({
+        root,
+        ...(options.config ? { configFile: options.config } : {}),
+        ...(options.base ? { base: options.base } : {}),
+      }),
+    ],
     ...extra,
   };
 }
@@ -31,6 +38,7 @@ function fail(error: unknown): never {
 const cli = cac('showdeck');
 cli.option('--config <file>', 'Showdeck config file (default: showdeck.config.ts)');
 cli.option('--root <dir>', 'Project root (default: current directory)');
+cli.option('--base <path>', 'Deploy base path; overrides the config (e.g. /docs/)');
 
 cli
   .command('dev', 'Start the dev server')
