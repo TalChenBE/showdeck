@@ -1,5 +1,6 @@
 import type { ComponentStatus } from '@showdeck/core';
 import { useUI } from './ui-context.tsx';
+import s from './shell.module.css';
 
 const TONE = {
   stable: 'success',
@@ -10,5 +11,9 @@ const TONE = {
 
 export function StatusBadge({ status }: { status: ComponentStatus | undefined }) {
   const ui = useUI();
-  return status ? <ui.Badge tone={TONE[status]}>{status}</ui.Badge> : null;
+  return status ? (
+    <span className={s.badge} data-showdeck-status={status}>
+      <ui.Badge tone={TONE[status]}>{status}</ui.Badge>
+    </span>
+  ) : null;
 }

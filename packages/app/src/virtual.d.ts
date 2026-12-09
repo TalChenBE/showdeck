@@ -58,3 +58,7 @@ declare module 'virtual:showdeck/live' {
   /** Kind → its plugin's live transform. */
   export const transforms: Record<string, () => Promise<import('@showdeck/core').LiveTransform>>;
 }
+declare module 'virtual:showdeck/site' {
+  const site: import('@showdeck/core').SiteData;
+  export default site;
+}

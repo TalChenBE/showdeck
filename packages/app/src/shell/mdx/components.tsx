@@ -1,30 +1,11 @@
-/**
- * The MDX building blocks. Blocks of later phases render a reasonable
- * fallback until their phase. Users override any of them with `config.mdxComponents`.
- */
+/** The MDX building blocks. Users override any of them with `config.mdxComponents`. */
 import type { ReactElement, ReactNode } from 'react';
 import userComponents from 'virtual:showdeck/mdx-components';
 import { useUI } from '../ui-context.tsx';
 import { Example, Hero } from './Example.tsx';
 import { Playground } from './Playground.tsx';
 import { PropsTable } from './PropsTable.tsx';
-
-function Passthrough({ children }: { children?: ReactNode }) {
-  return <>{children}</>;
-}
-
-function StatusBadge({ status }: { status: 'stable' | 'beta' | 'experimental' | 'deprecated' }) {
-  const ui = useUI();
-  const tone =
-    status === 'stable'
-      ? 'success'
-      : status === 'beta'
-        ? 'info'
-        : status === 'deprecated'
-          ? 'danger'
-          : 'warning';
-  return <ui.Badge tone={tone}>{status}</ui.Badge>;
-}
+import { Do, DoDont, Dont, Feature, FeatureGrid, H2, H3, StatusBadge, UseCase } from './blocks.tsx';
 
 function MdxLink({ href, children }: { href?: string; children?: ReactNode }) {
   const ui = useUI();
@@ -46,9 +27,14 @@ export const mdxComponents = {
   Hero,
   Playground,
   PropsTable,
+  h2: H2,
+  h3: H3,
   StatusBadge,
-  DoDont: Passthrough,
-  UseCase: Passthrough,
-  FeatureGrid: Passthrough,
+  UseCase,
+  DoDont,
+  Do,
+  Dont,
+  FeatureGrid,
+  Feature,
   ...userComponents,
 };

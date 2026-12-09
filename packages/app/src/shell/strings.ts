@@ -72,6 +72,18 @@ export const strings = {
   direction: 'Direction',
   viewport: 'Viewport',
   fullWidth: 'Full width',
+  stableCount: (n: number) => `${String(n)} stable`,
+  recentlyUpdated: 'Recently updated',
+  otherCategory: 'Other',
+  search: 'Search',
+  searchButton: 'Search (Ctrl+K)',
+  searchResults: 'Search results',
+  resultCount: (n: number) => `${String(n)} result${n === 1 ? '' : 's'}`,
+  noResults: (q: string) => `Nothing found for "${q}".`,
+  searchHint: 'Press / or Ctrl+K to search, arrow keys to move, Enter to open, Escape to close.',
+  useCase: 'Use case',
+  doLabel: 'Do',
+  dontLabel: 'Don’t',
   noApi:
     'No API found for this component. Web Components: set metadata.cem to your custom-elements.json. React: the component must be in a .tsx file in this folder.',
 } as const;

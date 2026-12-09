@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { config, href } from './data.ts';
 import { LinkInterceptor } from './links.tsx';
+import { Search } from './Search.tsx';
 import { strings } from './strings.ts';
 import { useUI } from './ui-context.tsx';
 import s from './shell.module.css';
@@ -38,6 +39,7 @@ export function ShellFrame({ sidebar, children }: { sidebar?: ReactNode; childre
           </ui.Link>
         ))}
         {config.devRoutes ? <ui.Link href={href('/dev')}>{strings.devMode}</ui.Link> : null}
+        <Search />
         <ui.IconButton
           icon={theme === 'dark' ? 'sun' : 'moon'}
           label={theme === 'dark' ? strings.shellThemeToLight : strings.shellThemeToDark}

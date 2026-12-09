@@ -1,5 +1,5 @@
 import { useEffect, useState, type ComponentType } from 'react';
-import { useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 import { docs, type DocsModule } from 'virtual:showdeck/docs';
 import { ProductNav } from '../ProductNav.tsx';
 import { ShellFrame } from '../ShellFrame.tsx';
@@ -42,6 +42,12 @@ export function ComponentPage() {
   const { product = '', component = '' } = useParams();
   const entry = getComponent(product, component);
   const loaded = useDocs(entry?.key ?? '');
+  const { hash } = useLocation();
+  // A link to a heading (search results): scroll once the page's content is there.
+  useEffect(() => {
+    if (!hash || (entry?.docsFile && !loaded.Content)) return;
+    document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+  }, [hash, loaded.Content, entry?.docsFile]);
   if (!entry) return <NotFound />;
   const fm = entry.frontmatter;
 
