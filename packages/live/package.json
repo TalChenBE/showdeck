@@ -2,15 +2,33 @@
   "name": "@showdeck/live",
   "version": "0.0.0",
   "private": true,
-  "description": "Live editor: CodeMirror, transform, runner.",
+  "description": "Live editing: the CodeMirror editor, the runner runtime (sucrase, es-module-lexer) and share links.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./runtime": "./src/runtime.ts",
+    "./editor": "./src/editor.ts",
+    "./share": "./src/share.ts",
+    "./package.json": "./package.json"
   },
   "scripts": {
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@showdeck/core": "workspace:*"
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
+    "@lezer/highlight": "^1.2.5",
+    "@showdeck/core": "workspace:*",
+    "es-module-lexer": "^3.0.5",
+    "lz-string": "^1.5.0",
+    "sucrase": "^3.35.1"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4"
   }
 }
