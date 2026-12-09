@@ -79,6 +79,21 @@ describe('plugin on the fixture', () => {
     expect(apis['demo/toggle']?.events.map((e) => e.name)).toEqual(['change']);
   });
 
+  it("lists what the live editor may import, per deck, and each kind's transform", async () => {
+    const mod = await server.environments.client.transformRequest('virtual:showdeck/live');
+    const code = mod?.code ?? '';
+    for (const name of ['react', 'react/jsx-runtime', '@demo/library'])
+      expect(code).toContain(`${JSON.stringify(name)}: () => import(`);
+    // The Range deck's inline script imports ./_fixtures.ts; Button decks import ../Button.
+    expect(code).toMatch(
+      /"demo\/date-input\/range:html": \{\s*"\.\/_fixtures\.ts": \(\) => import\(/,
+    );
+    expect(code).toMatch(/"\.\.\/Button": \(\) => import\("[^"]*\/Button\/Button\.tsx"\)/);
+    expect(code).toContain('live-html.ts');
+    expect(code).toContain('live-dom.ts');
+    expect(code).toMatch(/"react": \(\) => import\("[^"]*\/live\.ts"\)/);
+  });
+
   it('compiles html decks into markup plus lazy scripts', async () => {
     const id = `${root}/src/components/DateInput/decks/Range.decks.html?showdeck-deck&lang.js`;
     const out = await server.environments.client.transformRequest(id);

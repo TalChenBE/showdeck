@@ -37,6 +37,7 @@ import {
   type PreviewReloadPayload,
 } from './hmr.ts';
 import { loadShowdeckConfig } from './load-config.ts';
+import { liveModule } from './live.ts';
 import { assertShellBuilt, showdeckPaths } from './paths.ts';
 import {
   cleanId,
@@ -322,6 +323,11 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
         if (contentError && (MANIFEST_DEPENDENT as string[]).includes(name)) throw contentError;
         if (!state) throw new Error('Showdeck manifest is not ready');
         if (name === 'api') return apiModule(await getApis());
+        if (name === 'live')
+          return liveModule(config, state.files.variants, async (spec, importer) => {
+            const r = await this.resolve(spec, importer, { skipSelf: true });
+            return r && !r.external ? r.id : undefined;
+          });
         return generate(name, { config, manifest: state.manifest, files: state.files, paths, dev });
       }
       if (id === htmlEntry('index')) return template('index');

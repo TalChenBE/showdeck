@@ -46,6 +46,14 @@ merges the results, first plugin first. In dev a change to a script or JSON file
 extraction after a short pause; when the result differs, the module hot-updates and dispatches
 `showdeck:api` (`API_EVENT`) on `window`, so open API tables update without a reload.
 
+## Live editing
+
+`virtual:showdeck/live` is imported only by the live runner. It exports `modules` (allowed bare
+imports: the plugins' `liveModules`, then `live.modules`; relative specifiers resolve against the
+config folder), `relative` (per variant key, the deck's own relative imports resolved with
+`this.resolve`; found by a plain scan for `from`, `import(`, side-effect imports and `src=`), and
+`transforms` (kind → the plugin's live transform). Every entry is a lazy `import()`.
+
 ## HMR
 
 `hotUpdate` sorts each change:
