@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { deckKey } from '@showdeck/core';
 import { CodePanel } from '../CodePanel.tsx';
 import { PreviewFrame } from '../PreviewFrame.tsx';
-import { config, getComponent, href, manifest } from '../data.ts';
+import { config, getComponent, href, kindInfo, manifest, pickVariant } from '../data.ts';
 import { useComponentScope } from '../scope.ts';
-import { frameworkLabel, strings } from '../strings.ts';
+import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
 import s from '../shell.module.css';
 
@@ -42,10 +42,10 @@ export function Example(props: ExampleProps) {
       </ui.Callout>
     );
   }
-  const variant = deck.variants.find((v) => v.kind === kind) ?? deck.variants[0];
+  const variant = pickVariant(deck, kind);
   if (!variant) return null;
   const headingId = `sd-example-${deck.key.replace(/[^a-zA-Z0-9]/g, '-')}`;
-  const framework = frameworkLabel[variant.kind] ?? variant.kind;
+  const framework = kindInfo(variant.kind).label;
 
   return (
     <section
@@ -77,7 +77,7 @@ export function Example(props: ExampleProps) {
           onChange={setKind}
           items={deck.variants.map((v) => ({
             id: v.kind,
-            label: frameworkLabel[v.kind] ?? v.kind,
+            label: kindInfo(v.kind).label,
           }))}
         />
       ) : null}

@@ -2,8 +2,8 @@ import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import type { NavItem } from '@showdeck/core';
 import { PreviewFrame } from '../PreviewFrame.tsx';
 import { ShellFrame } from '../ShellFrame.tsx';
-import { componentsOf, decksOf, href, manifest } from '../data.ts';
-import { frameworkLabel, strings } from '../strings.ts';
+import { componentsOf, decksOf, href, kindInfo, manifest, pickVariant } from '../data.ts';
+import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
 import { NotFound } from './NotFound.tsx';
 import s from '../shell.module.css';
@@ -39,7 +39,7 @@ export function DevPage() {
   }
   const entry = manifest.examples[`${product}/${component}/${deck}`];
   if (!entry) return <NotFound />;
-  const variant = entry.variants.find((v) => v.kind === search.get('v')) ?? entry.variants[0];
+  const variant = pickVariant(entry, search.get('v'));
   if (!variant) return <NotFound />;
 
   const sidebar = (
@@ -71,7 +71,7 @@ export function DevPage() {
             }}
             items={entry.variants.map((v) => ({
               id: v.kind,
-              label: frameworkLabel[v.kind] ?? v.kind,
+              label: kindInfo(v.kind).label,
             }))}
           />
         ) : null}

@@ -38,7 +38,12 @@ declare module 'virtual:showdeck/mdx-components' {
 }
 declare module 'virtual:showdeck/preview-setup' {}
 declare module 'virtual:showdeck/wrappers' {
-  export const wrappers: { react?: () => Promise<unknown> };
+  /** Kind → the default export of its wrapper module. */
+  export const wrappers: Record<string, () => Promise<unknown>>;
+}
+declare module 'virtual:showdeck/renderers' {
+  /** Kind → its plugin's renderer factory. */
+  export const renderers: Record<string, () => Promise<import('@showdeck/core').RendererFactory>>;
 }
 declare module '*.module.css' {
   const classes: Record<string, string>;

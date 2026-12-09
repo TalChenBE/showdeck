@@ -1,9 +1,24 @@
 import config from 'virtual:showdeck/config';
 import manifest from 'virtual:showdeck/manifest';
 import { sources as initialSources } from 'virtual:showdeck/sources';
-import type { ComponentEntry, DeckEntry } from '@showdeck/core';
+import type { ComponentEntry, DeckEntry, VariantEntry } from '@showdeck/core';
 
 export { config, manifest };
+
+/** Tab label and code language of a deck kind, as its plugin registered them. */
+export function kindInfo(kind: string): { label: string; language: string } {
+  const k = config.kinds.find((x) => x.kind === kind);
+  return { label: k?.label ?? kind, language: k?.language ?? kind };
+}
+
+/** The variant to show: the requested kind, else `config.defaultKind`, else the first tab. */
+export function pickVariant(deck: DeckEntry, requested?: string | null): VariantEntry | undefined {
+  return (
+    deck.variants.find((v) => v.kind === requested) ??
+    deck.variants.find((v) => v.kind === config.defaultKind) ??
+    deck.variants[0]
+  );
+}
 
 /** Path inside the app → URL including the deploy base. */
 export function href(path: string): string {

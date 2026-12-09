@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["scripts", "vitest.config.ts", "eslint.config.js"]
+  "include": ["scripts", "vitest.config.ts", "eslint.config.js", "packages/*/vite.config.ts"]
 }

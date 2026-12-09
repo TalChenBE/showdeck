@@ -5,9 +5,15 @@
 import config from 'virtual:showdeck/config';
 import manifest from 'virtual:showdeck/manifest';
 import { decks } from 'virtual:showdeck/loaders';
+import { renderers } from 'virtual:showdeck/renderers';
 import { wrappers } from 'virtual:showdeck/wrappers';
-import { parsePreviewParams, type Direction, type ErrorPhase, type Renderer } from '@showdeck/core';
-import { loadRenderer } from '@showdeck/renderers';
+import {
+  parsePreviewParams,
+  type Direction,
+  type ErrorPhase,
+  type Renderer,
+  type RendererFactory,
+} from '@showdeck/core';
 import { createPreviewBridge } from './bridge.ts';
 import './preview.css';
 
@@ -102,7 +108,10 @@ async function main(): Promise<void> {
     fail('load', new Error(`Unknown deck "${params.product}/${params.component}/${params.deck}".`));
     return;
   }
-  const variant = deck.variants.find((v) => v.kind === params.variant) ?? deck.variants[0];
+  const variant =
+    deck.variants.find((v) => v.kind === params.variant) ??
+    deck.variants.find((v) => v.kind === config.defaultKind) ??
+    deck.variants[0];
   if (!variant) {
     fail('load', new Error(`Deck "${deck.key}" has no variants.`));
     return;
@@ -113,16 +122,22 @@ async function main(): Promise<void> {
   document.title = `${deck.title} · ${config.title}`;
 
   let mod: unknown;
-  let factory: Awaited<ReturnType<typeof loadRenderer>>;
+  let factory: RendererFactory;
   let wrapper: unknown;
   try {
     await import('virtual:showdeck/preview-setup');
     const load = decks[variant.key];
     if (!load) throw new Error(`No loader for "${variant.key}".`);
+    const loadRenderer = renderers[variant.kind];
+    if (!loadRenderer)
+      throw new Error(
+        `No plugin renders "${variant.kind}" decks. Configured kinds: ${Object.keys(renderers).join(', ')}.`,
+      );
+    const loadWrapper = wrappers[variant.kind];
     [mod, factory, wrapper] = await Promise.all([
       load(),
-      loadRenderer(variant.kind),
-      variant.kind === 'react' && wrappers.react ? wrappers.react() : Promise.resolve(undefined),
+      loadRenderer(),
+      loadWrapper ? loadWrapper() : Promise.resolve(undefined),
     ]);
   } catch (e) {
     fail('load', e);

@@ -28,9 +28,3 @@ export const strings = {
   shellThemeToDark: 'Switch to dark theme',
   apiComingSoon: 'The API table is not available yet.',
 } as const;
-
-export const frameworkLabel: Record<string, string> = {
-  html: 'HTML',
-  react: 'React',
-  dom: 'TypeScript',
-};

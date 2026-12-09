@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { loadSource, onSourcesChange } from './data.ts';
+import { kindInfo, loadSource, onSourcesChange } from './data.ts';
 import { strings } from './strings.ts';
 import { useUI } from './ui-context.tsx';
 import s from './shell.module.css';
@@ -23,8 +23,6 @@ async function copyText(text: string): Promise<void> {
   area.remove();
   if (!ok) throw new Error('copy failed');
 }
-
-const LANGUAGE: Record<string, string> = { html: 'html', react: 'tsx', dom: 'ts' };
 
 /** The deck's own source file, byte for byte (D2), with a Copy button. */
 export function CodePanel({
@@ -76,7 +74,7 @@ export function CodePanel({
     <div className={s.code} data-showdeck-code={variantKey}>
       <ui.CodeBlock
         code={code}
-        language={LANGUAGE[kind] ?? kind}
+        language={kindInfo(kind).language}
         label={strings.sourceOf(fileName)}
       />
       <div className={s.copy}>
