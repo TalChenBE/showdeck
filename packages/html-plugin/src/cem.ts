@@ -60,9 +60,9 @@ export interface CustomElementsManifest {
 const describe = (x: { description?: string; summary?: string }) => x.description ?? x.summary;
 
 function withOptional<T extends object>(base: T, extra: Record<string, string | undefined>): T {
-  const out: Record<string, unknown> = { ...base };
+  const out: Record<string, unknown> = { ...(base as object) };
   for (const [k, v] of Object.entries(extra)) if (v !== undefined && v !== '') out[k] = v;
-  return out as T;
+  return out as unknown as T;
 }
 
 /** Normalizes one custom element declaration. */

@@ -24,6 +24,7 @@ export function react(): ShowdeckPlugin {
         language: 'tsx',
         snippet: 'jsx',
         renderer: fileURLToPath(new URL('./renderer.tsx', import.meta.url)),
+        live: fileURLToPath(new URL('./live.ts', import.meta.url)),
       },
     ],
     vite: () => [
@@ -40,6 +41,7 @@ export function react(): ShowdeckPlugin {
       }),
     ],
     api: extractReactApis,
+    liveModules: ['react', 'react/jsx-runtime'],
     optimizeDeps: [
       'react',
       'react-dom',

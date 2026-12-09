@@ -62,6 +62,7 @@ export function html(options: HtmlPluginOptions = {}): ShowdeckPlugin {
       label: 'HTML',
       language: 'html',
       renderer: here('./renderer-html.ts'),
+      live: here('./live-html.ts'),
       metaSidecar: true,
       importQuery: HTML_DECK_QUERY,
       snippet: 'html',
@@ -74,6 +75,7 @@ export function html(options: HtmlPluginOptions = {}): ShowdeckPlugin {
       label: 'TypeScript',
       language: 'ts',
       renderer: here('./renderer-dom.ts'),
+      live: here('./live-dom.ts'),
     });
   }
   return {

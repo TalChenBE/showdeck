@@ -169,3 +169,34 @@ describe('applyToElement', () => {
     expect(el.innerHTML).toBe('new<span slot="label">Label</span>');
   });
 });
+
+describe('live html transform', () => {
+  it('splits the edited deck and maps script syntax errors to file lines', async () => {
+    const { default: transform } = await import('../src/live-html.ts');
+    const { LiveSyntaxError } = await import('@showdeck/core');
+    const evaluated: string[] = [];
+    const tools = {
+      transpile: (code: string) => {
+        if (code.includes('= ;')) throw new LiveSyntaxError('Unexpected token (3:12)', 3, 12);
+        return code;
+      },
+      evaluate: (code: string) => {
+        evaluated.push(code);
+        return Promise.resolve({});
+      },
+      import: () => Promise.resolve({}),
+    };
+    const mod = (await transform(
+      '<x-el></x-el>\n<script type="module">\n  run();\n</script>',
+      tools,
+    )) as HtmlDeckModule;
+    expect(mod.html).toBe('<x-el></x-el>');
+    await mod.scripts[0]?.();
+    expect(evaluated).toEqual(['\n  run();\n']);
+
+    const bad = '<p></p>\n\n<script type="module">\n  const a = 1;\n  const b = ;\n</script>';
+    await expect(Promise.resolve().then(() => transform(bad, tools))).rejects.toMatchObject({
+      line: 5,
+    });
+  });
+});
