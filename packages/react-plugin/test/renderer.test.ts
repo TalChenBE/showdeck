@@ -1,8 +1,8 @@
 import { createContext, createElement, useContext, type ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
-import type { RenderContext } from '@showdeck/core';
+import type { PreviewEvent, RenderContext } from '@showdeck/core';
 import type { ReactDeckModule } from '../src/index.ts';
-import { createReactRenderer } from '../src/renderer.tsx';
+import { createReactRenderer, toReactProps } from '../src/renderer.tsx';
 
 const ctx = (over: Partial<RenderContext> = {}): RenderContext => ({
   props: {},
@@ -43,6 +43,48 @@ describe('react renderer', () => {
     expect(el.innerHTML).toBe('<div dir="ltr"><span>y:light</span></div>');
     r.unmount();
     expect(el.innerHTML).toBe('');
+  });
+
+  it('maps slot and attribute bindings to props', () => {
+    expect(
+      toReactProps(
+        { a: 1, label: 'L', body: 'B', 'is-on': true },
+        {
+          label: { type: 'text', bind: 'slot', slot: 'heading' },
+          body: { type: 'text', bind: 'slot' },
+          'is-on': { type: 'boolean', bind: 'attr', attr: 'isOn' },
+        },
+      ),
+    ).toEqual({ a: 1, heading: 'L', children: 'B', isOn: true });
+  });
+
+  it('reports on* handler calls and DOM events to the events panel', async () => {
+    const events: PreviewEvent[] = [];
+    function Clicky(props: { onPress?: (v: { n: number }) => void }) {
+      return createElement(
+        'button',
+        {
+          onClick: () => {
+            props.onPress?.({ n: 1 });
+          },
+        },
+        'go',
+      );
+    }
+    const r = createReactRenderer();
+    const el = mountPoint();
+    await r.mount(
+      el,
+      { default: Clicky as ReactDeckModule['default'] },
+      ctx({ events: ['onPress', 'ping'], emit: (e) => events.push(e) }),
+    );
+    el.querySelector('button')?.click();
+    el.querySelector('button')?.dispatchEvent(new CustomEvent('ping', { detail: { ok: true } }));
+    expect(events.map((e) => [e.name, e.detail])).toEqual([
+      ['onPress', { n: 1 }],
+      ['ping', { ok: true }],
+    ]);
+    r.unmount();
   });
 
   it('rejects a module without a default component', () => {

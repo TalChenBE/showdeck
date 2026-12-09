@@ -72,6 +72,20 @@ export function update(props: Record<string, unknown>) {}
 
 Without `update`, a controls change runs the cleanup and the deck again.
 
+## Component API
+
+The plugin reads the product's Custom Elements Manifest: `metadata.cem` in the config, or the
+`customElements` field of the project's package.json. A component folder gets the custom element
+declared in a module inside it. Attributes, public properties without an attribute, events,
+slots, CSS parts and CSS custom properties feed `<PropsTable>`, auto controls and the events
+panel.
+
+`metadata.cemAnalyze: true` (or `{ globs: [...] }`) keeps the manifest current while
+`showdeck dev` runs, with the project's own `@custom-elements-manifest/analyzer` in watch mode.
+
+Events listed in the API or in `meta.events` are caught on the deck's mount element (in the
+capture phase, so events that don't bubble are caught too) and shown in the events panel.
+
 ## Exports
 
 | Export                                                         | Where it runs | What                                                               |
@@ -79,4 +93,5 @@ Without `update`, a controls change runs the cleanup and the deck again.
 | `html(options?)`, default export                               | config (Node) | The plugin.                                                        |
 | `HtmlDeckModule`, `DomDeckModule`, `DomDeckResult`             | types         | Deck module shapes.                                                |
 | `splitHtmlDeck(source)`                                        | Node          | Splits a deck into markup and scripts (what the Vite plugin uses). |
+| `extractCemApis(request)`, `apiFromDeclaration(decl)`          | Node          | The `api` hook, and the normalization of one CEM declaration.      |
 | `@showdeck/html-plugin/target`: `findTarget`, `applyToElement` | browser       | Target lookup and control bindings, for custom renderers.          |

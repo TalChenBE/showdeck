@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import type { RenderContext } from '@showdeck/core';
+import type { PreviewEvent, RenderContext } from '@showdeck/core';
 import { html, type HtmlDeckModule } from '../src/index.ts';
 import { createDomRenderer } from '../src/renderer-dom.ts';
 import { createHtmlRenderer } from '../src/renderer-html.ts';
@@ -64,6 +64,47 @@ describe('html renderer', () => {
     expect(el.querySelector('demo-a')?.hasAttribute('open')).toBe(false);
     r.update({ open: false });
     expect(el.querySelector('demo-b')?.hasAttribute('open')).toBe(false);
+  });
+});
+
+describe('events', () => {
+  it('forwards the listed DOM events, including ones that do not bubble', async () => {
+    const events: PreviewEvent[] = [];
+    const r = createHtmlRenderer();
+    const el = mountPoint();
+    await r.mount(
+      el,
+      { html: '<x-el></x-el>', scripts: [] },
+      ctx({ events: ['date-change', 'onIgnored'], emit: (e) => events.push(e) }),
+    );
+    el.querySelector('x-el')?.dispatchEvent(
+      new CustomEvent('date-change', { detail: { value: '2026-12-06' } }),
+    );
+    el.querySelector('x-el')?.dispatchEvent(new Event('other'));
+    expect(events.map((e) => [e.name, e.detail])).toEqual([
+      ['date-change', { value: '2026-12-06' }],
+    ]);
+    r.unmount();
+    el.querySelector('x-el')?.dispatchEvent(new CustomEvent('date-change'));
+    expect(events).toHaveLength(1);
+  });
+
+  it('works for dom decks too', async () => {
+    const events: PreviewEvent[] = [];
+    const r = createDomRenderer();
+    const el = mountPoint();
+    await r.mount(
+      el,
+      {
+        default: (m) => {
+          const b = document.createElement('button');
+          m.append(b);
+        },
+      },
+      ctx({ events: ['click'], emit: (e) => events.push(e) }),
+    );
+    el.querySelector('button')?.click();
+    expect(events.map((e) => e.name)).toEqual(['click']);
   });
 });
 

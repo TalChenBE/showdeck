@@ -1,4 +1,4 @@
-import type { Renderer, RendererFactory } from '@showdeck/core';
+import { forwardDomEvents, type Renderer, type RendererFactory } from '@showdeck/core';
 import type { DomDeckModule } from './types.ts';
 
 export const createDomRenderer: RendererFactory<DomDeckModule> = () => {
@@ -6,6 +6,7 @@ export const createDomRenderer: RendererFactory<DomDeckModule> = () => {
   let mod: DomDeckModule | undefined;
   let props: Record<string, unknown> = {};
   let cleanup: (() => void) | undefined;
+  let stopEvents: (() => void) | undefined;
 
   async function run(): Promise<void> {
     if (!mountEl || !mod) return;
@@ -25,6 +26,9 @@ export const createDomRenderer: RendererFactory<DomDeckModule> = () => {
       mountEl = el;
       mod = m;
       props = { ...ctx.props };
+      stopEvents = forwardDomEvents(el, ctx.events, (e) => {
+        ctx.emit(e);
+      });
       await run();
     },
     update(next) {
@@ -38,6 +42,7 @@ export const createDomRenderer: RendererFactory<DomDeckModule> = () => {
     },
     unmount() {
       teardown();
+      stopEvents?.();
       mountEl = undefined;
       mod = undefined;
     },

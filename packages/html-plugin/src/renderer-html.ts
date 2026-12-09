@@ -1,4 +1,4 @@
-import type { Renderer, RendererFactory } from '@showdeck/core';
+import { forwardDomEvents, type Renderer, type RendererFactory } from '@showdeck/core';
 import { applyToElement, findTarget } from './target.ts';
 import type { HtmlDeckModule } from './types.ts';
 
@@ -15,11 +15,15 @@ function runClassicScripts(root: HTMLElement): void {
 export const createHtmlRenderer: RendererFactory<HtmlDeckModule> = () => {
   let mountEl: HTMLElement | undefined;
   let bindings: Parameters<typeof applyToElement>[2];
+  let stopEvents: (() => void) | undefined;
   const renderer: Renderer<HtmlDeckModule> = {
     kind: 'html',
     async mount(el, mod, ctx) {
       mountEl = el;
       bindings = ctx.bindings;
+      stopEvents = forwardDomEvents(el, ctx.events, (e) => {
+        ctx.emit(e);
+      });
       el.innerHTML = mod.html;
       runClassicScripts(el);
       for (const load of mod.scripts) await load();
@@ -30,6 +34,7 @@ export const createHtmlRenderer: RendererFactory<HtmlDeckModule> = () => {
       if (target) applyToElement(target, props, bindings);
     },
     unmount() {
+      stopEvents?.();
       mountEl?.replaceChildren();
       mountEl = undefined;
     },

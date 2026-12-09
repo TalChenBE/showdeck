@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import type { DeckKind, ShowdeckPlugin } from '@showdeck/core';
+import { extractCemApis, startCemAnalyzer } from './cem.ts';
 import {
   HTML_DECK_QUERY,
   cleanId,
@@ -22,6 +23,7 @@ import {
 
 export type { HtmlDeckModule, DomDeckModule, DomDeckResult } from './types.ts';
 export { splitHtmlDeck, type SplitHtmlDeck } from './html-deck.ts';
+export { apiFromDeclaration, extractCemApis, type CustomElementsManifest } from './cem.ts';
 
 export interface HtmlPluginOptions {
   /** Also handle `.decks.ts` (the "TypeScript" tab). Default `true`. */
@@ -62,6 +64,7 @@ export function html(options: HtmlPluginOptions = {}): ShowdeckPlugin {
       renderer: here('./renderer-html.ts'),
       metaSidecar: true,
       importQuery: HTML_DECK_QUERY,
+      snippet: 'html',
     },
   ];
   if (options.ts !== false) {
@@ -73,7 +76,17 @@ export function html(options: HtmlPluginOptions = {}): ShowdeckPlugin {
       renderer: here('./renderer-dom.ts'),
     });
   }
-  return { name: 'html', kinds, vite: () => htmlDecks() };
+  return {
+    name: 'html',
+    kinds,
+    vite: () => htmlDecks(),
+    api(request) {
+      startCemAnalyzer(request, (msg) => {
+        console.warn(msg);
+      });
+      return extractCemApis(request);
+    },
+  };
 }
 
 export default html;

@@ -8,7 +8,10 @@ import { fileURLToPath } from 'node:url';
 import viteReact from '@vitejs/plugin-react';
 import { SHELL_QUERY, type ShowdeckPlugin } from '@showdeck/core';
 
+import { extractReactApis } from './docgen.ts';
+
 export type { ReactDeckModule } from './types.ts';
+export { extractReactApis } from './docgen.ts';
 
 export function react(): ShowdeckPlugin {
   return {
@@ -19,6 +22,7 @@ export function react(): ShowdeckPlugin {
         suffix: '.decks.tsx',
         label: 'React',
         language: 'tsx',
+        snippet: 'jsx',
         renderer: fileURLToPath(new URL('./renderer.tsx', import.meta.url)),
       },
     ],
@@ -35,6 +39,7 @@ export function react(): ShowdeckPlugin {
         refreshExclude: [/\/node_modules\//, /\.decks\.tsx$/, new RegExp(`[?&]${SHELL_QUERY}`)],
       }),
     ],
+    api: extractReactApis,
     optimizeDeps: [
       'react',
       'react-dom',

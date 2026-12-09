@@ -37,6 +37,20 @@ Control values arrive as props. `meta` and `controls` must be plain literals (th
 statically). Because decks export them next to the component, decks are left out of Fast
 Refresh: editing one remounts its previews. Components the decks import keep Fast Refresh.
 
+## Controls, API and events
+
+Control values arrive as props. A `slot` binding maps the default slot to `children` and a named
+slot to the prop of that name (`toReactProps`).
+
+The plugin extracts the props of the React component in each component folder with
+react-docgen-typescript and the product's `metadata.tsconfig` (else the project's tsconfig.json):
+the component named after the folder, else the only one. Props inherited from `node_modules`
+types (DOM attributes) are left out. The result feeds `<PropsTable>` and auto controls.
+
+`on*` function props in the API (and in `meta.events`) are passed to the deck as functions that
+report their calls to the events panel; a deck that spreads its props onto the component gets
+them for free. Other event names are caught as DOM events.
+
 ## Wrapper
 
 `preview.wrappers.react` names a module whose default export wraps every React deck, e.g. your
