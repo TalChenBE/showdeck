@@ -83,6 +83,20 @@ webServer.push({
   timeout: 120_000,
 });
 
+// create-showdeck in an empty Vite package, then built and served (Phase 5).
+const SCAFFOLD_PORT = 5198;
+projects.push({
+  name: 'scaffold',
+  testDir: './tests/scaffold',
+  use: { ...desktop, baseURL: url(SCAFFOLD_PORT) },
+});
+webServer.push({
+  command: `node scripts/scaffold-e2e.ts ${String(SCAFFOLD_PORT)}`,
+  url: `${url(SCAFFOLD_PORT)}/`,
+  reuseExistingServer: !process.env['CI'],
+  timeout: 120_000,
+});
+
 export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],

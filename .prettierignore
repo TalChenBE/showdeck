@@ -6,3 +6,4 @@ test-results
 playwright-report
 PLAN.md
 **/dist-e2e*
+**/.tmp

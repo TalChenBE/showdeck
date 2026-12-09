@@ -47,6 +47,7 @@ export default tseslint.config(
       '**/test-results/**',
       '**/playwright-report/**',
       '**/dist-e2e*/**',
+      '**/.tmp/**',
     ],
   },
   js.configs.recommended,
