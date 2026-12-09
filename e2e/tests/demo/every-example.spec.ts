@@ -27,7 +27,9 @@ test('drafts render in dev and are left out of the build', async ({ page }, info
 
 test('framework tabs switch the preview to that variant', async ({ page, consoleErrors }) => {
   await page.goto('/demo/toggle');
-  const tabs = page.getByRole('tablist', { name: 'Framework' });
+  // The hero; the playground further down has its own tabs.
+  const hero = page.getByRole('region', { name: 'Basic' }).first();
+  const tabs = hero.getByRole('tablist', { name: 'Framework' });
   for (const [label, kind] of [
     ['TypeScript', 'dom'],
     ['React', 'react'],
@@ -35,7 +37,7 @@ test('framework tabs switch the preview to that variant', async ({ page, console
   ] as const) {
     await tabs.getByRole('tab', { name: label }).click();
     await expect(tabs.getByRole('tab', { name: label })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator(`iframe[src*="v=${kind}"]`)).toHaveCount(1);
+    await expect(hero.locator(`iframe[src*="v=${kind}"]`)).toHaveCount(1);
     await expectAllFramesReady(page);
   }
   expect(consoleErrors).toEqual([]);
