@@ -19,3 +19,55 @@ test('the shell is styled: default tokens and component styles load', async ({
   expect(style.shellFont).not.toMatch(/Times/);
   expect(consoleErrors).toEqual([]);
 });
+
+test('home lists products with counts and recently updated components', async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('[data-showdeck-count="demo"]')).toHaveText('4 components · 2 stable');
+  await expect(page.locator('[data-showdeck-recent] li')).toHaveCount(4);
+  expect(consoleErrors).toEqual([]);
+});
+
+test('the product page groups components by category, with live thumbnails', async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto('/demo');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Actions', 'Inputs', 'Layout']);
+  const inputs = page.locator('[data-showdeck-category="Inputs"]');
+  await expect(inputs.getByRole('heading', { level: 3 })).toHaveText(['Date Input', 'Toggle']);
+  const thumb = page.locator('[data-showdeck-thumbnail="demo/toggle/basic"]');
+  await expect(thumb).toHaveAttribute('inert', '');
+  await expect(thumb.frameLocator('iframe').locator('demo-toggle')).toBeVisible();
+  await expect(page.locator('[data-showdeck-status="stable"]')).toHaveCount(2);
+  expect(consoleErrors).toEqual([]);
+});
+
+test('product-layer MDX blocks render', async ({ page, consoleErrors }) => {
+  await page.goto('/demo/button');
+  await expect(page.locator('[data-showdeck-feature-grid] h3')).toHaveCount(3);
+  await expect(page.locator('[data-showdeck-use-case]')).toContainText('Saving a form');
+  await expect(page.locator('[data-showdeck-guidance="do"] iframe')).toBeAttached();
+  await expect(page.locator('[data-showdeck-guidance="dont"]')).toContainText('use a link');
+  await expect(page.locator('h2#do-and-don-t')).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});
+
+test('Ctrl+K and / open search; Enter opens the first result', async ({ page }) => {
+  await page.goto('/demo/card');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.keyboard.press('ControlOrMeta+k');
+  const dialog = page.getByRole('dialog', { name: 'Search' });
+  await dialog.getByLabel('Search').fill('toggle');
+  await expect(dialog.getByRole('link').first()).toContainText('Toggle');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/demo\/toggle$/);
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Toggle');
+  await page.keyboard.press('/');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});

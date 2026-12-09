@@ -68,6 +68,21 @@ projects.push({
   use: { ...desktop, baseURL: url(5190) },
 });
 
+// The demo library built under a non-root base, served by a plain static server.
+const BASE_PORT = 5196;
+projects.push({
+  name: 'demo-library-base',
+  testDir: './tests/base',
+  use: { ...desktop, baseURL: `${url(BASE_PORT)}/docs/` },
+});
+webServer.push({
+  command: `pnpm exec showdeck build --base /docs/ --outDir dist-e2e-base && node ../../e2e/scripts/static-server.ts dist-e2e-base /docs/ ${String(BASE_PORT)}`,
+  cwd: '../fixtures/demo-library',
+  url: `${url(BASE_PORT)}/docs/`,
+  reuseExistingServer: !process.env['CI'],
+  timeout: 120_000,
+});
+
 export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],
