@@ -1,4 +1,4 @@
-import { createElement, type ComponentType } from 'react';
+import { createElement, version, type ComponentType } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import type { Direction, PreviewWrapperProps, Renderer, RendererFactory } from '@showdeck/core';
@@ -33,6 +33,8 @@ export const createReactRenderer: RendererFactory<ReactDeckModule> = (options) =
       mod = m;
       props = { ...ctx.props };
       env = { theme: ctx.theme, dir: ctx.dir };
+      // Which React the previews run (the project's own). Exposed for tests and bug reports.
+      el.ownerDocument.documentElement.dataset['showdeckReact'] = version;
       root = createRoot(el);
       render();
     },

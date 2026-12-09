@@ -1,8 +1,10 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { createElement, useContext, createContext, type ReactNode } from 'react';
 import type { RenderContext } from '@showdeck/core';
-import { applyToElement, isKnownKind, loadRenderer } from '../src/index.ts';
-import type { DomDeckModule, HtmlDeckModule, ReactDeckModule } from '../src/index.ts';
+import { html, type HtmlDeckModule } from '../src/index.ts';
+import { createDomRenderer } from '../src/renderer-dom.ts';
+import { createHtmlRenderer } from '../src/renderer-html.ts';
+import { applyToElement } from '../src/target.ts';
 
 const ctx = (over: Partial<RenderContext> = {}): RenderContext => ({
   props: {},
@@ -18,11 +20,19 @@ function mountPoint(): HTMLElement {
   return el;
 }
 
-describe('registry', () => {
-  it('knows the built-in kinds and rejects others', async () => {
-    expect(isKnownKind('html')).toBe(true);
-    expect(isKnownKind('vue')).toBe(false);
-    await expect(loadRenderer('vue')).rejects.toThrow(/No renderer for deck kind "vue"/);
+describe('html()', () => {
+  it('registers .decks.html and .decks.ts with renderers that exist', () => {
+    const plugin = html();
+    expect(plugin.kinds.map((k) => [k.kind, k.suffix, k.label])).toEqual([
+      ['html', '.decks.html', 'HTML'],
+      ['dom', '.decks.ts', 'TypeScript'],
+    ]);
+    for (const k of plugin.kinds) expect(existsSync(k.renderer)).toBe(true);
+    expect(plugin.kinds[0]?.metaSidecar).toBe(true);
+  });
+
+  it('leaves out .decks.ts on request', () => {
+    expect(html({ ts: false }).kinds.map((k) => k.kind)).toEqual(['html']);
   });
 });
 
@@ -33,7 +43,7 @@ describe('html renderer', () => {
       html: '<demo-x>hi</demo-x>',
       scripts: [() => Promise.resolve(order.push(1)), () => Promise.resolve(order.push(2))],
     };
-    const r = (await loadRenderer<HtmlDeckModule>('html'))();
+    const r = createHtmlRenderer();
     const el = mountPoint();
     await r.mount(el, mod, ctx());
     expect(el.innerHTML).toBe('<demo-x>hi</demo-x>');
@@ -43,7 +53,7 @@ describe('html renderer', () => {
   });
 
   it('applies props to the target element', async () => {
-    const r = (await loadRenderer<HtmlDeckModule>('html'))();
+    const r = createHtmlRenderer();
     const el = mountPoint();
     await r.mount(
       el,
@@ -64,7 +74,7 @@ describe('dom renderer', () => {
       mount.textContent = typeof props['label'] === 'string' ? props['label'] : 'none';
       return cleanup;
     });
-    const r = (await loadRenderer<DomDeckModule>('dom'))();
+    const r = createDomRenderer();
     const el = mountPoint();
     await r.mount(el, { default: deck }, ctx({ props: { label: 'a' } }));
     expect(el.textContent).toBe('a');
@@ -79,46 +89,11 @@ describe('dom renderer', () => {
   it('prefers the module update export', async () => {
     const update = vi.fn();
     const deck = vi.fn();
-    const r = (await loadRenderer<DomDeckModule>('dom'))();
+    const r = createDomRenderer();
     await r.mount(mountPoint(), { default: deck, update }, ctx());
     r.update({ x: 1 });
     expect(update).toHaveBeenCalledWith({ x: 1 });
     expect(deck).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('react renderer', () => {
-  const Theme = createContext('none');
-  function Wrapper({ theme, dir, children }: { theme: string; dir: string; children: ReactNode }) {
-    return createElement(Theme.Provider, { value: theme }, createElement('div', { dir }, children));
-  }
-  function Deck(props: Record<string, unknown>) {
-    const theme = useContext(Theme);
-    return createElement(
-      'span',
-      null,
-      `${typeof props['label'] === 'string' ? props['label'] : ''}:${theme}`,
-    );
-  }
-
-  it('renders the default export inside the wrapper and re-renders on update and env', async () => {
-    const r = (await loadRenderer<ReactDeckModule>('react'))({ wrapper: Wrapper });
-    const el = mountPoint();
-    await r.mount(el, { default: Deck }, ctx({ props: { label: 'x' }, theme: 'dark', dir: 'rtl' }));
-    expect(el.innerHTML).toBe('<div dir="rtl"><span>x:dark</span></div>');
-    r.update({ label: 'y' });
-    expect(el.textContent).toBe('y:dark');
-    r.setEnv?.({ theme: 'light', dir: 'ltr' });
-    expect(el.innerHTML).toBe('<div dir="ltr"><span>y:light</span></div>');
-    r.unmount();
-    expect(el.innerHTML).toBe('');
-  });
-
-  it('rejects a module without a default component', async () => {
-    const r = (await loadRenderer<ReactDeckModule>('react'))();
-    expect(() => r.mount(mountPoint(), {} as ReactDeckModule, ctx())).toThrow(
-      /default-export a React component/,
-    );
   });
 });
 

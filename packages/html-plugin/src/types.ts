@@ -1,15 +1,8 @@
-import type { ComponentType } from 'react';
-
-/** The module an html deck compiles to (see the Vite plugin's html-deck transform). */
+/** The module an html deck compiles to (see `html-deck.ts`). */
 export interface HtmlDeckModule {
   html: string;
   /** Inline and `src` module scripts, in document order. */
   scripts: (() => Promise<unknown>)[];
-}
-
-/** A `.decks.tsx` module. */
-export interface ReactDeckModule {
-  default: ComponentType<Record<string, unknown>>;
 }
 
 /** What a DOM deck returns: nothing, or a cleanup function (possibly async). */
