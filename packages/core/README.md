@@ -277,6 +277,14 @@ expansion keeps only the `.ts` file, so the `.tsx` variant is never typechecked.
 in `files` in your tsconfig, or run `showdeck tsconfig`, which generates
 `.showdeck/tsconfig.decks.json` listing every deck.
 
+## Site data and search
+
+`virtual:showdeck/site` (built by the Vite plugin) is a `SiteData`: `updated` (component key →
+ISO date of its newest file) and `search`, a serialized minisearch index of `SearchEntry`
+documents (components and docs headings). Load it with `MiniSearch.loadJSON(search,
+SEARCH_OPTIONS)`. `slugify(text)` makes heading ids (letters of any script are kept);
+`docsHeadings(mdx)` lists a page's `##`/`###` headings outside code fences.
+
 ## Other types
 
 - **Content:** `ExampleMeta`, `ControlsSchema`, `Control`, `ControlBinding`, `ControlDefinition`,

@@ -119,3 +119,5 @@ export type {
   BridgeMessageType,
   WithEnvelope,
 } from './bridge/types.ts';
+export { SEARCH_OPTIONS, slugify, docsHeadings } from './site/types.ts';
+export type { SearchEntry, SiteData } from './site/types.ts';

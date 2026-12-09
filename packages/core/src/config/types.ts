@@ -54,6 +54,8 @@ export interface LiveConfig {
 /** What `showdeck.config.ts` default-exports. Paths are relative to the config file. */
 export interface ShowdeckConfig {
   title: string;
+  /** One-line pitch under the title on the home page. */
+  description?: string;
   /** Deploy base path. Default `/`. */
   base?: string;
   products: ProductConfig[];
@@ -99,6 +101,7 @@ export interface ResolvedConfig {
   /** Absolute path of the config file, or `undefined` for an inline config. */
   configFile?: string;
   title: string;
+  description?: string;
   /** Always starts and ends with `/`. */
   base: string;
   products: ResolvedProductConfig[];

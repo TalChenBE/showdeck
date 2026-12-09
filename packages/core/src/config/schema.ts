@@ -121,6 +121,7 @@ export const liveSchema = z.strictObject({
 export const configSchema = z
   .strictObject({
     title: nonEmpty('title'),
+    description: z.string().optional(),
     base: z
       .string()
       .refine((b) => b.startsWith('/'), 'must start with "/", e.g. "/" or "/docs/"')

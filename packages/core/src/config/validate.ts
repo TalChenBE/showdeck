@@ -175,6 +175,7 @@ function resolveConfig(
     devRoutesInProd: config.devRoutesInProd ?? false,
   };
   if (configFile !== undefined) resolved.configFile = toPosix(configFile);
+  if (config.description) resolved.description = config.description;
   if (preview.setup) resolved.preview.setup = resolveModuleRef(absRoot, preview.setup);
   for (const [kind, ref] of Object.entries(preview.wrappers ?? {}))
     resolved.preview.wrappers[kind] = resolveModuleRef(absRoot, ref);

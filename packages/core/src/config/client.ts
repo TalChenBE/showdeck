@@ -3,6 +3,7 @@ import type { Direction } from '../content/types.ts';
 /** The serializable part of the config, exposed to the browser as `virtual:showdeck/config`. */
 export interface ClientConfig {
   title: string;
+  description?: string;
   base: string;
   products: { id: string; name: string; summary?: string }[];
   /** Every configured deck kind, in framework-tab order. */
