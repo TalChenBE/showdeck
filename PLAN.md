@@ -611,3 +611,52 @@ Built without a stop for approval (see Status).
 | No custom-element redefinition error | `live.spec.ts` HTML test runs twice with no console errors |
 | Dev toolbar | `live.spec.ts` (theme and dir in place, viewport width) |
 | Transforms and runtime | `packages/live/test`, `html-plugin` live html test, `vite-plugin` live module tests |
+
+## 7. Phase 4: Product layer
+
+Built without a stop for approval (see Status).
+
+### What was built
+
+- **Home**: `title`, a new optional `description` config field (the pitch), product cards with
+  component and stable counts, "Recently updated" (five newest, by file modification time).
+- **Product page**: components grouped by `category` (alphabetical, uncategorized last as
+  "Other"), each card with a live thumbnail (first deck, a half-scale iframe, lazy, `inert`),
+  status badge and summary.
+- **MDX blocks**: `UseCase`, `DoDont` (with `Do` / `Dont`, optional `example` deck), `FeatureGrid`
+  (with `Feature`), `StatusBadge` (defaults to the page's status), `h2`/`h3` with ids.
+- **Search**: minisearch index built in Node (`virtual:showdeck/site`), loaded by the shell on
+  first use; `/`, Ctrl+K / ⌘K and a header button open a `ui.Dialog`; arrow keys, Enter, Escape.
+- **Build**: `--base` CLI flag (and `base` plugin option) to override the config; the e2e project
+  `demo-library-base` builds with `--base /docs/` and serves it with a plain Node static server
+  (`e2e/scripts/static-server.ts`), checking that every request stays under `/docs/`.
+- **axe**: `e2e/tests/base/axe.spec.ts` runs `@axe-core/playwright` on the home page (light and
+  dark), product pages, every docs page, the search dialog and live editor open, and every
+  preview URL, generated from the manifest. No serious or critical violations.
+
+### Deviations and choices
+
+- **Site data is a separate virtual module**, not part of the manifest: dates change on every
+  save, and the manifest's fingerprint drives full reloads in dev. In dev the module is
+  invalidated on content changes and picked up on the next page load (no reload).
+- **Component page layout** follows the author's MDX order; the shell adds title, status and
+  summary at the top. "Install, import" in the developer section is left to MDX (no new
+  frontmatter fields): open question below.
+- **Static hosts need an SPA fallback** (unknown extension-less paths → `index.html`). Documented
+  with GitHub Pages and Netlify recipes. Prerendering (Phase 5, optional) would remove the need.
+- The "recently updated" dates come from file modification times, so a fresh clone shows the
+  checkout date. Git dates would be more accurate but need git at build time.
+
+### Acceptance
+
+| Criterion | Evidence |
+| --- | --- |
+| `showdeck build` output works from a static server under a non-root `base` | `e2e/tests/base/site.spec.ts`: deep links, every preview, search, live editing, `/dev` and drafts absent, no request outside `/docs/` |
+| axe: no serious or critical violations | `e2e/tests/base/axe.spec.ts` |
+| Home, product pages, blocks, search | `e2e/tests/demo/shell.spec.ts`, `vite-plugin` site module test, `core` slug and heading tests |
+
+### Open questions
+
+- Should frontmatter get `package` / `import` fields so the shell can render an install and
+  import snippet in the developer section automatically?
+- Git-based "last updated" dates instead of file times?

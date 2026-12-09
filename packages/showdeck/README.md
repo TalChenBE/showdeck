@@ -35,6 +35,7 @@ import { defineConfig } from 'showdeck';
 
 export default defineConfig({
   title: 'Foundation UI',
+  description: 'Components and patterns for every product team.', // home page pitch
   plugins: [react(), html()], // React tab first
   products: [{ id: 'ds', name: 'Design System', content: 'src/components/**' }],
   preview: {
@@ -109,7 +110,30 @@ page. It is not a security sandbox: previews run on the same origin as the site.
 | `<Playground id="basic" auto />`              | Controls built from the component's API when the deck exports none.                                                                           |
 | `<PropsTable />`                              | The component's API: props or attributes and properties, events, slots, CSS parts and custom properties. `component="x"` shows another one's. |
 
+Product-layer blocks:
+
+| Tag                                                         | Renders                                                                                                    |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `<StatusBadge />`                                           | The page's `status` (or `status="beta"`).                                                                  |
+| `<UseCase title="Saving a form">…</UseCase>`                | A titled card: when and why to use the component.                                                          |
+| `<DoDont><Do example="basic">…</Do><Dont>…</Dont></DoDont>` | Guidance side by side; `example` shows a deck of this component. Short form: `<DoDont do="…" dont="…" />`. |
+| `<FeatureGrid><Feature title="…">…</Feature></FeatureGrid>` | A grid of feature cards (or `items={[{ title, description }]}`).                                           |
+
+`##` and `###` headings get ids (`## When to use` → `#when-to-use`), which search results link
+to. Any block can be replaced through `mdxComponents`.
+
 A component without a docs page gets a generated one that lists its decks, then its API.
+
+### Home, product pages and search
+
+The home page shows `title`, `description`, a card per product (summary, component count, how
+many are stable) and the five most recently changed components (newest file of each: docs page
+or deck). A product page groups its components by `category` (uncategorized last, under
+"Other"); each card has a live thumbnail of the component's first deck, its status and summary.
+
+**Search** opens with `/`, Ctrl+K (⌘K) or the header button. It finds components (title,
+summary, tags, category, headings, deck titles) and docs headings. The index is built at build
+time with minisearch; in dev it is rebuilt when docs change.
 
 ### Controls
 
@@ -200,14 +224,14 @@ Changes to `plugins` need a restart of `showdeck dev`; other config changes rest
 
 ## CLI
 
-| Command             | What it does                                                                  |
-| ------------------- | ----------------------------------------------------------------------------- |
-| `showdeck dev`      | Dev server with HMR. `--port` (5173), `--host`, `--open`, `--strictPort`.     |
-| `showdeck build`    | Static site in `dist/` (`--outDir`). Drafts and `/dev` routes are left out.   |
-| `showdeck preview`  | Serves the built site. `--port` (4173), `--outDir`, `--host`, `--strictPort`. |
-| `showdeck tsconfig` | Writes `.showdeck/tsconfig.decks.json`, which lists every deck (see below).   |
+| Command             | What it does                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| `showdeck dev`      | Dev server with HMR. `--port` (5173), `--host`, `--open`, `--strictPort`.             |
+| `showdeck build`    | Static site in `dist/` (`--outDir`, `--base`). Drafts and `/dev` routes are left out. |
+| `showdeck preview`  | Serves the built site. `--port` (4173), `--outDir`, `--host`, `--strictPort`.         |
+| `showdeck tsconfig` | Writes `.showdeck/tsconfig.decks.json`, which lists every deck (see below).           |
 
-Every command accepts `--config <file>` and `--root <dir>`.
+Every command accepts `--config <file>`, `--root <dir>` and `--base <path>` (overrides `base`).
 
 ### Typechecking decks
 
@@ -233,3 +257,10 @@ Add `.showdeck` to `.gitignore`.
 | `/preview/:product/:component/:deck` | Dev alias that redirects to `preview.html`              |
 
 All routes respect `base`.
+
+### Deploying
+
+`dist/` is static. Set `base` (or `showdeck build --base /docs/`) when the site is not at the
+root of its host. Routes are client-side, so the host must answer unknown paths without an
+extension with `index.html` (on GitHub Pages: copy `index.html` to `404.html`; on Netlify:
+`/* /index.html 200`). Previews are `preview.html` and need nothing special.
