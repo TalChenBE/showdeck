@@ -7,6 +7,7 @@ import { StatusBadge } from '../StatusBadge.tsx';
 import { decksOf, getComponent } from '../data.ts';
 import { Example } from '../mdx/Example.tsx';
 import { mdxComponents } from '../mdx/components.tsx';
+import { PropsTable } from '../mdx/PropsTable.tsx';
 import { ComponentScope } from '../scope.ts';
 import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
@@ -58,10 +59,15 @@ export function ComponentPage() {
     );
   } else {
     const decks = decksOf(entry);
-    body = decks.length ? (
-      decks.map((d) => <Example key={d.key} id={d.id} />)
-    ) : (
-      <p className={s.muted}>{strings.noDecks}</p>
+    body = (
+      <>
+        {decks.length ? (
+          decks.map((d) => <Example key={d.key} id={d.id} />)
+        ) : (
+          <p className={s.muted}>{strings.noDecks}</p>
+        )}
+        <PropsTable />
+      </>
     );
   }
 

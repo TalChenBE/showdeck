@@ -1,5 +1,13 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { isPreviewMessage, previewUrl, type Direction } from '@showdeck/core';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import {
+  envelope,
+  isPreviewMessage,
+  previewUrl,
+  type ControlValues,
+  type Direction,
+  type ParentMessage,
+  type PreviewEvent,
+} from '@showdeck/core';
 import { config } from './data.ts';
 import { strings } from './strings.ts';
 import { useUI } from './ui-context.tsx';
@@ -21,6 +29,10 @@ export interface PreviewFrameProps {
   dir?: Direction;
   /** Iframe width in px (viewport emulation); default: full width. */
   width?: number;
+  /** Control values, sent with `set-props` whenever they change (no reload). */
+  values?: ControlValues;
+  /** Component events reported by the preview, for the events panel. */
+  onEvent?: (event: PreviewEvent) => void;
 }
 
 /** One preview iframe plus its side of the bridge. Every preview runs in preview.html (D3). */
@@ -44,6 +56,19 @@ export function PreviewFrame(props: PreviewFrameProps) {
     typeof height === 'number' ? height : 120,
   );
   const [error, setError] = useState<string>();
+  const iframe = useRef<HTMLIFrameElement>(null);
+  const ready = useRef(false);
+  const latest = useRef({ values: props.values, onEvent: props.onEvent });
+  useLayoutEffect(() => {
+    latest.current = { values: props.values, onEvent: props.onEvent };
+  });
+
+  const sendValues = useCallback(() => {
+    const values = latest.current.values;
+    if (!values || !ready.current) return;
+    const message: ParentMessage = { type: 'set-props', payload: values };
+    iframe.current?.contentWindow?.postMessage(envelope(frameId, message), location.origin);
+  }, [frameId]);
 
   useEffect(() => {
     if (visible || !box.current) return;
@@ -66,7 +91,11 @@ export function PreviewFrame(props: PreviewFrameProps) {
       const msg = e.data;
       if (msg.type === 'resize' && height === 'auto')
         setContentHeight(Math.max(minHeight, msg.payload.height));
-      else if (msg.type === 'ready') setError(undefined);
+      else if (msg.type === 'ready') {
+        setError(undefined);
+        ready.current = true;
+        sendValues();
+      } else if (msg.type === 'event') latest.current.onEvent?.(msg.payload);
       else if (msg.type === 'error' && msg.payload.phase !== 'runtime')
         setError(msg.payload.message);
     };
@@ -74,7 +103,11 @@ export function PreviewFrame(props: PreviewFrameProps) {
     return () => {
       window.removeEventListener('message', onMessage);
     };
-  }, [frameId, height, minHeight]);
+  }, [frameId, height, minHeight, sendValues]);
+
+  useEffect(() => {
+    sendValues();
+  }, [props.values, sendValues]);
 
   const src = previewUrl(config.base, {
     product,
@@ -99,6 +132,7 @@ export function PreviewFrame(props: PreviewFrameProps) {
     >
       {visible ? (
         <iframe
+          ref={iframe}
           key={src}
           title={strings.previewOf(title)}
           src={src}

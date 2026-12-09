@@ -1,23 +1,13 @@
 /**
- * The MDX building blocks. Phase 1 implements Example and Hero; the others render a reasonable
+ * The MDX building blocks. Blocks of later phases render a reasonable
  * fallback until their phase. Users override any of them with `config.mdxComponents`.
  */
 import type { ReactElement, ReactNode } from 'react';
 import userComponents from 'virtual:showdeck/mdx-components';
-import { config } from '../data.ts';
-import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
-import { Example, Hero, type ExampleProps } from './Example.tsx';
-
-function Playground(props: ExampleProps) {
-  // Phase 2 adds the controls panel; until then a playground renders as a plain example.
-  return <Example {...props} />;
-}
-
-function PropsTable() {
-  const ui = useUI();
-  return config.dev ? <ui.Callout tone="info">{strings.apiComingSoon}</ui.Callout> : null;
-}
+import { Example, Hero } from './Example.tsx';
+import { Playground } from './Playground.tsx';
+import { PropsTable } from './PropsTable.tsx';
 
 function Passthrough({ children }: { children?: ReactNode }) {
   return <>{children}</>;

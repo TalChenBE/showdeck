@@ -1,8 +1,12 @@
+import { useMemo } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
-import type { NavItem } from '@showdeck/core';
+import { withDefaultBindings, type NavItem } from '@showdeck/core';
+import { ControlsPanel } from '../controls/ControlsPanel.tsx';
+import { EventsPanel } from '../controls/EventsPanel.tsx';
+import { useControls } from '../controls/use-controls.ts';
 import { PreviewFrame } from '../PreviewFrame.tsx';
 import { ShellFrame } from '../ShellFrame.tsx';
-import { componentsOf, decksOf, href, kindInfo, manifest, pickVariant } from '../data.ts';
+import { componentsOf, decksOf, href, kindInfo, manifest, pickVariant, useApi } from '../data.ts';
 import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
 import { NotFound } from './NotFound.tsx';
@@ -14,6 +18,11 @@ export function DevPage() {
   const navigate = useNavigate();
   const { product, component, deck } = useParams();
   const [search, setSearch] = useSearchParams();
+  const entry = manifest.examples[`${product ?? ''}/${component ?? ''}/${deck ?? ''}`];
+  const variant = entry ? pickVariant(entry, search.get('v')) : undefined;
+  const api = useApi(`${product ?? ''}/${component ?? ''}`);
+  const schema = useMemo(() => withDefaultBindings(variant?.controls, api), [variant, api]);
+  const controls = useControls(schema, variant?.key ?? '');
 
   const items: NavItem[] = manifest.products.map((p) => ({
     id: `p:${p.id}`,
@@ -37,10 +46,8 @@ export function DevPage() {
       <NotFound />
     );
   }
-  const entry = manifest.examples[`${product}/${component}/${deck}`];
-  if (!entry) return <NotFound />;
-  const variant = pickVariant(entry, search.get('v'));
-  if (!variant) return <NotFound />;
+  if (!entry || !variant) return <NotFound />;
+  const hasControls = Object.keys(schema).length > 0;
 
   const sidebar = (
     <ui.NavTree
@@ -85,7 +92,21 @@ export function DevPage() {
           height={entry.height}
           minHeight={192}
           lazy={false}
+          values={controls.values}
+          onEvent={controls.onEvent}
         />
+        {hasControls ? (
+          <section aria-label={strings.controls} className={s.devPanel}>
+            <h2 className={s.panelTitle}>{strings.controls}</h2>
+            <ControlsPanel
+              schema={schema}
+              values={controls.values}
+              onChange={controls.set}
+              onReset={controls.reset}
+            />
+          </section>
+        ) : null}
+        <EventsPanel events={controls.events} onClear={controls.clearEvents} />
       </div>
     </ShellFrame>
   );

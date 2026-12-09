@@ -148,11 +148,12 @@ export const Badge: ShowdeckUI['Badge'] = ({ tone, children }) => (
   <span className={cx(s.badge, s[tone])}>{children}</span>
 );
 
-export const Table: ShowdeckUI['Table'] = ({ columns, rows }) => (
+export const Table: ShowdeckUI['Table'] = ({ columns, rows, label = 'Table' }) => (
   // Scrollable regions must be keyboard-focusable (axe: scrollable-region-focusable).
   // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-  <div className={s.tableWrap} role="region" aria-label="Table" tabIndex={0}>
+  <div className={s.tableWrap} role="region" aria-label={label} tabIndex={0}>
     <table className={s.table}>
+      <caption className={s.visuallyHidden}>{label}</caption>
       <thead>
         <tr>
           {columns.map((c) => (

@@ -7,8 +7,13 @@ import manifest from 'virtual:showdeck/manifest';
 import { decks } from 'virtual:showdeck/loaders';
 import { renderers } from 'virtual:showdeck/renderers';
 import { wrappers } from 'virtual:showdeck/wrappers';
+import apis from 'virtual:showdeck/api';
 import {
+  autoControls,
+  defaultValues,
+  eventNames,
   parsePreviewParams,
+  withDefaultBindings,
   type Direction,
   type ErrorPhase,
   type Renderer,
@@ -78,16 +83,6 @@ function observeHeight(): void {
   }).observe(root);
 }
 
-function defaultProps(
-  controls: Record<string, { default?: unknown }> | undefined,
-): Record<string, unknown> {
-  const props: Record<string, unknown> = {};
-  for (const [name, c] of Object.entries(controls ?? {})) {
-    if (c.default !== undefined) props[name] = c.default;
-  }
-  return props;
-}
-
 async function main(): Promise<void> {
   if (new URLSearchParams(location.search).get('live') === '1') {
     root.textContent = 'The live editor runner is not available yet.';
@@ -147,14 +142,18 @@ async function main(): Promise<void> {
   currentVariantKey = variant.key;
   try {
     renderer = factory(wrapper ? { wrapper } : {});
+    const api = apis[`${deck.product}/${deck.component}`];
+    // Explicit controls win; the generated ones cover `<Playground auto />`.
+    const bindings = withDefaultBindings({ ...autoControls(api), ...variant.controls }, api);
     const ctx = {
-      props: defaultProps(variant.controls),
+      props: defaultValues(variant.controls),
       theme,
       dir,
+      bindings,
+      events: eventNames(api, variant.meta.events),
       emit: (event: { name: string; detail?: unknown; time: number }) => {
         bridge.send({ type: 'event', payload: event });
       },
-      ...(variant.controls ? { bindings: variant.controls } : {}),
     };
     await renderer.mount(root, mod, ctx);
   } catch (e) {

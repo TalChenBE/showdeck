@@ -24,39 +24,21 @@ async function copyText(text: string): Promise<void> {
   if (!ok) throw new Error('copy failed');
 }
 
-/** The deck's own source file, byte for byte (D2), with a Copy button. */
-export function CodePanel({
-  variantKey,
-  kind,
-  file,
+/** A code block with a Copy button. */
+export function CodeView({
+  code,
+  language,
+  label,
+  id,
 }: {
-  variantKey: string;
-  kind: string;
-  file: string;
+  code: string;
+  language?: string;
+  label: string;
+  /** `data-showdeck-code`, for tests. */
+  id?: string;
 }) {
   const ui = useUI();
-  const [code, setCode] = useState<string>();
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
-
-  useEffect(() => {
-    let live = true;
-    const load = () => {
-      loadSource(variantKey).then(
-        (text) => {
-          if (live) setCode(text);
-        },
-        (e: unknown) => {
-          if (live) setCode(`// ${String(e)}`);
-        },
-      );
-    };
-    load();
-    const off = onSourcesChange(load);
-    return () => {
-      live = false;
-      off();
-    };
-  }, [variantKey]);
 
   useEffect(() => {
     if (status === 'idle') return;
@@ -68,15 +50,9 @@ export function CodePanel({
     };
   }, [status]);
 
-  if (code === undefined) return <p className={s.muted}>{strings.loading}</p>;
-  const fileName = file.slice(file.lastIndexOf('/') + 1);
   return (
-    <div className={s.code} data-showdeck-code={variantKey}>
-      <ui.CodeBlock
-        code={code}
-        language={kindInfo(kind).language}
-        label={strings.sourceOf(fileName)}
-      />
+    <div className={s.code} data-showdeck-code={id}>
+      <ui.CodeBlock code={code} label={label} {...(language ? { language } : {})} />
       <div className={s.copy}>
         <ui.IconButton
           icon={status === 'copied' ? 'check' : 'copy'}
@@ -98,4 +74,53 @@ export function CodePanel({
       </span>
     </div>
   );
+}
+
+/** The deck's own source file, byte for byte (D2), with a Copy button. */
+export function CodePanel({
+  variantKey,
+  kind,
+  file,
+}: {
+  variantKey: string;
+  kind: string;
+  file: string;
+}) {
+  const code = useSource(variantKey);
+  if (code === undefined) return <p className={s.muted}>{strings.loading}</p>;
+  const fileName = file.slice(file.lastIndexOf('/') + 1);
+  return (
+    <CodeView
+      code={code}
+      language={kindInfo(kind).language}
+      label={strings.sourceOf(fileName)}
+      id={variantKey}
+    />
+  );
+}
+
+/** A deck variant's raw source; follows edits in dev. */
+export function useSource(variantKey: string | undefined): string | undefined {
+  const [state, setState] = useState<{ key?: string; code?: string }>({});
+  useEffect(() => {
+    if (!variantKey) return;
+    let live = true;
+    const load = () => {
+      loadSource(variantKey).then(
+        (code) => {
+          if (live) setState({ key: variantKey, code });
+        },
+        (e: unknown) => {
+          if (live) setState({ key: variantKey, code: `// ${String(e)}` });
+        },
+      );
+    };
+    load();
+    const off = onSourcesChange(load);
+    return () => {
+      live = false;
+      off();
+    };
+  }, [variantKey]);
+  return state.key === variantKey ? state.code : undefined;
 }

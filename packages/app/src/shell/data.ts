@@ -1,14 +1,24 @@
 import config from 'virtual:showdeck/config';
 import manifest from 'virtual:showdeck/manifest';
 import { sources as initialSources } from 'virtual:showdeck/sources';
-import type { ComponentEntry, DeckEntry, VariantEntry } from '@showdeck/core';
+import initialApis from 'virtual:showdeck/api';
+import { useSyncExternalStore } from 'react';
+import type { ComponentApi, ComponentEntry, DeckEntry, VariantEntry } from '@showdeck/core';
 
 export { config, manifest };
 
 /** Tab label and code language of a deck kind, as its plugin registered them. */
-export function kindInfo(kind: string): { label: string; language: string } {
+export function kindInfo(kind: string): {
+  label: string;
+  language: string;
+  snippet?: 'html' | 'jsx';
+} {
   const k = config.kinds.find((x) => x.kind === kind);
-  return { label: k?.label ?? kind, language: k?.language ?? kind };
+  return {
+    label: k?.label ?? kind,
+    language: k?.language ?? kind,
+    ...(k?.snippet ? { snippet: k.snippet } : {}),
+  };
 }
 
 /** The variant to show: the requested kind, else `config.defaultKind`, else the first tab. */
@@ -61,4 +71,23 @@ export function loadSource(key: string): Promise<string> {
 export function onSourcesChange(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+let apis = initialApis;
+const apiListeners = new Set<() => void>();
+// The api module self-accepts in dev: an edited component updates open API tables.
+window.addEventListener('showdeck:api', (e) => {
+  apis = (e as CustomEvent<typeof initialApis>).detail;
+  for (const l of apiListeners) l();
+});
+const subscribeApis = (listener: () => void) => {
+  apiListeners.add(listener);
+  return () => {
+    apiListeners.delete(listener);
+  };
+};
+
+/** The component's API (props, attributes, events…), when a plugin could extract one. */
+export function useApi(componentKey: string): ComponentApi | undefined {
+  return useSyncExternalStore(subscribeApis, () => apis[componentKey]);
 }

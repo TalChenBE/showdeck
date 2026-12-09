@@ -29,12 +29,19 @@ not security: a deck's global CSS, custom elements and React root cannot leak in
 into another example. Iframes load lazily when near the viewport and size themselves from the
 preview's `resize` messages.
 
+Phase 2 blocks: `<Playground>` (preview, controls panel, generated code tabs, events panel),
+`<PropsTable>` (API tables from `virtual:showdeck/api`). The `/dev` canvas shows a deck's controls
+and events too. Control values go to the preview with `set-props`; the preview reports
+`event` messages back.
+
 ## `preview.html`: the preview document
 
 Plain TypeScript, no React of its own. Reads `p`, `c`, `d`, `v`, `theme`, `dir` (and `f`, the
 frame id) from the query string, runs `preview.setup`, loads the deck through
 `virtual:showdeck/loaders` and mounts it with the renderer its framework plugin provides
-(`virtual:showdeck/renderers`), wrapped in `preview.wrappers[kind]` when configured.
+(`virtual:showdeck/renderers`), wrapped in `preview.wrappers[kind]` when configured. It passes
+the renderer the deck's bindings (explicit controls over generated ones, with default bindings
+from the API) and the event names to forward.
 
 `<html data-showdeck-state>` is `loading`, then `ready` or `error`. Tests and tools can wait on it.
 

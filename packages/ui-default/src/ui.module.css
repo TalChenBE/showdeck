@@ -402,3 +402,11 @@
 .dialog::backdrop {
   background: rgb(0 0 0 / 0.4);
 }
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
