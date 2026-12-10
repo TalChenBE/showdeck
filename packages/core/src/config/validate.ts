@@ -161,6 +161,8 @@ function resolveConfig(
   const resolved: ResolvedConfig = {
     root: absRoot,
     title: config.title,
+    dir: config.dir ?? 'ltr',
+    lang: config.lang ?? 'en',
     base: normalizeBase(config.base),
     products,
     plugins,

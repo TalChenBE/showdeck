@@ -697,3 +697,18 @@ Built without a stop for approval (see Status).
   public. Open question for the review.
 - The default adapter's contract is now documented as the stable surface of `ShowdeckUI`; the
   plugin interface is still marked experimental in `@showdeck/core`'s README.
+
+## 9. Decisions after the review (Dec 10)
+
+- **Site direction:** `dir: 'ltr' | 'rtl'` and `lang` in the config set `<html dir lang>` of the
+  site (previews keep `preview.directions`). The shell already used logical CSS and
+  direction-aware keyboard handling. `fixtures/react18` is now a Hebrew RTL site, with an e2e
+  check that the sidebar is on the right. Shell strings stay English.
+- **Hosting:** any static host. The build writes `404.html` (a copy of `index.html`), so deep
+  links work on GitHub Pages and GitLab Pages without setup; the base-path e2e server now behaves
+  like those hosts (no rewrites, 404.html with status 404). Prerendering stays out.
+- **Versions:** one site per release; no version switcher.
+- **Frameworks in v1:** the React and HTML plugins.
+- **Public packages (when publishing starts):** `showdeck`, `@showdeck/react-plugin`,
+  `@showdeck/html-plugin`, `create-showdeck`; the others are published as dependencies only.
+  No publishing step for now.

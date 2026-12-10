@@ -25,6 +25,8 @@ describe('validateConfig: valid configs', () => {
     expect(c).toEqual({
       root: '/repo/site',
       title: 'Demo',
+      dir: 'ltr',
+      lang: 'en',
       base: '/',
       products: [
         {

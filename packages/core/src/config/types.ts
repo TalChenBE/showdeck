@@ -58,6 +58,10 @@ export interface ShowdeckConfig {
   title: string;
   /** One-line pitch under the title on the home page. */
   description?: string;
+  /** Direction of the site itself (navigation, docs pages). Default `ltr`. Previews: `preview.directions`. */
+  dir?: Direction;
+  /** Language of the site, for `<html lang>`. Default `en`. */
+  lang?: string;
   /** Deploy base path. Default `/`. */
   base?: string;
   products: ProductConfig[];
@@ -105,6 +109,8 @@ export interface ResolvedConfig {
   configFile?: string;
   title: string;
   description?: string;
+  dir: Direction;
+  lang: string;
   /** Always starts and ends with `/`. */
   base: string;
   products: ResolvedProductConfig[];

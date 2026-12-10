@@ -6,8 +6,8 @@
  * Showdeck plugins (`config.plugins`). The shell is prebuilt with its own React (see
  * shell-side.ts); previews use the project's.
  */
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { copyFileSync, existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { dirname } from 'node:path';
 import mdx from '@mdx-js/rollup';
 import remarkFrontmatter from 'remark-frontmatter';
@@ -149,6 +149,12 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
     let html = readFileSync(name === 'index' ? paths.indexHtml : paths.previewHtml, 'utf8');
     // Dev serves the prebuilt stylesheet as a file; the build resolves the URL (resolveId).
     if (dev) html = html.replace(SHELL_CSS_URL, `/@fs${paths.shellCss}`);
+    // The site's language and direction; previews set their own (preview.directions).
+    if (name === 'index')
+      html = html.replace(
+        '<html lang="en">',
+        `<html lang="${config.lang.replace(/[^\w-]/g, '')}" dir="${config.dir}">`,
+      );
     return html.replaceAll(
       '%SHOWDECK_TITLE%',
       config.title.replace(/[<&]/g, (c) => (c === '<' ? '&lt;' : '&amp;')),
@@ -352,6 +358,14 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
       if (id === htmlEntry('index')) return template('index');
       if (id === htmlEntry('preview')) return template('preview');
       return undefined;
+    },
+
+    writeBundle(output) {
+      // Static hosts (GitHub Pages, GitLab Pages) answer unknown paths with 404.html: a copy of
+      // the shell lets deep links like /docs/ds/button load and route on the client.
+      if (dev || !output.dir) return;
+      const index = join(output.dir, 'index.html');
+      if (existsSync(index)) copyFileSync(index, join(output.dir, '404.html'));
     },
 
     configureServer(s) {

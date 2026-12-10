@@ -3,10 +3,18 @@ import { loadContent } from '../../src/content.ts';
 import { expect, expectAllFramesReady, expectReady, test } from '../fixtures.ts';
 
 /**
- * `showdeck build --base /docs/`, served by a plain static server. Paths in goto() are relative
+ * `showdeck build --base /docs/`, served like GitHub Pages or GitLab Pages: no rewrites, deep
+ * links answered with the build's 404.html. Paths in goto() are relative
  * (no leading slash), so they resolve under the base.
  */
 const { manifest } = await loadContent(false);
+
+/**
+ * Errors other than the 404 status of a deep link itself: like GitHub Pages, the server answers
+ * /docs/demo/button with 404.html and a 404 status, which Chrome logs.
+ */
+const realErrors = (errors: string[]) =>
+  errors.filter((e) => !/\/docs\/[^.?]*: Failed to load resource: .*status of 404/.test(e));
 const dev = await loadContent(true);
 
 test.beforeEach(({ page }) => {
@@ -26,7 +34,7 @@ test('home, product and component pages work under the base', async ({ page, con
   await page.getByRole('link', { name: 'Button', exact: true }).last().click();
   await expect(page).toHaveURL(/\/docs\/demo\/button$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Button');
-  expect(consoleErrors).toEqual([]);
+  expect(realErrors(consoleErrors)).toEqual([]);
 });
 
 for (const key of Object.keys(manifest.components)) {
@@ -35,7 +43,7 @@ for (const key of Object.keys(manifest.components)) {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.locator('iframe').first().waitFor({ state: 'attached' });
     expect(await expectAllFramesReady(page)).toBeGreaterThan(0);
-    expect(consoleErrors).toEqual([]);
+    expect(realErrors(consoleErrors)).toEqual([]);
   });
 }
 
@@ -52,7 +60,13 @@ test('every preview URL renders under the base', async ({ page, consoleErrors })
       await expectReady(page.mainFrame());
     }
   }
-  expect(consoleErrors).toEqual([]);
+  expect(realErrors(consoleErrors)).toEqual([]);
+});
+
+test("deep links are served by the build's 404.html", async ({ page }) => {
+  const response = await page.goto('demo/toggle');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Toggle');
 });
 
 test('/dev routes and draft decks are not in the build', async ({ page }) => {
@@ -81,7 +95,7 @@ test('search finds a heading and opens it', async ({ page, consoleErrors }) => {
     .click();
   await expect(page).toHaveURL(/\/docs\/demo\/button#do-and-don-t$/);
   await expect(page.locator('#do-and-don-t')).toBeInViewport();
-  expect(consoleErrors).toEqual([]);
+  expect(realErrors(consoleErrors)).toEqual([]);
 });
 
 test('live editing works under the base', async ({ page, consoleErrors }) => {
@@ -96,5 +110,5 @@ test('live editing works under the base', async ({ page, consoleErrors }) => {
   await expect(
     section.frameLocator('[data-showdeck-live-runner] iframe:not([aria-hidden])').locator('#root'),
   ).toHaveText('Based');
-  expect(consoleErrors).toEqual([]);
+  expect(realErrors(consoleErrors)).toEqual([]);
 });

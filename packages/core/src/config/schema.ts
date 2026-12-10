@@ -123,6 +123,8 @@ export const configSchema = z
   .strictObject({
     title: nonEmpty('title'),
     description: z.string().optional(),
+    dir: z.enum(['ltr', 'rtl'], { error: 'dir must be "ltr" or "rtl"' }).optional(),
+    lang: nonEmpty('lang').optional(),
     base: z
       .string()
       .refine((b) => b.startsWith('/'), 'must start with "/", e.g. "/" or "/docs/"')

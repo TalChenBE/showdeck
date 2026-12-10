@@ -34,3 +34,18 @@ test('a ui adapter with hooks runs on the shell’s React, and shares a componen
   await expect(counter).toHaveText('Count: 2');
   expect(consoleErrors).toEqual([]);
 });
+
+test('a right-to-left site: dir and lang on <html>, sidebar on the right', async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto('/r18/counter');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('dir', 'rtl');
+  await expect(html).toHaveAttribute('lang', 'he');
+  const nav = await page.getByRole('navigation').first().boundingBox();
+  const main = await page.getByRole('main').boundingBox();
+  if (!nav || !main) throw new Error('no layout');
+  expect(nav.x).toBeGreaterThan(main.x);
+  expect(consoleErrors).toEqual([]);
+});

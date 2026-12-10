@@ -36,6 +36,8 @@ import { defineConfig } from 'showdeck';
 export default defineConfig({
   title: 'Foundation UI',
   description: 'Components and patterns for every product team.', // home page pitch
+  dir: 'ltr', // or 'rtl': direction of the site itself; previews use preview.directions
+  lang: 'en',
   plugins: [react(), html()], // React tab first
   products: [{ id: 'ds', name: 'Design System', content: 'src/components/**' }],
   preview: {
@@ -283,7 +285,15 @@ All routes respect `base`.
 
 ### Deploying
 
-`dist/` is static. Set `base` (or `showdeck build --base /docs/`) when the site is not at the
-root of its host. Routes are client-side, so the host must answer unknown paths without an
-extension with `index.html` (on GitHub Pages: copy `index.html` to `404.html`; on Netlify:
-`/* /index.html 200`). Previews are `preview.html` and need nothing special.
+`dist/` is a static folder: host it anywhere.
+
+- **GitHub Pages, GitLab Pages:** upload `dist/`. Set `base` (or `showdeck build --base
+/my-repo/`) when the site lives under a path, as project pages do. Deep links work out of
+  the box: the build writes `404.html`, a copy of the site that these hosts serve for unknown
+  paths, and the site routes from there.
+- **Your own machine:** `showdeck preview`, or any static server pointed at `dist/`. Opening
+  `index.html` straight from disk (`file://`) does not work: browsers don't load modules from
+  files.
+- **Other servers** (nginx, S3, Netlify): send unknown paths to `index.html` (or `404.html`).
+
+One build is one site: publish a build per release if you want docs per version.

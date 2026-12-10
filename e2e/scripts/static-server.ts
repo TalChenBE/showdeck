@@ -1,6 +1,7 @@
 /**
- * A plain static file server, standing in for any static host: serves `<dir>` under `<base>`,
- * and index.html for unknown paths without an extension (client-side routes).
+ * A plain static file server that behaves like GitHub Pages and GitLab Pages: serves `<dir>`
+ * under `<base>`, `<folder>/index.html` for folders, and `404.html` (status 404) for anything else.
+ * No rewrites: deep links work only because the build writes 404.html.
  * Usage: node scripts/static-server.ts <dir> <base> <port>
  */
 import { createReadStream, existsSync, statSync } from 'node:fs';
@@ -29,14 +30,21 @@ createServer((req, res) => {
     '',
   );
   let file = join(dir, rel);
+  let status = 200;
   if (!existsSync(file) || statSync(file).isDirectory()) {
-    if (extname(rel) !== '') {
-      res.writeHead(404).end('Not found');
-      return;
+    const index = join(file, 'index.html');
+    if (existsSync(index)) file = index;
+    else {
+      // Like GitHub Pages and GitLab Pages: no rewrites, just 404.html with a 404 status.
+      file = join(dir, '404.html');
+      status = 404;
+      if (!existsSync(file)) {
+        res.writeHead(404).end('Not found');
+        return;
+      }
     }
-    file = join(dir, 'index.html');
   }
-  res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+  res.writeHead(status, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
   createReadStream(file).pipe(res);
 }).listen(Number(port), () => {
   console.log(`static server: http://localhost:${port}${base}`);
