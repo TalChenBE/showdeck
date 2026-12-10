@@ -207,17 +207,21 @@ interface ComponentApi {
 
 Pure functions, shared by the site and the previews:
 
-| Export                                                                      |                                                                                                                                                                          |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `toHtml(tagName, values, schema)`                                           | `<demo-date-input locale="he-IL" disabled></demo-date-input>`; property-bound values as a module script that sets them.                                                  |
-| `toJsx(componentName, values, schema)`                                      | `<Button variant="ghost" disabled>Save</Button>`; long tags break over lines.                                                                                            |
-| `autoControls(api)`                                                         | A schema from an API: React props (booleans, strings, numbers, literal unions; `children: ReactNode` as text), Web Component attributes, primitive properties and slots. |
-| `withDefaultBindings(schema, api)`                                          | Fills in `bind`: `attr` when the API lists that attribute.                                                                                                               |
-| `defaultValues(schema)`, `changedValues(values, schema)`, `sameValue(a, b)` | Defaults; the values that differ from them.                                                                                                                              |
-| `eventNames(api, extra)`                                                    | API events plus `on*` function props plus `extra` (`meta.events`).                                                                                                       |
+| Export                                                                                 |                                                                                                                                                                          |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `toHtml(tagName, values, schema, defaults?)`                                           | `<demo-date-input locale="he-IL" disabled></demo-date-input>`; property-bound values as a module script that sets them.                                                  |
+| `toJsx(componentName, values, schema, defaults?)`                                      | `<Button variant="ghost" disabled>Save</Button>`; long tags break over lines.                                                                                            |
+| `autoControls(api)`                                                                    | A schema from an API: React props (booleans, strings, numbers, literal unions; `children: ReactNode` as text), Web Component attributes, primitive properties and slots. |
+| `withDefaultBindings(schema, api)`                                                     | Fills in `bind`: `attr` when the API lists that attribute.                                                                                                               |
+| `defaultValues(schema)`, `changedValues(values, schema, defaults?)`, `sameValue(a, b)` | Defaults; the values to write out.                                                                                                                                       |
+| `componentDefaults(schema, api)`                                                       | The component's own defaults (from its API) for the controlled props and attributes.                                                                                     |
+| `eventNames(api, extra)`                                                               | API events plus `on*` function props plus `extra` (`meta.events`).                                                                                                       |
 
-Both generators leave out values equal to their control's default and escape what they write, so
-their output is stable for snapshot tests.
+Both generators escape what they write, and their output is stable for snapshot tests. Given
+`defaults` (from `componentDefaults`), they leave out only what the component does anyway: a value
+equal to the component's documented default, or `false` when it documents none. So the code gives
+what the preview shows, even when a control starts at a value other than the component's default.
+Without `defaults`, values equal to their control's default are left out.
 
 ## Decks and the id rules
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   autoControls,
+  componentDefaults,
   controlShapeOf,
   defaultValues,
   eventNames,
@@ -126,6 +127,62 @@ describe('toJsx', () => {
         A rather long button label
       </Button>"
     `);
+  });
+});
+
+describe("the component's defaults", () => {
+  // A deck whose control defaults differ from the component's: tone starts at "info", but the
+  // component's own default is "neutral"; the text is required and has no default.
+  const badgeSchema = {
+    tone: { type: 'select', options: ['neutral', 'info'], default: 'info' },
+    solid: { type: 'boolean', default: false },
+    children: { type: 'text', default: 'New' },
+  } satisfies ControlsSchema;
+  const badgeApi: ComponentApi = {
+    exportName: 'Badge',
+    members: [
+      { name: 'tone', kind: 'prop', type: '"neutral" | "info"', default: '"neutral"' },
+      { name: 'solid', kind: 'prop', type: 'boolean', default: 'false' },
+      { name: 'children', kind: 'prop', type: 'ReactNode', required: true },
+    ],
+    events: [],
+    slots: [],
+    cssParts: [],
+    cssProperties: [],
+  };
+
+  it('reads the documented defaults of the controlled props and attributes', () => {
+    expect(componentDefaults(badgeSchema, badgeApi)).toEqual({ tone: 'neutral', solid: false });
+    expect(componentDefaults({ disabled: { type: 'boolean', bind: 'attr' } }, toggleApi)).toEqual({
+      disabled: false,
+    });
+    expect(componentDefaults(badgeSchema, undefined)).toEqual({});
+    // react-docgen-typescript writes string defaults without quotes.
+    const unquoted: ComponentApi = {
+      ...badgeApi,
+      members: [{ name: 'tone', kind: 'prop', type: '"neutral" | "info"', default: 'neutral' }],
+    };
+    expect(componentDefaults(badgeSchema, unquoted)).toEqual({ tone: 'neutral' });
+  });
+
+  it('keeps values the component would not apply by itself, so the code matches the preview', () => {
+    const defaults = componentDefaults(badgeSchema, badgeApi);
+    expect(toJsx('Badge', defaultValues(badgeSchema), badgeSchema, defaults)).toMatchInlineSnapshot(
+      `"<Badge tone="info">New</Badge>"`,
+    );
+    expect(
+      toJsx('Badge', { tone: 'neutral', solid: true, children: 'Draft' }, badgeSchema, defaults),
+    ).toMatchInlineSnapshot(`"<Badge solid>Draft</Badge>"`);
+  });
+
+  it('without a documented default, leaves out only false', () => {
+    const schema = {
+      max: { type: 'number', bind: 'attr', default: 5 },
+      readonly: { type: 'boolean', bind: 'attr', default: false },
+    } satisfies ControlsSchema;
+    expect(toHtml('acme-rating', defaultValues(schema), schema, {})).toMatchInlineSnapshot(
+      `"<acme-rating max="5"></acme-rating>"`,
+    );
   });
 });
 

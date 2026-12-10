@@ -36,7 +36,13 @@ export type { LiveTools, LiveTransform } from './live/types.ts';
 export { LiveSyntaxError, LiveImportError } from './live/types.ts';
 
 // Controls
-export { defaultValues, withDefaultBindings, sameValue, changedValues } from './controls/values.ts';
+export {
+  defaultValues,
+  withDefaultBindings,
+  sameValue,
+  changedValues,
+  componentDefaults,
+} from './controls/values.ts';
 export { toHtml, toJsx } from './controls/codegen.ts';
 export { autoControls, eventNames, controlShapeOf, splitUnion } from './controls/auto.ts';
 export { toCloneable } from './controls/cloneable.ts';

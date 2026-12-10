@@ -74,8 +74,9 @@ function parseDefault(raw: string | undefined, shape: Shape): unknown {
       return m ? m[2] : undefined;
     }
     case 'select': {
-      const l = literal(value);
-      return l !== undefined && shape.options.includes(l) ? l : undefined;
+      // CEM quotes string defaults ("'md'"); react-docgen-typescript does not ("md").
+      const l = literal(value) ?? value;
+      return shape.options.includes(l) ? l : undefined;
     }
   }
 }
@@ -90,6 +91,12 @@ function fromMember(
   if (d !== undefined) def['default'] = d;
   if (member.description) def['description'] = member.description;
   return def as unknown as ControlDefinition;
+}
+
+/** The member's documented default as a control value, when its type and default allow one. */
+export function memberDefault(member: ApiMember): unknown {
+  const shape = controlShapeOf(member.type);
+  return shape ? parseDefault(member.default, shape) : undefined;
 }
 
 const REACT_NODE = /^(React\.)?ReactNode$/;

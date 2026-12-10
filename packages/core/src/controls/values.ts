@@ -3,6 +3,7 @@
  * (controls panel) and the preview (renderers).
  */
 import type { ComponentApi, ControlValues, ControlsSchema } from '../content/types.ts';
+import { memberDefault } from './auto.ts';
 
 /** The default of every control that has one. */
 export function defaultValues(schema: ControlsSchema | undefined): ControlValues {
@@ -44,11 +45,44 @@ export function sameValue(a: unknown, b: unknown): boolean {
   );
 }
 
-/** The values that differ from their control's default, in schema order. */
-export function changedValues(values: ControlValues, schema: ControlsSchema): [string, unknown][] {
+/**
+ * What the component itself does when a control's prop or attribute is left out: the default its
+ * API documents. Controls without a documented default are missing from the result.
+ */
+export function componentDefaults(
+  schema: ControlsSchema,
+  api: ComponentApi | undefined,
+): ControlValues {
+  const out: ControlValues = {};
+  for (const [name, def] of Object.entries(schema)) {
+    if (def.bind === 'slot') continue;
+    const key = def.bind === 'attr' ? (def.attr ?? name) : name;
+    const member = api?.members.find(
+      (m) =>
+        m.name === key && (def.bind === 'attr' ? m.kind === 'attribute' : m.kind !== 'attribute'),
+    );
+    const value = member ? memberDefault(member) : undefined;
+    if (value !== undefined) out[name] = value;
+  }
+  return out;
+}
+
+/**
+ * The values to write out, in schema order. With `defaults` (see `componentDefaults`), a value is
+ * left out only when the component would behave the same without it: it equals the component's
+ * default, or it is `false` and the component documents none. Without `defaults`, values equal to
+ * their control's default are left out.
+ */
+export function changedValues(
+  values: ControlValues,
+  schema: ControlsSchema,
+  defaults?: ControlValues,
+): [string, unknown][] {
   return Object.entries(schema).flatMap(([name, def]): [string, unknown][] => {
     const value = values[name];
-    if (value === undefined || sameValue(value, def.default)) return [];
-    return [[name, value]];
+    if (value === undefined) return [];
+    if (defaults === undefined) return sameValue(value, def.default) ? [] : [[name, value]];
+    if (name in defaults) return sameValue(value, defaults[name]) ? [] : [[name, value]];
+    return value === false ? [] : [[name, value]];
   });
 }

@@ -1,6 +1,7 @@
 /**
  * Code snippets for the playground's code panel: a target plus control values in, markup out.
- * Pure and stable, so the output can be snapshot-tested. Values equal to their default are left out.
+ * Pure and stable, so the output can be snapshot-tested. Pass the component's defaults
+ * (`componentDefaults`) so the code does what the preview shows; see `changedValues`.
  */
 import type { ControlDefinition, ControlValues, ControlsSchema } from '../content/types.ts';
 import { changedValues } from './values.ts';
@@ -32,11 +33,16 @@ function jsLiteral(value: unknown, def: ControlDefinition): string {
  * attributes (booleans by presence), slot-bound values become content, and property-bound values
  * a short module script that sets them.
  */
-export function toHtml(tagName: string, values: ControlValues, schema: ControlsSchema): string {
+export function toHtml(
+  tagName: string,
+  values: ControlValues,
+  schema: ControlsSchema,
+  defaults?: ControlValues,
+): string {
   const attrs: string[] = [];
   const content: string[] = [];
   const props: string[] = [];
-  for (const [name, value] of changedValues(values, schema)) {
+  for (const [name, value] of changedValues(values, schema, defaults)) {
     const def = schema[name] as ControlDefinition;
     if (def.bind === 'attr') {
       const attr = def.attr ?? name;
@@ -88,10 +94,11 @@ export function toJsx(
   componentName: string,
   values: ControlValues,
   schema: ControlsSchema,
+  defaults?: ControlValues,
 ): string {
   const props: string[] = [];
   let children: string | undefined;
-  for (const [name, value] of changedValues(values, schema)) {
+  for (const [name, value] of changedValues(values, schema, defaults)) {
     const def = schema[name] as ControlDefinition;
     if (name === 'children' || (def.bind === 'slot' && !def.slot)) {
       children = jsxChild(value);

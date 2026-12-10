@@ -181,7 +181,8 @@ name, otherwise a prop. The **target** of an html deck is the element with
 place, without reloading it.
 
 The code under a playground is generated from the current values, one tab per framework that has
-a generator (HTML markup and JSX). Values equal to their default are left out.
+a generator (HTML markup and JSX). A value is left out only when the component does the same
+without it (its documented default), so pasting the code gives what the preview shows.
 
 ### API and events
 

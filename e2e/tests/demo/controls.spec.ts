@@ -66,7 +66,7 @@ test('Web Component controls set attributes and slots; events reach the panel', 
   await expect(el.locator('[slot="label"]')).toHaveText('Pickup');
   expect(await notReloaded(frame)).toBe(true);
   await expect(section.locator('[data-showdeck-code="generated:html"]')).toContainText(
-    '<demo-date-input locale="he-IL">',
+    '<demo-date-input value="2026-12-06" locale="he-IL">',
   );
 
   await el.locator('input').fill('2026-12-24');

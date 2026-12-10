@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   autoControls,
+  componentDefaults,
   deckKey,
   toHtml,
   toJsx,
@@ -66,12 +67,14 @@ function GeneratedCode({
   if (!kind) return null;
   const info = kindInfo(kind);
   const tag = api?.tagName ?? targetTag(markup);
+  // Leave out only what the component does anyway, so the code matches the preview.
+  const defaults = componentDefaults(schema, api);
   const code =
     info.snippet === 'html'
       ? tag
-        ? toHtml(tag, values, schema)
+        ? toHtml(tag, values, schema, defaults)
         : strings.noTarget
-      : toJsx(api?.exportName ?? api?.tagName ?? pascal(component), values, schema);
+      : toJsx(api?.exportName ?? api?.tagName ?? pascal(component), values, schema, defaults);
   return (
     <div className={s.generated}>
       {kinds.length > 1 ? (
