@@ -18,7 +18,9 @@ What it does, never overwriting a file:
 1. **Detects the layout.** A `pnpm-workspace.yaml` or `workspaces` in package.json means a
    monorepo: one product per workspace package with a `src` folder (`<pkg>/src/components/**`),
    and the config goes at the root. Otherwise one product, `src/components/**`.
-2. Writes `showdeck.config.ts` with the framework plugin(s).
+2. Writes `showdeck.config.ts` with the framework plugin(s), in Prettier's single-quote style. The
+   site is named after the package, scope included (`@acme/ui` → `Acme UI`; a monorepo root's
+   `-monorepo` is dropped), products after their package (`ui-kit` → `UI Kit`).
 3. Writes a sample component, `Hello`, into the first product: a React component with a deck
    and controls, or a custom element with an html deck, `Basic.meta.ts` and
    `showdeck/preview-setup.ts` that registers it. Each with a docs page.

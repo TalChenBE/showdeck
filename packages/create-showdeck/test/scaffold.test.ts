@@ -1,8 +1,9 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { format } from 'prettier';
 import { describe, expect, it } from 'vitest';
-import { productId, scaffold, workspaceGlobs } from '../src/index.ts';
+import { productId, scaffold, siteTitle, title, workspaceGlobs } from '../src/index.ts';
 
 function project(files: Record<string, string>): string {
   const dir = mkdtempSync(join(tmpdir(), 'create-showdeck-'));
@@ -38,10 +39,14 @@ describe('scaffold', () => {
       import { defineConfig } from 'showdeck';
 
       export default defineConfig({
-        title: "Ui Kit docs",
+        title: 'Acme UI Kit',
         plugins: [react()],
         products: [
-          { id: "ui-kit", name: "Ui Kit", content: "src/components/**" },
+          {
+            id: 'ui-kit',
+            name: 'UI Kit',
+            content: 'src/components/**',
+          },
         ],
       });
       "
@@ -61,6 +66,24 @@ describe('scaffold', () => {
       '@showdeck/react-plugin': '^0.1.0',
     });
     expect(read(dir, '.gitignore')).toBe('node_modules\n.showdeck\n');
+  });
+
+  it('writes a config that Prettier leaves as it is', async () => {
+    const dir = project({
+      'package.json': JSON.stringify({ name: 'acme-monorepo', private: true }),
+      'pnpm-workspace.yaml': 'packages:\n  - packages/*\n',
+      'packages/design-system-ui/package.json': JSON.stringify({
+        name: '@acme/design-system-ui',
+        dependencies: { react: '*' },
+      }),
+      'packages/design-system-ui/src/index.ts': '',
+    });
+    scaffold({ dir, frameworks: ['react', 'html'] });
+    const source = read(dir, 'showdeck.config.ts');
+    expect(source).toContain("title: 'Acme',");
+    expect(source).toContain("name: 'Design System UI',");
+    for (const options of [{ singleQuote: true }, { singleQuote: true, printWidth: 100 }])
+      expect(await format(source, { parser: 'typescript', ...options })).toBe(source);
   });
 
   it('uses the html plugin without React, with a preview setup that registers the element', () => {
@@ -125,6 +148,20 @@ describe('scaffold', () => {
 
   it('fails clearly without a package.json', () => {
     expect(() => scaffold({ dir: project({}) })).toThrow(/No package.json/);
+  });
+});
+
+describe('titles', () => {
+  it('names the site after the package, scope included', () => {
+    expect(siteTitle('@acme/ui', 'x')).toBe('Acme UI');
+    expect(siteTitle('elements', 'x')).toBe('Elements');
+    expect(siteTitle('acme-monorepo', 'x')).toBe('Acme');
+    expect(siteTitle(undefined, 'components')).toBe('Components');
+  });
+  it('writes known acronyms in capitals', () => {
+    expect(title('ui-kit')).toBe('UI Kit');
+    expect(title('css-api')).toBe('CSS API');
+    expect(title('buttons')).toBe('Buttons');
   });
 });
 

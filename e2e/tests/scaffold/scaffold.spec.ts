@@ -6,7 +6,7 @@ test('the scaffolded site lists the sample component and renders its example', a
   consoleErrors,
 }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('My App docs');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('My App');
   await page.getByRole('link', { name: 'My App', exact: true }).last().click();
   await page.getByRole('link', { name: 'Hello', exact: true }).last().click();
   await expect(page).toHaveURL(/\/my-app\/hello$/);

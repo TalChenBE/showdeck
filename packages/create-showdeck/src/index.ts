@@ -108,16 +108,40 @@ export function productId(name: string | undefined, fallback: string): string {
   return ['dev', 'pages', 'preview', 'assets'].includes(id) ? `${id}-docs` : id || 'components';
 }
 
-const title = (id: string) =>
-  id
-    .split('-')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+/** Words written in capitals in titles. */
+const ACRONYMS = new Set(['ui', 'ux', 'api', 'css', 'html', 'js', 'ts', 'sdk', 'cli', 'io', 'db']);
+
+/** `ui-kit` → `UI Kit`. */
+export function title(id: string): string {
+  return id
+    .split(/[^a-zA-Z0-9]+/)
+    .filter((w) => w !== '')
+    .map((w) =>
+      ACRONYMS.has(w.toLowerCase()) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1),
+    )
     .join(' ');
+}
+
+/**
+ * The site's title from the package name, scope included: `@acme/ui` → `Acme UI`. A monorepo
+ * root's `-monorepo`, `-root` or `-workspace` is dropped: `acme-monorepo` → `Acme`.
+ */
+export function siteTitle(name: string | undefined, fallback: string): string {
+  const words = (name ?? '')
+    .replace(/^@/, '')
+    .split(/[^a-zA-Z0-9]+/)
+    .filter((w) => w !== '');
+  while (words.length > 1 && /^(monorepo|root|workspace)$/i.test(words.at(-1) ?? '')) words.pop();
+  return title(words.join(' ')) || title(fallback);
+}
+
+/** A single-quoted string literal, like the rest of the generated config. */
+const quote = (s: string) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 
 function configSource(
   frameworks: Framework[],
   products: ScaffoldResult['products'],
-  siteTitle: string,
+  site: string,
   setup: boolean,
 ): string {
   const imports = frameworks.map((f) =>
@@ -126,16 +150,19 @@ function configSource(
       : "import html from '@showdeck/html-plugin';",
   );
   const plugins = frameworks.map((f) => `${f}()`).join(', ');
-  const productLines = products.map(
-    (p) =>
-      `    { id: ${JSON.stringify(p.id)}, name: ${JSON.stringify(p.name)}, content: ${JSON.stringify(p.content)} },`,
-  );
+  const productLines = products.flatMap((p) => [
+    '    {',
+    `      id: ${quote(p.id)},`,
+    `      name: ${quote(p.name)},`,
+    `      content: ${quote(p.content)},`,
+    '    },',
+  ]);
   return [
     ...imports,
     "import { defineConfig } from 'showdeck';",
     '',
     'export default defineConfig({',
-    `  title: ${JSON.stringify(siteTitle)},`,
+    `  title: ${quote(site)},`,
     `  plugins: [${plugins}],`,
     '  products: [',
     ...productLines,
@@ -199,8 +226,10 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   for (const [file, content] of Object.entries(sample.files))
     write(file.startsWith('showdeck/') ? file : `${componentsDir}/${file}`, content);
 
-  const siteTitle = `${title(productId(pkg.name, 'components'))} docs`;
-  write('showdeck.config.ts', configSource(frameworks, products, siteTitle, sample.setup));
+  write(
+    'showdeck.config.ts',
+    configSource(frameworks, products, siteTitle(pkg.name, 'components'), sample.setup),
+  );
 
   // Scripts and devDependencies. Existing entries win.
   const scripts: string[] = [];
