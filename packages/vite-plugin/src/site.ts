@@ -1,5 +1,5 @@
 /** `virtual:showdeck/site`: last-updated dates and the search index, built in Node. */
-import { readFile, stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import MiniSearch from 'minisearch';
 import {
   SEARCH_OPTIONS,
@@ -9,16 +9,13 @@ import {
   type SiteData,
 } from '@showdeck/core';
 import type { ManifestFiles } from './discovery/build.ts';
+import type { DateSource } from './git-dates.ts';
 
-async function mtime(file: string): Promise<number> {
-  try {
-    return (await stat(file)).mtimeMs;
-  } catch {
-    return 0;
-  }
-}
-
-export async function siteData(manifest: Manifest, files: ManifestFiles): Promise<SiteData> {
+export async function siteData(
+  manifest: Manifest,
+  files: ManifestFiles,
+  dates: DateSource,
+): Promise<SiteData> {
   const updated: Record<string, string> = {};
   const entries: SearchEntry[] = [];
   const productName = new Map(manifest.products.map((p) => [p.id, p.name]));
@@ -28,8 +25,10 @@ export async function siteData(manifest: Manifest, files: ManifestFiles): Promis
     const deckFiles = [...files.variants]
       .filter(([key]) => key.startsWith(`${component.key}/`))
       .map(([, file]) => file);
-    const times = await Promise.all([docsFile, ...deckFiles].flatMap((f) => (f ? [mtime(f)] : [])));
-    const newest = Math.max(0, ...times);
+    const newest = await dates.newest(
+      component.dir,
+      [docsFile, ...deckFiles].filter((f): f is string => f !== undefined),
+    );
     if (newest > 0) updated[component.key] = new Date(newest).toISOString();
 
     const headings = docsFile ? docsHeadings(await readFile(docsFile, 'utf8').catch(() => '')) : [];

@@ -39,6 +39,7 @@ import {
 import { loadShowdeckConfig } from './load-config.ts';
 import { liveModule } from './live.ts';
 import { siteData } from './site.ts';
+import { dateSource } from './git-dates.ts';
 import { assertShellBuilt, showdeckPaths } from './paths.ts';
 import {
   cleanId,
@@ -332,8 +333,15 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
         if (contentError && (MANIFEST_DEPENDENT as string[]).includes(name)) throw contentError;
         if (!state) throw new Error('Showdeck manifest is not ready');
         if (name === 'api') return apiModule(await getApis());
-        if (name === 'site')
-          return `export default ${JSON.stringify(await siteData(state.manifest, state.files))};\n`;
+        if (name === 'site') {
+          const dates = await dateSource(config.root);
+          if (dates.warning && !warned.has('shallow')) {
+            warned.add('shallow');
+            this.warn(dates.warning);
+          }
+          const site = await siteData(state.manifest, state.files, dates);
+          return `export default ${JSON.stringify(site)};\n`;
+        }
         if (name === 'live')
           return liveModule(config, state.files.variants, async (spec, importer) => {
             const r = await this.resolve(spec, importer, { skipSelf: true });

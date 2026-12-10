@@ -142,8 +142,10 @@ A component without a docs page gets a generated one that lists its decks, then 
 ### Home, product pages and search
 
 The home page shows `title`, `description`, a card per product (summary, component count, how
-many are stable) and the five most recently changed components (newest file of each: docs page
-or deck). A product page groups its components by `category` (uncategorized last, under
+many are stable) and the five most recently changed components. A component's date is the last
+git commit that touched its folder (uncommitted changes count by their save time; outside git,
+file times are used). In CI, check out the full history (`fetch-depth: 0` with
+`actions/checkout`): a shallow clone gives every component the same date, and the build warns. A product page groups its components by `category` (uncategorized last, under
 "Other"); each card has a live thumbnail of the component's first deck, its status and summary.
 
 **Search** opens with `/`, Ctrl+K (⌘K) or the header button. It finds components (title,

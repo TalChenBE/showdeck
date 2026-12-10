@@ -644,8 +644,7 @@ Built without a stop for approval (see Status).
   frontmatter fields): open question below.
 - **Static hosts need an SPA fallback** (unknown extension-less paths → `index.html`). Documented
   with GitHub Pages and Netlify recipes. Prerendering (Phase 5, optional) would remove the need.
-- The "recently updated" dates come from file modification times, so a fresh clone shows the
-  checkout date. Git dates would be more accurate but need git at build time.
+- The "recently updated" dates come from git (see Open questions, resolved).
 
 ### Acceptance
 
@@ -660,7 +659,7 @@ Built without a stop for approval (see Status).
 - ~~Frontmatter `package` / `import` fields~~: approved Dec 10 and built: product `package` in
   the config, frontmatter `package` and `import`, `usageOf()` in core, the `<Usage />` block
   (also on generated pages).
-- Git-based "last updated" dates instead of file times?
+- ~~Git-based "last updated" dates~~: approved Dec 10 and built (`vite-plugin/src/git-dates.ts`): last commit per component folder, save time for uncommitted files, file times outside git, a build warning on shallow clones; CI checks out full history.
 
 ## 8. Phase 5: Packaging and adoption
 
