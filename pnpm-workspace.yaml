@@ -1,6 +1,7 @@
 packages:
   - packages/*
   - fixtures/*
+  - examples/*
   - e2e
 
 # Native module lexer pulled in by @custom-elements-manifest/analyzer; it ships a JS fallback.
