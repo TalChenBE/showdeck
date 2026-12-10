@@ -18,6 +18,8 @@ export interface ProductConfig {
   id: string;
   name: string;
   summary?: string;
+  /** npm package the product's components are installed from; docs pages show install and import. */
+  package?: string;
   /**
    * Glob(s) of folders to search, relative to the config file. Decks (`*.decks.<ext>`, for the
    * extensions the configured plugins handle) and docs pages (`*.docs.mdx`) are discovered anywhere below them.
@@ -85,6 +87,7 @@ export interface ResolvedProductConfig {
   id: string;
   name: string;
   summary?: string;
+  package?: string;
   /** Absolute globs, forward slashes. */
   content: string[];
   metadata: {

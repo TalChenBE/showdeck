@@ -383,3 +383,7 @@
   justify-self: start;
   align-self: center;
 }
+.usage {
+  display: grid;
+  gap: var(--sd-space-2);
+}

@@ -657,8 +657,9 @@ Built without a stop for approval (see Status).
 
 ### Open questions
 
-- Should frontmatter get `package` / `import` fields so the shell can render an install and
-  import snippet in the developer section automatically?
+- ~~Frontmatter `package` / `import` fields~~: approved Dec 10 and built: product `package` in
+  the config, frontmatter `package` and `import`, `usageOf()` in core, the `<Usage />` block
+  (also on generated pages).
 - Git-based "last updated" dates instead of file times?
 
 ## 8. Phase 5: Packaging and adoption

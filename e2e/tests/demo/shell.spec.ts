@@ -71,3 +71,20 @@ test('Ctrl+K and / open search; Enter opens the first result', async ({ page }) 
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 });
+
+test('docs pages show install and import snippets', async ({ page, consoleErrors }) => {
+  await page.goto('/demo/button');
+  const button = page.locator('[data-showdeck-usage="demo/button"]');
+  await expect(button.locator('[data-showdeck-code="install"]')).toContainText(
+    'npm install @demo/library',
+  );
+  await expect(button.locator('[data-showdeck-code="import"]')).toContainText(
+    "import { Button } from '@demo/library';",
+  );
+  // Frontmatter `import` replaces the generated one.
+  await page.goto('/demo/date-input');
+  await expect(
+    page.locator('[data-showdeck-usage="demo/date-input"] [data-showdeck-code="import"]'),
+  ).toContainText('// Registers <demo-date-input>.');
+  expect(consoleErrors).toEqual([]);
+});

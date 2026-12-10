@@ -8,6 +8,7 @@ import { decksOf, getComponent } from '../data.ts';
 import { Example } from '../mdx/Example.tsx';
 import { mdxComponents } from '../mdx/components.tsx';
 import { PropsTable } from '../mdx/PropsTable.tsx';
+import { Usage } from '../mdx/blocks.tsx';
 import { ComponentScope } from '../scope.ts';
 import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
@@ -72,6 +73,7 @@ export function ComponentPage() {
         ) : (
           <p className={s.muted}>{strings.noDecks}</p>
         )}
+        <Usage />
         <PropsTable />
       </>
     );

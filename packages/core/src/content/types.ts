@@ -101,6 +101,10 @@ export interface DocsFrontmatter {
   status?: ComponentStatus;
   summary?: string;
   tags?: string[];
+  /** npm package to install; overrides the product's `package`. */
+  package?: string;
+  /** Import statement(s) to show; default: generated from the package and the component's API. */
+  import?: string;
   [key: string]: unknown;
 }
 
@@ -151,6 +155,7 @@ export interface ProductEntry {
   id: string;
   name: string;
   summary?: string;
+  package?: string;
   /** Component ids, sorted by title. */
   components: string[];
 }

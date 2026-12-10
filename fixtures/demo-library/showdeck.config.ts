@@ -10,6 +10,7 @@ export default defineConfig({
       id: 'demo',
       name: 'Demo Library',
       summary: 'Two React components and two Web Components that Showdeck is tested against.',
+      package: '@demo/library',
       content: 'src/components/**',
       metadata: { cem: 'custom-elements.json', tsconfig: 'tsconfig.json' },
     },

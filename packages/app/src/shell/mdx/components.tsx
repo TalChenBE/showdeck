@@ -5,7 +5,18 @@ import { useUI } from '../ui-context.tsx';
 import { Example, Hero } from './Example.tsx';
 import { Playground } from './Playground.tsx';
 import { PropsTable } from './PropsTable.tsx';
-import { Do, DoDont, Dont, Feature, FeatureGrid, H2, H3, StatusBadge, UseCase } from './blocks.tsx';
+import {
+  Do,
+  DoDont,
+  Dont,
+  Feature,
+  FeatureGrid,
+  H2,
+  H3,
+  StatusBadge,
+  Usage,
+  UseCase,
+} from './blocks.tsx';
 
 function MdxLink({ href, children }: { href?: string; children?: ReactNode }) {
   const ui = useUI();
@@ -36,5 +47,6 @@ export const mdxComponents = {
   Dont,
   FeatureGrid,
   Feature,
+  Usage,
   ...userComponents,
 };

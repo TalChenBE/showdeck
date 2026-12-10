@@ -257,6 +257,7 @@ export function buildManifestFromFiles(
       components: componentIds,
     };
     if (product.summary !== undefined) p.summary = product.summary;
+    if (product.package !== undefined) p.package = product.package;
     manifest.products.push(p);
   }
 

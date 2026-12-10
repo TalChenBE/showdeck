@@ -98,7 +98,8 @@ page. It is not a security sandbox: previews run on the same origin as the site.
 ## Docs pages
 
 `<Name>.docs.mdx` next to the component. Frontmatter: `title`, `summary`, `status`
-(`stable | beta | experimental | deprecated`), `category`, `tags`, `order`. Available tags:
+(`stable | beta | experimental | deprecated`), `category`, `tags`, `order`, `package`, `import`.
+Available tags:
 
 | Tag                                           | Renders                                                                                                                                       |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -115,9 +116,23 @@ Product-layer blocks:
 | Tag                                                         | Renders                                                                                                    |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `<StatusBadge />`                                           | The page's `status` (or `status="beta"`).                                                                  |
+| `<Usage />`                                                 | Install and import snippets with Copy buttons (see below).                                                 |
 | `<UseCase title="Saving a form">…</UseCase>`                | A titled card: when and why to use the component.                                                          |
 | `<DoDont><Do example="basic">…</Do><Dont>…</Dont></DoDont>` | Guidance side by side; `example` shows a deck of this component. Short form: `<DoDont do="…" dont="…" />`. |
 | `<FeatureGrid><Feature title="…">…</Feature></FeatureGrid>` | A grid of feature cards (or `items={[{ title, description }]}`).                                           |
+
+`<Usage />` needs a package: set `package` on the product in the config (`package: '@acme/ui'`),
+or per component in the docs frontmatter. The import is generated (`import { Button } from
+'@acme/ui';` for a React component, `import '@acme/ui';` for Web Components) unless the
+frontmatter sets `import`, which may span lines:
+
+```yaml
+package: '@acme/dates'
+import: |
+  import '@acme/dates/define';
+```
+
+A component without a docs page shows it above its API table.
 
 `##` and `###` headings get ids (`## When to use` → `#when-to-use`), which search results link
 to. Any block can be replaced through `mdxComponents`.

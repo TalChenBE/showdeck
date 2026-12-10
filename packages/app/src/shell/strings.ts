@@ -82,6 +82,9 @@ export const strings = {
   noResults: (q: string) => `Nothing found for "${q}".`,
   searchHint: 'Press / or Ctrl+K to search, arrow keys to move, Enter to open, Escape to close.',
   useCase: 'Use case',
+  usage: 'Usage',
+  install: 'Install',
+  import: 'Import',
   doLabel: 'Do',
   dontLabel: 'Don’t',
   noApi:

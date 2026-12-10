@@ -81,6 +81,7 @@ export const productSchema = z.strictObject({
   id: productId,
   name: nonEmpty('name'),
   summary: z.string().optional(),
+  package: nonEmpty('package').optional(),
   content: z.union(
     [
       nonEmpty('content'),

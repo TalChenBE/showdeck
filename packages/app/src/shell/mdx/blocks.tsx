@@ -1,9 +1,10 @@
-/** The product-layer MDX blocks: headings with ids, UseCase, DoDont, FeatureGrid, StatusBadge. */
+/** The product-layer MDX blocks: headings with ids, UseCase, DoDont, FeatureGrid, StatusBadge, Usage. */
 import { Children, isValidElement, type ReactNode } from 'react';
-import { deckKey, slugify, type ComponentStatus } from '@showdeck/core';
+import { deckKey, slugify, usageOf, type ComponentStatus } from '@showdeck/core';
+import { CodeView } from '../CodePanel.tsx';
 import { PreviewFrame } from '../PreviewFrame.tsx';
 import { StatusBadge as Badge } from '../StatusBadge.tsx';
-import { getComponent, manifest } from '../data.ts';
+import { getComponent, manifest, useApi } from '../data.ts';
 import { useComponentScope } from '../scope.ts';
 import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
@@ -116,5 +117,31 @@ export function Feature({ title, children }: { title: string; children?: ReactNo
     <ui.Card title={title}>
       <div className={s.blockBody}>{children}</div>
     </ui.Card>
+  );
+}
+
+/** `<Usage />`: install and import snippets (package from frontmatter or product config). */
+export function Usage({ component: other }: { component?: string }) {
+  const scope = useComponentScope();
+  const product = scope?.product ?? '';
+  const id = other ?? scope?.component ?? '';
+  const entry = getComponent(product, id);
+  const api = useApi(`${product}/${id}`);
+  if (!entry) return null;
+  const usage = usageOf(
+    entry,
+    manifest.products.find((p) => p.id === product),
+    api,
+  );
+  if (!usage.install && !usage.imports) return null;
+  return (
+    <section className={s.usage} aria-label={strings.usage} data-showdeck-usage={entry.key}>
+      {usage.install ? (
+        <CodeView code={usage.install} language="sh" label={strings.install} id="install" />
+      ) : null}
+      {usage.imports ? (
+        <CodeView code={usage.imports} language="ts" label={strings.import} id="import" />
+      ) : null}
+    </section>
   );
 }
