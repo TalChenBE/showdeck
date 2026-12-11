@@ -148,7 +148,8 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
   function template(name: 'index' | 'preview'): string {
     let html = readFileSync(name === 'index' ? paths.indexHtml : paths.previewHtml, 'utf8');
     // Dev serves the prebuilt stylesheet as a file; the build resolves the URL (resolveId).
-    if (dev) html = html.replace(SHELL_CSS_URL, `/@fs${paths.shellCss}`);
+    // `/@fs/` + the absolute path: `/@fs/home/x` on POSIX, `/@fs/C:/x` on Windows.
+    if (dev) html = html.replace(SHELL_CSS_URL, `/@fs/${paths.shellCss.replace(/^\//, '')}`);
     // The site's language and direction; previews set their own (preview.directions).
     if (name === 'index')
       html = html.replace(
