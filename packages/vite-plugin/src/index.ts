@@ -259,7 +259,9 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
       const scriptDecks = config.kinds
         .filter((k) => !k.importQuery && SCRIPT_SUFFIX.test(k.suffix))
         .map((k) => k.suffix.slice(1));
-      const absRef = (ref: string | undefined) => (ref?.startsWith('/') ? [ref] : []);
+      // Absolute paths: `/x` on POSIX, `C:/x` on Windows.
+      const absRef = (ref: string | undefined) =>
+        ref !== undefined && /^(\/|[a-zA-Z]:\/)/.test(ref) ? [ref] : [];
       return {
         appType: env.isPreview ? 'spa' : 'custom',
         base: config.base,

@@ -51,28 +51,40 @@ function start(command: string): Promise<{ url: string; stop: () => void }> {
   });
 }
 
+async function checkPage(page: Page, base: string, path: string): Promise<void> {
+  await page.goto(base + path);
+  const h1 = await page.getByRole('heading', { level: 1 }).innerText({ timeout: 60_000 });
+  if (path.startsWith('/acme/')) {
+    // Every preview iframe renders something.
+    await page.locator('iframe').first().waitFor({ state: 'attached', timeout: 60_000 });
+    const count = await page.locator('iframe').count();
+    for (let i = 0; i < count; i++) {
+      const frame = page.locator('iframe').nth(i).contentFrame();
+      await frame.locator('body *').first().waitFor({ timeout: 60_000 });
+    }
+    console.log(`  ${path}: "${h1}", ${String(count)} previews rendered`);
+  } else {
+    console.log(`  ${path}: "${h1}"`);
+  }
+}
+
 async function checkPages(page: Page, base: string): Promise<void> {
   const errors: string[] = [];
   page.on('console', (m) => {
     if (m.type() === 'error' && !/status of 404/.test(m.text())) errors.push(m.text());
   });
   page.on('pageerror', (e) => errors.push(String(e)));
-  for (const path of ['/', '/acme', '/acme/badge', '/acme/alert', '/acme/rating']) {
-    await page.goto(base + path);
-    const h1 = await page.getByRole('heading', { level: 1 }).innerText({ timeout: 60_000 });
-    if (path.startsWith('/acme/')) {
-      // Every preview iframe renders something.
-      await page.locator('iframe').first().waitFor({ state: 'attached', timeout: 60_000 });
-      const count = await page.locator('iframe').count();
-      for (let i = 0; i < count; i++) {
-        const frame = page.locator('iframe').nth(i).contentFrame();
-        await frame.locator('body *').first().waitFor({ timeout: 60_000 });
-      }
-      console.log(`  ${path}: "${h1}", ${String(count)} previews rendered`);
-    } else {
-      console.log(`  ${path}: "${h1}"`);
-    }
-  }
+  for (const path of ['/', '/acme', '/acme/badge', '/acme/alert', '/acme/rating'])
+    await checkPage(page, base, path).catch(async (e: unknown) => {
+      // What the person would see, to tell why from the CI log.
+      const text = await page
+        .locator('body')
+        .innerText()
+        .catch(() => '(no body)');
+      throw new Error(
+        `${path}: ${String(e)}\n--- page text ---\n${text}\n--- console errors ---\n${errors.join('\n')}`,
+      );
+    });
   await page.goto(`${base}/acme/badge`);
   const playground = page.locator('[data-showdeck-playground]');
   await playground.getByLabel('tone').selectOption('danger');
@@ -85,16 +97,27 @@ async function checkPages(page: Page, base: string): Promise<void> {
 }
 
 const browser = await chromium.launch();
-try {
-  console.log('pnpm play');
+const failures: string[] = [];
+const phase = async (name: string, run: () => Promise<void>) => {
+  console.log(name);
+  try {
+    await run();
+  } catch (e) {
+    console.error(`FAILED: ${name}\n${e instanceof Error ? e.message : String(e)}`);
+    failures.push(name);
+  }
+};
+
+await phase('pnpm play', async () => {
   const dev = await start('pnpm play');
   try {
     await checkPages(await browser.newPage(), dev.url);
   } finally {
     dev.stop();
   }
+});
 
-  console.log('build and preview');
+await phase('build and preview', async () => {
   execSync('pnpm --filter @acme/ui build', { cwd: repo, stdio: 'inherit' });
   const preview = await start('pnpm --filter @acme/ui preview --port 4199');
   try {
@@ -102,7 +125,11 @@ try {
   } finally {
     preview.stop();
   }
-  console.log('smoke-play: ok');
-} finally {
-  await browser.close();
+});
+
+await browser.close();
+if (failures.length > 0) {
+  console.error(`smoke-play: failed (${failures.join(', ')})`);
+  process.exit(1);
 }
+console.log('smoke-play: ok');
