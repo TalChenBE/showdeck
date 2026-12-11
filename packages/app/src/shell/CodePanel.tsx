@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { kindInfo, loadSource, onSourcesChange } from './data.ts';
+import { useHighlighted } from './highlight.tsx';
 import { strings } from './strings.ts';
 import { useUI } from './ui-context.tsx';
 import s from './shell.module.css';
@@ -29,16 +30,21 @@ export function CodeView({
   code,
   language,
   label,
+  title,
   id,
 }: {
   code: string;
   language?: string;
+  /** Accessible name. */
   label: string;
+  /** Visible heading, e.g. the file name; default: `label`. */
+  title?: string;
   /** `data-showdeck-code`, for tests. */
   id?: string;
 }) {
   const ui = useUI();
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const highlighted = useHighlighted(code, language);
 
   useEffect(() => {
     if (status === 'idle') return;
@@ -50,25 +56,34 @@ export function CodeView({
     };
   }, [status]);
 
+  const copy = (
+    <ui.IconButton
+      icon={status === 'copied' ? 'check' : 'copy'}
+      label={strings.copyCode}
+      onClick={() => {
+        copyText(code).then(
+          () => {
+            setStatus('copied');
+          },
+          () => {
+            setStatus('failed');
+          },
+        );
+      }}
+    />
+  );
+
   return (
     <div className={s.code} data-showdeck-code={id}>
-      <ui.CodeBlock code={code} label={label} {...(language ? { language } : {})} />
-      <div className={s.copy}>
-        <ui.IconButton
-          icon={status === 'copied' ? 'check' : 'copy'}
-          label={strings.copyCode}
-          onClick={() => {
-            copyText(code).then(
-              () => {
-                setStatus('copied');
-              },
-              () => {
-                setStatus('failed');
-              },
-            );
-          }}
-        />
-      </div>
+      <ui.CodeBlock
+        code={code}
+        label={label}
+        title={title ?? label}
+        actions={copy}
+        {...(language ? { language } : {})}
+      >
+        {highlighted}
+      </ui.CodeBlock>
       <span className={s.visuallyHidden} role="status">
         {status === 'copied' ? strings.copied : status === 'failed' ? strings.copyFailed : ''}
       </span>
@@ -94,6 +109,7 @@ export function CodePanel({
       code={code}
       language={kindInfo(kind).language}
       label={strings.sourceOf(fileName)}
+      title={fileName}
       id={variantKey}
     />
   );

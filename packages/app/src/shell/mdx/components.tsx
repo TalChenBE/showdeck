@@ -1,6 +1,8 @@
 /** The MDX building blocks. Users override any of them with `config.mdxComponents`. */
 import type { ReactElement, ReactNode } from 'react';
 import userComponents from 'virtual:showdeck/mdx-components';
+import { CodeView } from '../CodePanel.tsx';
+import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
 import { Example, Hero } from './Example.tsx';
 import { Playground } from './Playground.tsx';
@@ -24,11 +26,17 @@ function MdxLink({ href, children }: { href?: string; children?: ReactNode }) {
 }
 
 function MdxPre({ children }: { children?: ReactNode }) {
-  const ui = useUI();
   const code = children as ReactElement<{ className?: string; children?: ReactNode }> | undefined;
   const text = typeof code?.props.children === 'string' ? code.props.children : '';
   const language = /language-(\S+)/.exec(code?.props.className ?? '')?.[1];
-  return <ui.CodeBlock code={text.replace(/\n$/, '')} {...(language ? { language } : {})} />;
+  return (
+    <CodeView
+      code={text.replace(/\n$/, '')}
+      label={strings.codeIn(language ?? 'text')}
+      title={strings.code}
+      {...(language ? { language } : {})}
+    />
+  );
 }
 
 export const mdxComponents = {

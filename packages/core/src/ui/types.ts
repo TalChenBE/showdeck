@@ -97,8 +97,20 @@ export interface ShowdeckUI {
   Callout: FC<{ tone: 'info' | 'warning' | 'danger'; children: ReactNode }>;
   Tooltip: FC<{ content: ReactNode; children: ReactElement }>;
   // additions to the spec (see PLAN.md 1.2 #17)
-  /** Code panel. `language` is a hint for highlighting; adapters may ignore it. */
-  CodeBlock: FC<{ code: string; language?: string; label?: string }>;
+  /**
+   * Code panel. `language` is a hint; `label` is the accessible name. The optional rest:
+   * `title` is a short visible heading (a file name), `actions` go in the header (the shell's Copy
+   * button), and `children` is `code` already highlighted by the shell. Adapters that ignore
+   * `children` show `code` as plain text; adapters must render `actions`.
+   */
+  CodeBlock: FC<{
+    code: string;
+    language?: string;
+    label?: string;
+    title?: string;
+    actions?: ReactNode;
+    children?: ReactNode;
+  }>;
   /** Modal dialog (search). */
   Dialog: FC<{ open: boolean; onClose: () => void; label: string; children: ReactNode }>;
 }

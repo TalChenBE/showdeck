@@ -215,22 +215,38 @@ export const Tooltip: ShowdeckUI['Tooltip'] = ({ content, children }) => {
   );
 };
 
-export const CodeBlock: ShowdeckUI['CodeBlock'] = ({ code, language, label }) => (
-  <figure className={s.codeFigure}>
-    {label ? <figcaption className={s.codeCaption}>{label}</figcaption> : null}
-    {/* Scrollable regions must be keyboard-focusable (axe: scrollable-region-focusable). */}
-    <pre
-      className={s.code}
-      role="region"
-      aria-label={label ?? 'Code'}
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={0}
-      data-language={language}
-    >
-      <code>{code}</code>
-    </pre>
-  </figure>
-);
+export const CodeBlock: ShowdeckUI['CodeBlock'] = ({
+  code,
+  language,
+  label,
+  title,
+  actions,
+  children,
+}) => {
+  const heading = title ?? label;
+  return (
+    <figure className={s.codeFigure}>
+      {heading !== undefined || actions !== undefined ? (
+        <figcaption className={s.codeHeader}>
+          <span className={s.codeTitle}>{heading}</span>
+          {language ? <span className={s.codeLanguage}>{language}</span> : null}
+          {actions !== undefined ? <span className={s.codeActions}>{actions}</span> : null}
+        </figcaption>
+      ) : null}
+      {/* Scrollable regions must be keyboard-focusable (axe: scrollable-region-focusable). */}
+      <pre
+        className={s.code}
+        role="region"
+        aria-label={label ?? title ?? 'Code'}
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        data-language={language}
+      >
+        <code>{children ?? code}</code>
+      </pre>
+    </figure>
+  );
+};
 
 export const Dialog: ShowdeckUI['Dialog'] = ({ open, onClose, label, children }) => {
   const ref = useRef<HTMLDialogElement>(null);

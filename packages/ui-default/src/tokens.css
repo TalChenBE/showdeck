@@ -25,6 +25,18 @@
   --sd-color-neutral: #4a515b;
   --sd-color-neutral-bg: #eceef1;
 
+  /* Syntax colors of code panels. */
+  --sd-code-keyword: #7a30e6;
+  --sd-code-string: #1d6b3a;
+  --sd-code-number: #a3480a;
+  --sd-code-comment: #5c6470;
+  --sd-code-tag: #b4232c;
+  --sd-code-type: #8a5300;
+  --sd-code-attribute: #1f5fb8;
+  --sd-code-property: #1f5fb8;
+  --sd-code-function: #2f5fd0;
+  --sd-code-punctuation: #4a515b;
+
   --sd-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --sd-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --sd-font-size-xs: 0.75rem;
@@ -73,6 +85,17 @@
   --sd-color-danger-bg: #401a1d;
   --sd-color-neutral: #c3c8cf;
   --sd-color-neutral-bg: #2a2f36;
+
+  --sd-code-keyword: #c8a2ff;
+  --sd-code-string: #8fd6a6;
+  --sd-code-number: #f3c27a;
+  --sd-code-comment: #8b949e;
+  --sd-code-tag: #ff9ba1;
+  --sd-code-type: #f3c27a;
+  --sd-code-attribute: #9cc0ff;
+  --sd-code-property: #9cc0ff;
+  --sd-code-function: #7aa2ff;
+  --sd-code-punctuation: #a0a7b1;
   --sd-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --sd-shadow-md: 0 4px 12px rgb(0 0 0 / 0.5);
   color-scheme: dark;

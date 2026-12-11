@@ -36,6 +36,7 @@ export const strings = {
   generatedCode: 'Generated code',
   generatedCodeIn: (framework: string) => `Generated ${framework} code`,
   codeIn: (framework: string) => `${framework} code`,
+  code: 'Code',
   noTarget: '<!-- No custom element found to generate markup for. -->',
   api: 'API',
   apiOf: (component: string) => `${component} API`,

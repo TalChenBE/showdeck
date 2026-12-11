@@ -99,11 +99,6 @@
 .code {
   position: relative;
 }
-.copy {
-  position: absolute;
-  inset-block-start: var(--sd-space-2);
-  inset-inline-end: var(--sd-space-2);
-}
 .visuallyHidden {
   position: absolute;
   inline-size: 1px;
@@ -386,4 +381,37 @@
 .usage {
   display: grid;
   gap: var(--sd-space-2);
+}
+
+/* Syntax colors of code panels (highlight.tsx). */
+.tok-keyword {
+  color: var(--sd-code-keyword);
+}
+.tok-string {
+  color: var(--sd-code-string);
+}
+.tok-number {
+  color: var(--sd-code-number);
+}
+.tok-comment {
+  color: var(--sd-code-comment);
+  font-style: italic;
+}
+.tok-tag {
+  color: var(--sd-code-tag);
+}
+.tok-type {
+  color: var(--sd-code-type);
+}
+.tok-attribute {
+  color: var(--sd-code-attribute);
+}
+.tok-property {
+  color: var(--sd-code-property);
+}
+.tok-function {
+  color: var(--sd-code-function);
+}
+.tok-punctuation {
+  color: var(--sd-code-punctuation);
 }

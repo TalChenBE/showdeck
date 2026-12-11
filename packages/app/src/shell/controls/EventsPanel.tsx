@@ -1,7 +1,18 @@
 import type { PreviewEvent } from '@showdeck/core';
+import { useHighlighted } from '../highlight.tsx';
 import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
 import s from '../shell.module.css';
+
+function EventDetail({ detail }: { detail: unknown }) {
+  const ui = useUI();
+  const code = JSON.stringify(detail, null, 2);
+  return (
+    <ui.CodeBlock code={code} language="json">
+      {useHighlighted(code, 'json')}
+    </ui.CodeBlock>
+  );
+}
 
 /** Keeps at most this many events, newest first. */
 export const MAX_EVENTS = 50;
@@ -46,7 +57,7 @@ export function EventsPanel({ events, onClear }: { events: PreviewEvent[]; onCle
                   <summary className={s.eventRow}>
                     <code>{e.name}</code> <time className={s.muted}>{time(e.time)}</time>
                   </summary>
-                  <ui.CodeBlock code={JSON.stringify(e.detail, null, 2)} language="json" />
+                  <EventDetail detail={e.detail} />
                 </details>
               )}
             </li>

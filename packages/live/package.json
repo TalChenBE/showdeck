@@ -9,6 +9,7 @@
     "./runtime": "./src/runtime.ts",
     "./editor": "./src/editor.ts",
     "./share": "./src/share.ts",
+    "./highlight": "./src/highlight.ts",
     "./package.json": "./package.json"
   },
   "scripts": {
