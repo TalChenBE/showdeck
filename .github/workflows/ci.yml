@@ -2,8 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -46,3 +46,24 @@ jobs:
           name: e2e-results
           path: e2e/test-results
           retention-days: 7
+
+  windows:
+    # `pnpm play` on Windows, as a person runs it: dev server and production build, in Chromium.
+    # Node 22.13 is older than 22.18, so it also checks the --experimental-strip-types path.
+    name: Windows smoke (Node ${{ matrix.node }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.13.1', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @showdeck/e2e exec playwright install chromium
+      - run: node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/smoke-play.ts
+        working-directory: e2e

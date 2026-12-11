@@ -40,7 +40,7 @@ e2e/                 # Playwright tests against the fixtures, in dev and build
 
 ## Development
 
-Requires Node 22.18+ and pnpm 10.
+Requires Node 22.12+ and pnpm 10. (Node 22.12-22.17 runs the TypeScript sources with `--experimental-strip-types`, which `.npmrc` and the CLIs pass for you.)
 
 ```sh
 pnpm install

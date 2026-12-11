@@ -9,7 +9,7 @@ pnpm add -D showdeck @showdeck/html-plugin    # Web Components, plain HTML and T
 pnpm add -D @showdeck/react-plugin            # React decks (React 18.2+ or 19)
 ```
 
-Requires Node 22.18 or newer. The site itself ships with its own React, so your project needs
+Requires Node 22.12 or newer. The site itself ships with its own React, so your project needs
 React only for React decks, and any version the React plugin supports works.
 
 ## Framework plugins
