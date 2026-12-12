@@ -1,4 +1,4 @@
-import { forwardDomEvents, type Renderer, type RendererFactory } from '@showdeck/core';
+import { forwardDomEvents, type Renderer, type RendererFactory } from '@showdeck/core/runtime';
 import type { DomDeckModule } from './types.ts';
 
 export const createDomRenderer: RendererFactory<DomDeckModule> = () => {

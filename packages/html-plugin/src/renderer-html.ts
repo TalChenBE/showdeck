@@ -1,4 +1,4 @@
-import { forwardDomEvents, type Renderer, type RendererFactory } from '@showdeck/core';
+import { forwardDomEvents, type Renderer, type RendererFactory } from '@showdeck/core/runtime';
 import { applyToElement, findTarget } from './target.ts';
 import type { HtmlDeckModule } from './types.ts';
 

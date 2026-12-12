@@ -3,7 +3,7 @@
  * are checked for syntax errors right away (positions are mapped back to the file) and run after
  * the markup is in place, like the deck itself.
  */
-import { LiveSyntaxError, type LiveTransform } from '@showdeck/core';
+import { LiveSyntaxError, type LiveTransform } from '@showdeck/core/runtime';
 import { splitHtmlDeck } from './html-deck.ts';
 import type { HtmlDeckModule } from './types.ts';
 

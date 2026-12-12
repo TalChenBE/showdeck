@@ -20,7 +20,7 @@ import {
   type ErrorPhase,
   type Renderer,
   type RendererFactory,
-} from '@showdeck/core';
+} from '@showdeck/core/runtime';
 import { createPreviewBridge } from './bridge.ts';
 import './preview.css';
 
