@@ -3,6 +3,7 @@ import {
   autoControls,
   componentDefaults,
   deckKey,
+  toDom,
   toHtml,
   toJsx,
   withDefaultBindings,
@@ -43,59 +44,51 @@ export function targetTag(markup: string | undefined): string | undefined {
 const pascal = (id: string) =>
   id.replace(/(^|-)([a-z\d])/g, (_, __: string, c: string) => c.toUpperCase());
 
-/** The generated code tabs: one per variant kind that has a snippet generator. */
+/**
+ * The code for the current control values, in the framework picked in the playground's tabs.
+ * A framework without a generator shows the HTML code.
+ */
 function GeneratedCode({
+  kind: picked,
   kinds,
-  initial,
   api,
   component,
   markup,
   values,
   schema,
 }: {
+  kind: string;
   kinds: string[];
-  initial: string;
   api: ComponentApi | undefined;
   component: string;
   markup: string | undefined;
   values: ControlValues;
   schema: ControlsSchema;
 }) {
-  const ui = useUI();
-  const [chosen, setChosen] = useState<string>();
-  const kind = kinds.find((k) => k === chosen) ?? (kinds.includes(initial) ? initial : kinds[0]);
+  const kind = kindInfo(picked).snippet
+    ? picked
+    : kinds.find((k) => kindInfo(k).snippet === 'html');
   if (!kind) return null;
   const info = kindInfo(kind);
   const tag = api?.tagName ?? targetTag(markup);
   // Leave out only what the component does anyway, so the code matches the preview.
   const defaults = componentDefaults(schema, api);
   const code =
-    info.snippet === 'html'
-      ? tag
-        ? toHtml(tag, values, schema, defaults)
-        : strings.noTarget
-      : toJsx(api?.exportName ?? api?.tagName ?? pascal(component), values, schema, defaults);
+    info.snippet === 'jsx'
+      ? toJsx(api?.exportName ?? api?.tagName ?? pascal(component), values, schema, defaults)
+      : !tag
+        ? strings.noTarget
+        : info.snippet === 'dom'
+          ? toDom(tag, values, schema, defaults)
+          : toHtml(tag, values, schema, defaults);
   return (
     <div className={s.generated}>
-      {kinds.length > 1 ? (
-        <ui.Tabs
-          label={strings.generatedCode}
-          value={kind}
-          onChange={setChosen}
-          items={kinds.map((k) => ({ id: k, label: kindInfo(k).label }))}
-        />
-      ) : null}
-      <div
-        role={kinds.length > 1 ? 'tabpanel' : undefined}
-        aria-label={kinds.length > 1 ? strings.codeIn(info.label) : undefined}
-      >
-        <CodeView
-          code={code}
-          language={info.language}
-          label={strings.generatedCodeIn(info.label)}
-          id={`generated:${kind}`}
-        />
-      </div>
+      <CodeView
+        code={code}
+        language={info.language}
+        label={strings.generatedCodeIn(info.label)}
+        id={`generated:${kind}`}
+      />
     </div>
   );
 }
@@ -115,7 +108,6 @@ export function Playground(props: PlaygroundProps) {
     [variant, props.auto, api],
   );
   const controls = useControls(schema, variant?.key ?? '');
-  const snippetKinds = (deck?.variants ?? []).map((v) => v.kind).filter((k) => kindInfo(k).snippet);
   const htmlVariant = deck?.variants.find((v) => kindInfo(v.kind).snippet === 'html');
   const markup = useSource(api?.tagName ? undefined : htmlVariant?.key);
 
@@ -177,17 +169,15 @@ export function Playground(props: PlaygroundProps) {
           onReset={controls.reset}
         />
       </div>
-      {snippetKinds.length > 0 ? (
-        <GeneratedCode
-          kinds={snippetKinds}
-          initial={variant.kind}
-          api={api}
-          component={component}
-          markup={markup}
-          values={controls.values}
-          schema={schema}
-        />
-      ) : null}
+      <GeneratedCode
+        kind={variant.kind}
+        kinds={deck.variants.map((v) => v.kind)}
+        api={api}
+        component={component}
+        markup={markup}
+        values={controls.values}
+        schema={schema}
+      />
       <EventsPanel events={controls.events} onClear={controls.clearEvents} />
     </section>
   );

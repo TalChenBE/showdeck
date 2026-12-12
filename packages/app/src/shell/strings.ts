@@ -33,7 +33,6 @@ export const strings = {
   events: 'Events',
   noEvents: 'No events yet. Interact with the preview.',
   clearEvents: 'Clear',
-  generatedCode: 'Generated code',
   generatedCodeIn: (framework: string) => `Generated ${framework} code`,
   codeIn: (framework: string) => `${framework} code`,
   code: 'Code',

@@ -96,6 +96,17 @@ test('<Playground auto /> builds controls from the Custom Elements Manifest', as
   await controls.getByLabel('disabled').uncheck();
   await frame.locator('demo-toggle').locator('button').click();
   await expect(section.locator('[data-showdeck-events] [data-event="change"]')).toHaveCount(1);
+
+  // One row of tabs: it switches the preview and the generated code together.
+  await expect(section.getByRole('tablist')).toHaveCount(1);
+  const tabs = section.getByRole('tablist', { name: 'Framework' });
+  await tabs.getByRole('tab', { name: 'TypeScript' }).click();
+  await expect(section.locator('[data-showdeck-code="generated:dom"]')).toContainText(
+    "const el = document.createElement('demo-toggle');",
+  );
+  await tabs.getByRole('tab', { name: 'React' }).click();
+  await expect(section.locator('[data-showdeck-code="generated:react"]')).toBeVisible();
+  await expect(section.locator('[data-showdeck-code^="generated:"]')).toHaveCount(1);
   expect(consoleErrors).toEqual([]);
 });
 
