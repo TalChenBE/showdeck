@@ -25,11 +25,14 @@ test('drafts render in dev and are left out of the build', async ({ page }, info
   );
 });
 
-test('framework tabs switch the preview to that variant', async ({ page, consoleErrors }) => {
+test('framework tabs switch every example to that variant', async ({ page, consoleErrors }) => {
   await page.goto('/demo/toggle');
-  // The hero; the playground further down has its own tabs.
-  const hero = page.getByRole('region', { name: 'Basic' }).first();
-  const tabs = hero.getByRole('tablist', { name: 'Framework' });
+  const examples = page.getByRole('region', { name: 'Basic' });
+  // The hero shows no code, so it has no tabs: it follows the framework picked elsewhere.
+  const hero = examples.nth(0);
+  const example = examples.nth(1);
+  await expect(hero.getByRole('tablist')).toHaveCount(0);
+  const tabs = example.getByRole('tablist', { name: 'Framework' });
   for (const [label, kind] of [
     ['TypeScript', 'dom'],
     ['React', 'react'],
@@ -37,8 +40,14 @@ test('framework tabs switch the preview to that variant', async ({ page, console
   ] as const) {
     await tabs.getByRole('tab', { name: label }).click();
     await expect(tabs.getByRole('tab', { name: label })).toHaveAttribute('aria-selected', 'true');
+    await expect(example.locator(`iframe[src*="v=${kind}"]`)).toHaveCount(1);
     await expect(hero.locator(`iframe[src*="v=${kind}"]`)).toHaveCount(1);
     await expectAllFramesReady(page);
   }
+  // The choice is remembered.
+  await tabs.getByRole('tab', { name: 'React' }).click();
+  await page.reload();
+  await expect(hero.locator('iframe[src*="v=react"]')).toHaveCount(1);
+  await expect(tabs.getByRole('tab', { name: 'React' })).toHaveAttribute('aria-selected', 'true');
   expect(consoleErrors).toEqual([]);
 });

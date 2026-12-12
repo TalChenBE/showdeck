@@ -4,6 +4,7 @@ import { decodeShare } from '@showdeck/live/share';
 import { CodePanel, useSource } from '../CodePanel.tsx';
 import { LiveExample } from '../live/LiveExample.tsx';
 import { PreviewFrame } from '../PreviewFrame.tsx';
+import { chooseFramework, preferredKind, useChosenFramework } from '../framework-choice.ts';
 import { config, getComponent, href, kindInfo, manifest, pickVariant } from '../data.ts';
 import { useComponentScope } from '../scope.ts';
 import { strings } from '../strings.ts';
@@ -18,7 +19,7 @@ export interface ExampleProps {
   /** Reach a deck of another component. */
   component?: string;
   product?: string;
-  /** Initial variant (`html`, `react`, `dom`). */
+  /** Initial variant (`html`, `react`, `dom`), until the reader picks a framework. */
   variant?: string;
   /** Hide the code panel. */
   hideCode?: boolean;
@@ -33,7 +34,7 @@ export function Example(props: ExampleProps) {
   const component = props.component ?? scope?.component ?? '';
   const id = props.id ?? props.example ?? '';
   const deck = manifest.examples[deckKey(product, component, id)];
-  const [kind, setKind] = useState(props.variant);
+  const chosenKind = useChosenFramework();
   // Edit mode; `initial` is code from a share link.
   const [editing, setEditing] = useState<{ initial?: string }>();
   // A share link for this example: its code runs only once the reader chooses to (Run).
@@ -41,6 +42,7 @@ export function Example(props: ExampleProps) {
     const data = decodeShare(location.hash);
     return data && data.p === product && data.c === component && data.d === id ? data : undefined;
   });
+  const kind = deck ? preferredKind(deck.variants, chosenKind, props.variant) : undefined;
   const variantKey = deck ? pickVariant(deck, kind)?.key : undefined;
   const source = useSource(editing || shared ? variantKey : undefined);
 
@@ -60,6 +62,10 @@ export function Example(props: ExampleProps) {
   const framework = info.label;
   const fileName = variant.file.slice(variant.file.lastIndexOf('/') + 1);
   const canEdit = info.live && !props.hero;
+  // Tabs only where they change what the reader sees: the code. A preview without code follows
+  // the framework picked elsewhere on the site.
+  const showCode = !props.hideCode && !props.hero;
+  const tabs = deck.variants.length > 1 && (showCode || editing !== undefined);
 
   return (
     <section
@@ -95,12 +101,12 @@ export function Example(props: ExampleProps) {
       {deck.description && !props.hero ? (
         <p className={s.exampleDescription}>{deck.description}</p>
       ) : null}
-      {deck.variants.length > 1 ? (
+      {tabs ? (
         <ui.Tabs
           label={strings.framework}
           value={variant.kind}
           onChange={(k) => {
-            setKind(k);
+            chooseFramework(k);
             setEditing(undefined);
           }}
           items={deck.variants.map((v) => ({
@@ -110,8 +116,8 @@ export function Example(props: ExampleProps) {
         />
       ) : null}
       <div
-        role={deck.variants.length > 1 ? 'tabpanel' : undefined}
-        aria-label={deck.variants.length > 1 ? strings.exampleIn(framework) : undefined}
+        role={tabs ? 'tabpanel' : undefined}
+        aria-label={tabs ? strings.exampleIn(framework) : undefined}
       >
         {shared && canEdit ? (
           <div className={s.shareGuard} data-showdeck-share-guard>
@@ -120,7 +126,7 @@ export function Example(props: ExampleProps) {
               <ui.Button
                 variant="primary"
                 onClick={() => {
-                  setKind(shared.v);
+                  chooseFramework(shared.v);
                   setEditing({ initial: shared.code });
                   setShared(undefined);
                 }}
@@ -170,9 +176,9 @@ export function Example(props: ExampleProps) {
               hero={props.hero ?? false}
               minHeight={props.hero ? 160 : 48}
             />
-            {props.hideCode || props.hero ? null : (
+            {showCode ? (
               <CodePanel variantKey={variant.key} kind={variant.kind} file={variant.file} />
-            )}
+            ) : null}
           </div>
         )}
       </div>
