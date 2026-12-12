@@ -77,7 +77,8 @@ export function PreviewFrame(props: PreviewFrameProps) {
     };
   });
   // The URL keeps the first theme and direction; later changes go through set-env (no reload).
-  const [initialEnv] = useState(() => ({ theme, dir: props.dir }));
+  // Set again when a lazy preview comes into view, so it loads with the theme current then.
+  const [initialEnv, setInitialEnv] = useState(() => ({ theme, dir: props.dir }));
 
   const post = useCallback(
     (message: ParentMessage) => {
@@ -92,9 +93,12 @@ export function PreviewFrame(props: PreviewFrameProps) {
     post({ type: 'set-props', payload: values });
   }, [post]);
 
+  // The theme and direction the preview has now: the URL's until a set-env changes them.
+  const shownEnv = useRef(initialEnv);
   const sendEnv = useCallback(() => {
     const { theme, dir } = latest.current;
-    if (!ready.current || (theme === initialEnv.theme && dir === initialEnv.dir)) return;
+    const shown = shownEnv.current;
+    if (!ready.current || (theme === shown.theme && dir === shown.dir)) return;
     post({
       type: 'set-env',
       payload: {
@@ -102,15 +106,19 @@ export function PreviewFrame(props: PreviewFrameProps) {
         dir: dir ?? config.preview.directions[0] ?? 'ltr',
       },
     });
-  }, [post, initialEnv]);
+    shownEnv.current = { theme, dir };
+  }, [post]);
 
   useEffect(() => {
     if (visible || !box.current) return;
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting)) setVisible(true);
+        if (entries.some((e) => e.isIntersecting)) {
+          setInitialEnv({ theme: latest.current.theme, dir: latest.current.dir });
+          setVisible(true);
+        }
       },
-      { rootMargin: '300px' },
+      { rootMargin: '800px' },
     );
     io.observe(box.current);
     return () => {
@@ -128,6 +136,8 @@ export function PreviewFrame(props: PreviewFrameProps) {
       else if (msg.type === 'ready') {
         setError(undefined);
         ready.current = true;
+        // A (re)loaded preview starts from the URL's theme and direction again.
+        shownEnv.current = initialEnv;
         sendEnv();
         sendValues();
       } else if (msg.type === 'event') latest.current.onEvent?.(msg.payload);
@@ -138,7 +148,7 @@ export function PreviewFrame(props: PreviewFrameProps) {
     return () => {
       window.removeEventListener('message', onMessage);
     };
-  }, [frameId, height, minHeight, sendValues, sendEnv]);
+  }, [frameId, height, minHeight, sendValues, sendEnv, initialEnv]);
 
   useEffect(() => {
     sendValues();

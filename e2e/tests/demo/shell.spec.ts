@@ -105,6 +105,9 @@ test('previews follow the site theme; code panels are highlighted', async ({
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-sd-theme', 'dark');
   await expect(previewHtml).toHaveAttribute('data-theme', 'dark');
+  // And back again.
+  await page.getByRole('button', { name: 'Switch to light theme' }).click();
+  await expect(previewHtml).toHaveAttribute('data-theme', 'light');
 
   const code = page.locator('[data-showdeck-code]').first();
   await expect(code.locator('pre span').first()).toBeVisible();
