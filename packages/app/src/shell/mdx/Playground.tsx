@@ -10,7 +10,6 @@ import {
   type ControlValues,
   type ControlsSchema,
 } from '@showdeck/core';
-import { chooseFramework, preferredKind, useChosenFramework } from '../framework-choice.ts';
 import { CodeView, useSource } from '../CodePanel.tsx';
 import { PreviewFrame } from '../PreviewFrame.tsx';
 import { ControlsPanel } from '../controls/ControlsPanel.tsx';
@@ -27,7 +26,7 @@ export interface PlaygroundProps {
   id?: string;
   component?: string;
   product?: string;
-  /** Initial variant, until the reader picks a framework. */
+  /** Initial variant. */
   variant?: string;
   /** Build the controls from the component's API when the deck exports none. */
   auto?: boolean;
@@ -108,8 +107,7 @@ export function Playground(props: PlaygroundProps) {
   const component = props.component ?? scope?.component ?? '';
   const id = props.id ?? '';
   const deck = manifest.examples[deckKey(product, component, id)];
-  const chosenKind = useChosenFramework();
-  const kind = deck ? preferredKind(deck.variants, chosenKind, props.variant) : undefined;
+  const [kind, setKind] = useState(props.variant);
   const api = useApi(`${product}/${component}`);
   const variant = deck ? pickVariant(deck, kind) : undefined;
   const schema = useMemo(
@@ -152,7 +150,7 @@ export function Playground(props: PlaygroundProps) {
         <ui.Tabs
           label={strings.framework}
           value={variant.kind}
-          onChange={chooseFramework}
+          onChange={setKind}
           items={deck.variants.map((v) => ({ id: v.kind, label: kindInfo(v.kind).label }))}
         />
       ) : null}

@@ -92,8 +92,8 @@ export default function render(mount: HTMLElement) {
 
 The variants of one deck are **framework tabs**: write how a user consumes your library in a
 plain HTML page, in a React app and in plain TypeScript, and readers pick theirs.
-Tabs appear where code is shown; the reader's pick is remembered and every example follows it,
-including previews without code (the hero, Do/Don't).
+Tabs appear where code is shown; previews without code (the hero, Do/Don't) show the default
+framework, or the one named in `variant`.
 
 ### Titles, descriptions and controls: `decks.meta.ts`
 

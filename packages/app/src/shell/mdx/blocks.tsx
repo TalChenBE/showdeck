@@ -4,8 +4,7 @@ import { deckKey, slugify, usageOf, type ComponentStatus } from '@showdeck/core'
 import { CodeView } from '../CodePanel.tsx';
 import { PreviewFrame } from '../PreviewFrame.tsx';
 import { StatusBadge as Badge } from '../StatusBadge.tsx';
-import { preferredKind, useChosenFramework } from '../framework-choice.ts';
-import { getComponent, manifest, pickVariant, useApi } from '../data.ts';
+import { getComponent, manifest, useApi } from '../data.ts';
 import { useComponentScope } from '../scope.ts';
 import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
@@ -59,10 +58,6 @@ function Guidance({ tone, example, children }: GuidanceProps & { tone: 'do' | 'd
     example && scope
       ? manifest.examples[deckKey(scope.product, scope.component, example)]
       : undefined;
-  const chosenKind = useChosenFramework();
-  const variant = deck
-    ? pickVariant(deck, preferredKind(deck.variants, chosenKind, undefined))
-    : undefined;
   return (
     <div
       className={`${s.guidance ?? ''} ${tone === 'do' ? (s.guidanceDo ?? '') : (s.guidanceDont ?? '')}`}
@@ -76,7 +71,6 @@ function Guidance({ tone, example, children }: GuidanceProps & { tone: 'do' | 'd
           product={deck.product}
           component={deck.component}
           deck={deck.id}
-          {...(variant ? { variant: variant.kind } : {})}
           title={deck.title}
           height={deck.height}
         />

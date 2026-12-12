@@ -4,7 +4,6 @@ import { decodeShare } from '@showdeck/live/share';
 import { CodePanel, useSource } from '../CodePanel.tsx';
 import { LiveExample } from '../live/LiveExample.tsx';
 import { PreviewFrame } from '../PreviewFrame.tsx';
-import { chooseFramework, preferredKind, useChosenFramework } from '../framework-choice.ts';
 import { config, getComponent, href, kindInfo, manifest, pickVariant } from '../data.ts';
 import { useComponentScope } from '../scope.ts';
 import { strings } from '../strings.ts';
@@ -19,7 +18,7 @@ export interface ExampleProps {
   /** Reach a deck of another component. */
   component?: string;
   product?: string;
-  /** Initial variant (`html`, `react`, `dom`), until the reader picks a framework. */
+  /** Initial variant (`html`, `react`, `dom`). */
   variant?: string;
   /** Hide the code panel. */
   hideCode?: boolean;
@@ -34,7 +33,7 @@ export function Example(props: ExampleProps) {
   const component = props.component ?? scope?.component ?? '';
   const id = props.id ?? props.example ?? '';
   const deck = manifest.examples[deckKey(product, component, id)];
-  const chosenKind = useChosenFramework();
+  const [kind, setKind] = useState(props.variant);
   // Edit mode; `initial` is code from a share link.
   const [editing, setEditing] = useState<{ initial?: string }>();
   // A share link for this example: its code runs only once the reader chooses to (Run).
@@ -42,7 +41,6 @@ export function Example(props: ExampleProps) {
     const data = decodeShare(location.hash);
     return data && data.p === product && data.c === component && data.d === id ? data : undefined;
   });
-  const kind = deck ? preferredKind(deck.variants, chosenKind, props.variant) : undefined;
   const variantKey = deck ? pickVariant(deck, kind)?.key : undefined;
   const source = useSource(editing || shared ? variantKey : undefined);
 
@@ -62,8 +60,8 @@ export function Example(props: ExampleProps) {
   const framework = info.label;
   const fileName = variant.file.slice(variant.file.lastIndexOf('/') + 1);
   const canEdit = info.live && !props.hero;
-  // Tabs only where they change what the reader sees: the code. A preview without code follows
-  // the framework picked elsewhere on the site.
+  // Tabs only where there is code to compare. A preview without code shows the `variant` prop's
+  // framework, else the default one.
   const showCode = !props.hideCode && !props.hero;
   const tabs = deck.variants.length > 1 && (showCode || editing !== undefined);
 
@@ -106,7 +104,7 @@ export function Example(props: ExampleProps) {
           label={strings.framework}
           value={variant.kind}
           onChange={(k) => {
-            chooseFramework(k);
+            setKind(k);
             setEditing(undefined);
           }}
           items={deck.variants.map((v) => ({
@@ -126,7 +124,7 @@ export function Example(props: ExampleProps) {
               <ui.Button
                 variant="primary"
                 onClick={() => {
-                  chooseFramework(shared.v);
+                  setKind(shared.v);
                   setEditing({ initial: shared.code });
                   setShared(undefined);
                 }}
