@@ -5,24 +5,52 @@ import s from './ui.module.css';
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
 
-export const AppShell: ShowdeckUI['AppShell'] = ({ header, sidebar, children }) => (
-  <div className={s.shell}>
-    <a className={s.skip} href="#sd-main">
-      Skip to content
-    </a>
-    <header className={s.header}>{header}</header>
-    <div className={sidebar ? s.body : s.bodyNoSidebar}>
-      {sidebar ? (
-        <nav className={s.sidebar} aria-label="Components">
-          {sidebar}
-        </nav>
-      ) : null}
-      <main id="sd-main" className={s.main} tabIndex={-1}>
-        {children}
-      </main>
+export const AppShell: ShowdeckUI['AppShell'] = ({ header, sidebar, path, children }) => {
+  // Narrow screens fold the sidebar behind a Menu button. It stays open on the page it was
+  // opened on: going to another page closes it.
+  const [openOn, setOpenOn] = useState<string>();
+  const menuOpen = openOn !== undefined && openOn === (path ?? '');
+  const navId = useId();
+  return (
+    <div className={s.shell}>
+      <a className={s.skip} href="#sd-main">
+        Skip to content
+      </a>
+      <header className={s.header}>
+        {sidebar ? (
+          <button
+            type="button"
+            className={cx(s.iconButton, s.menuButton)}
+            aria-label="Menu"
+            title="Menu"
+            aria-expanded={menuOpen}
+            aria-controls={navId}
+            onClick={() => {
+              setOpenOn(menuOpen ? undefined : (path ?? ''));
+            }}
+          >
+            <Icon name={menuOpen ? 'close' : 'menu'} />
+          </button>
+        ) : null}
+        {header}
+      </header>
+      <div className={sidebar ? s.body : s.bodyNoSidebar}>
+        {sidebar ? (
+          <nav
+            id={navId}
+            className={cx(s.sidebar, menuOpen && s.sidebarOpen)}
+            aria-label="Components"
+          >
+            {sidebar}
+          </nav>
+        ) : null}
+        <main id="sd-main" className={s.main} tabIndex={-1}>
+          {children}
+        </main>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const Card: ShowdeckUI['Card'] = ({ title, href, children }) => (
   <article className={cx(s.card, href !== undefined && s.cardLinked)}>

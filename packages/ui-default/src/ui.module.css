@@ -74,9 +74,19 @@
 .main:focus {
   outline: none;
 }
+.menuButton {
+  display: none;
+}
 @media (max-width: 48rem) {
   .body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .menuButton {
+    display: inline-grid;
+    margin-inline-start: calc(-1 * var(--sd-space-2));
+  }
+  .sidebar:not(.sidebarOpen) {
+    display: none;
   }
   .sidebar > * {
     position: static;

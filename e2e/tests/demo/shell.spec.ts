@@ -114,3 +114,27 @@ test('previews follow the site theme; code panels are highlighted', async ({
   await expect(code.getByRole('button', { name: 'Copy code' })).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
+
+test('on a phone the menu folds away and nothing scrolls sideways', async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ['/demo/button', '/demo/date-input', '/demo/toggle']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      `${path} is wider than the screen`,
+    ).toBeLessThanOrEqual(390);
+  }
+  const nav = page.getByRole('navigation', { name: 'Components' });
+  const menu = page.getByRole('button', { name: 'Menu' });
+  await expect(nav).toBeHidden();
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await nav.getByRole('treeitem', { name: 'Card' }).click();
+  await expect(page).toHaveURL(/\/demo\/card$/);
+  await expect(nav).toBeHidden();
+  expect(consoleErrors).toEqual([]);
+});

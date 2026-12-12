@@ -38,7 +38,11 @@ export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
 export interface ShowdeckUI {
   // layout
-  AppShell: FC<{ header: ReactNode; sidebar?: ReactNode; children: ReactNode }>;
+  /**
+   * The page frame. `path` is the current page's path: a narrow-screen menu that folds the
+   * sidebar away should close when it changes.
+   */
+  AppShell: FC<{ header: ReactNode; sidebar?: ReactNode; path?: string; children: ReactNode }>;
   Card: FC<{ title?: ReactNode; href?: string; children?: ReactNode }>;
   // navigation
   NavTree: FC<{
