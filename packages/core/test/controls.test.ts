@@ -7,6 +7,7 @@ import {
   eventNames,
   splitUnion,
   toCloneable,
+  toDom,
   toHtml,
   toJsx,
   withDefaultBindings,
@@ -183,6 +184,45 @@ describe("the component's defaults", () => {
     expect(toHtml('acme-rating', defaultValues(schema), schema, {})).toMatchInlineSnapshot(
       `"<acme-rating max="5"></acme-rating>"`,
     );
+  });
+});
+
+describe('toDom', () => {
+  it('creates the element, sets properties, attributes and slots, and appends it', () => {
+    expect(
+      toDom(
+        'demo-date-input',
+        { value: '2026-12-06', locale: 'he-IL', disabled: true, label: 'When', note: 'Pick one' },
+        dateSchema,
+      ),
+    ).toMatchInlineSnapshot(`
+      "const el = document.createElement('demo-date-input');
+      el.setAttribute('value', '2026-12-06');
+      el.setAttribute('locale', 'he-IL');
+      el.setAttribute('disabled', '');
+      el.textContent = 'Pick one';
+      const labelSlot = document.createElement('span');
+      labelSlot.slot = 'label';
+      labelSlot.textContent = 'When';
+      el.append(labelSlot);
+      document.body.append(el);"
+    `);
+  });
+  it('sets properties and escapes quotes', () => {
+    expect(toDom('demo-date-input', { valueAsDate: '2026-12-24', note: `it's "on"` }, dateSchema))
+      .toMatchInlineSnapshot(`
+      "const el = document.createElement('demo-date-input');
+      el.valueAsDate = new Date('2026-12-24');
+      el.textContent = 'it\\'s "on"';
+      document.body.append(el);"
+    `);
+  });
+  it('leaves defaults out', () => {
+    expect(toDom('demo-date-input', { locale: 'en-US', disabled: false }, dateSchema))
+      .toMatchInlineSnapshot(`
+        "const el = document.createElement('demo-date-input');
+        document.body.append(el);"
+      `);
   });
 });
 

@@ -37,7 +37,7 @@ const deckKindSchema = z.object({
   ),
   metaSidecar: z.boolean().optional(),
   importQuery: z.string().optional(),
-  snippet: z.enum(['html', 'jsx']).optional(),
+  snippet: z.enum(['html', 'jsx', 'dom']).optional(),
   live: nonEmpty('live')
     .refine(
       (r) => !r.startsWith('.'),

@@ -17,7 +17,7 @@ const escapeAttr = (s: string) =>
 const escapeText = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-function text(value: unknown): string {
+function textOf(value: unknown): string {
   if (typeof value === 'string') return value;
   if (typeof value === 'number' || typeof value === 'boolean') return String(value);
   return stringify(value) ?? '';
@@ -48,14 +48,12 @@ export function toHtml(
       const attr = def.attr ?? name;
       if (value === true) attrs.push(attr);
       else if (value !== false && value !== null)
-        attrs.push(`${attr}="${escapeAttr(text(value))}"`);
+        attrs.push(`${attr}="${escapeAttr(textOf(value))}"`);
     } else if (def.bind === 'slot') {
-      const body = escapeText(text(value));
+      const body = escapeText(textOf(value));
       content.push(def.slot ? `<span slot="${escapeAttr(def.slot)}">${body}</span>` : body);
     } else {
-      props.push(
-        `el.${/^[A-Za-z_$][\w$]*$/.test(name) ? name : `[${JSON.stringify(name)}]`} = ${jsLiteral(value, def)};`,
-      );
+      props.push(`el${propAccess(name)} = ${jsLiteral(value, def)};`);
     }
   }
   const open = `<${tagName}${attrs.map((a) => ` ${a}`).join('')}>`;
@@ -73,6 +71,61 @@ export function toHtml(
   ].join('\n');
 }
 
+const propAccess = (name: string) =>
+  /^[A-Za-z_$][\w$]*$/.test(name) ? `.${name}` : `[${JSON.stringify(name)}]`;
+
+/** A single-quoted TypeScript string literal. */
+const q = (s: string | undefined) =>
+  `'${JSON.stringify(s ?? '')
+    .slice(1, -1)
+    .replace(/\\"/g, '"')
+    .replace(/'/g, "\\'")}'`;
+
+function tsLiteral(value: unknown, def: ControlDefinition): string {
+  if (typeof value === 'string') return def.type === 'date' ? `new Date(${q(value)})` : q(value);
+  return jsLiteral(value, def);
+}
+
+/**
+ * The same element built in plain TypeScript, for apps without a framework:
+ * `document.createElement`, then properties, attributes and slot content, then `append`.
+ */
+export function toDom(
+  tagName: string,
+  values: ControlValues,
+  schema: ControlsSchema,
+  defaults?: ControlValues,
+): string {
+  const lines = [`const el = document.createElement(${q(tagName)});`];
+  const slots: string[] = [];
+  let text: string | undefined;
+  for (const [name, value] of changedValues(values, schema, defaults)) {
+    const def = schema[name] as ControlDefinition;
+    if (def.bind === 'attr') {
+      const attr = q(def.attr ?? name);
+      if (value === true) lines.push(`el.setAttribute(${attr}, '');`);
+      else if (value !== false && value !== null)
+        lines.push(`el.setAttribute(${attr}, ${q(textOf(value))});`);
+    } else if (def.bind === 'slot' && !def.slot) {
+      text = `el.textContent = ${q(textOf(value))};`;
+    } else if (def.bind === 'slot') {
+      const v = `${def.slot ?? 'slot'}Slot`.replace(/[^\w$]/g, '_');
+      slots.push(
+        `const ${v} = document.createElement('span');`,
+        `${v}.slot = ${q(def.slot)};`,
+        `${v}.textContent = ${q(textOf(value))};`,
+        `el.append(${v});`,
+      );
+    } else {
+      lines.push(`el${propAccess(name)} = ${tsLiteral(value, def)};`);
+    }
+  }
+  // The default slot's text first: `textContent` would remove the named slots.
+  if (text) lines.push(text);
+  lines.push(...slots, 'document.body.append(el);');
+  return lines.join('\n');
+}
+
 const MAX_LINE = 80;
 
 function jsxProp(name: string, value: unknown): string {
@@ -82,7 +135,7 @@ function jsxProp(name: string, value: unknown): string {
 }
 
 function jsxChild(value: unknown): string {
-  const s = text(value);
+  const s = textOf(value);
   return /[{}<>\n\r]/.test(s) || s !== s.trim() ? `{${JSON.stringify(s)}}` : s;
 }
 
@@ -103,7 +156,7 @@ export function toJsx(
     if (name === 'children' || (def.bind === 'slot' && !def.slot)) {
       children = jsxChild(value);
     } else if (def.bind === 'slot' && def.slot) {
-      props.push(jsxProp(def.slot, text(value)));
+      props.push(jsxProp(def.slot, textOf(value)));
     } else if (def.bind === 'attr') {
       props.push(jsxProp(def.attr ?? name, value));
     } else {

@@ -43,7 +43,7 @@ export {
   changedValues,
   componentDefaults,
 } from './controls/values.ts';
-export { toHtml, toJsx } from './controls/codegen.ts';
+export { toDom, toHtml, toJsx } from './controls/codegen.ts';
 export { autoControls, eventNames, controlShapeOf, splitUnion } from './controls/auto.ts';
 export { toCloneable } from './controls/cloneable.ts';
 export { forwardDomEvents, isHandlerProp } from './controls/events.ts';

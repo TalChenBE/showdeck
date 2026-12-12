@@ -34,9 +34,10 @@ export interface DeckKind {
   importQuery?: string;
   /**
    * Which built-in snippet generator writes this kind's code in the playground's code panel:
-   * `html` (`toHtml`, for markup) or `jsx` (`toJsx`). Kinds without one get no generated tab.
+   * `html` (`toHtml`, for markup), `jsx` (`toJsx`) or `dom` (`toDom`, plain TypeScript). Kinds
+   * without one show the HTML code, when the deck has an HTML variant.
    */
-  snippet?: 'html' | 'jsx';
+  snippet?: 'html' | 'jsx' | 'dom';
   /**
    * Module that default-exports this kind's `LiveTransform`: edited source in, the deck module
    * the renderer expects out. Runs in the live runner (the preview document). Kinds without one

@@ -11,7 +11,7 @@ export { config, manifest };
 export function kindInfo(kind: string): {
   label: string;
   language: string;
-  snippet?: 'html' | 'jsx';
+  snippet?: 'html' | 'jsx' | 'dom';
   /** The kind's plugin supports live editing. */
   live: boolean;
 } {

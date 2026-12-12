@@ -76,6 +76,7 @@ export function html(options: HtmlPluginOptions = {}): ShowdeckPlugin {
       language: 'ts',
       renderer: here('./renderer-dom.ts'),
       live: here('./live-dom.ts'),
+      snippet: 'dom',
     });
   }
   return {

@@ -113,7 +113,7 @@ export function solid(): ShowdeckPlugin {
 | `renderer`          | Module whose default export is a `RendererFactory` (below). Runs in the preview iframe only. An absolute path (as above) or a package specifier; not relative. |
 | `metaSidecar`       | `meta` and `controls` come from `X.meta.ts` instead of the deck (formats that can't export values, like HTML).                                                 |
 | `importQuery`       | Query added when the deck is imported, for a format the plugin's own Vite plugin turns into JS (the html plugin uses `showdeck-deck&lang.js`).                 |
-| `snippet`           | `'html'` or `'jsx'`: the generator for this kind's tab in a playground's generated code. Kinds without one get no tab.                                         |
+| `snippet`           | `'html'`, `'jsx'` or `'dom'` (plain TypeScript): the generator for this kind's code in a playground. Kinds without one show the HTML code.                     |
 | `live`              | Module whose default export is a `LiveTransform` (below): enables the Edit button. Same path rules as `renderer`.                                              |
 
 The renderer gets the deck module as Vite loaded it, and one renderer instance per mount:
@@ -209,6 +209,7 @@ Pure functions, shared by the site and the previews:
 
 | Export                                                                                 |                                                                                                                                                                          |
 | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `toDom(tagName, values, schema, defaults?)`                                            | The same element in plain TypeScript: `document.createElement`, properties, attributes, slots, `append`.                                                                 |
 | `toHtml(tagName, values, schema, defaults?)`                                           | `<demo-date-input locale="he-IL" disabled></demo-date-input>`; property-bound values as a module script that sets them.                                                  |
 | `toJsx(componentName, values, schema, defaults?)`                                      | `<Button variant="ghost" disabled>Save</Button>`; long tags break over lines.                                                                                            |
 | `autoControls(api)`                                                                    | A schema from an API: React props (booleans, strings, numbers, literal unions; `children: ReactNode` as text), Web Component attributes, primitive properties and slots. |

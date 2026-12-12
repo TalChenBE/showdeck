@@ -11,7 +11,7 @@ export interface ClientConfig {
     kind: string;
     label: string;
     language: string;
-    snippet?: 'html' | 'jsx';
+    snippet?: 'html' | 'jsx' | 'dom';
     /** Whether the kind's plugin provides a live transform (the Edit button). */
     live?: boolean;
   }[];
