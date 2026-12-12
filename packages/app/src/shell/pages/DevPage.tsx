@@ -6,6 +6,7 @@ import { EventsPanel } from '../controls/EventsPanel.tsx';
 import { useControls } from '../controls/use-controls.ts';
 import { PreviewFrame } from '../PreviewFrame.tsx';
 import { ShellFrame } from '../ShellFrame.tsx';
+import { initialTheme, previewThemeFor } from '../shell-theme.tsx';
 import {
   componentsOf,
   config,
@@ -33,7 +34,8 @@ export function DevPage() {
   const schema = useMemo(() => withDefaultBindings(variant?.controls, api), [variant, api]);
   const controls = useControls(schema, variant?.key ?? '');
   const { themes, directions, viewports } = config.preview;
-  const [theme, setTheme] = useState(themes[0] ?? 'light');
+  // Starts at the site's theme when the previews have it; then the toolbar decides.
+  const [theme, setTheme] = useState(() => previewThemeFor(initialTheme()) ?? themes[0] ?? 'light');
   const [dir, setDir] = useState<Direction>(directions[0] ?? 'ltr');
   const [viewport, setViewport] = useState('');
   const width = viewport ? viewports[viewport] : undefined;

@@ -9,6 +9,7 @@ import {
   type PreviewEvent,
 } from '@showdeck/core';
 import { config } from './data.ts';
+import { useFollowedPreviewTheme } from './shell-theme.tsx';
 import { strings } from './strings.ts';
 import { useUI } from './ui-context.tsx';
 import s from './shell.module.css';
@@ -25,6 +26,7 @@ export interface PreviewFrameProps {
   /** Load only when scrolled near the viewport. Default true. */
   lazy?: boolean;
   hero?: boolean;
+  /** Preview theme; default: the site's theme when `preview.themes` has it, else the first. */
   theme?: string;
   dir?: Direction;
   /** Iframe width in px (viewport emulation); default: full width. */
@@ -49,6 +51,8 @@ export function PreviewFrame(props: PreviewFrameProps) {
     hero,
   } = props;
   const ui = useUI();
+  const followed = useFollowedPreviewTheme();
+  const theme = props.theme ?? followed;
   const frameId = `sd${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const box = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(!lazy);
@@ -61,19 +65,19 @@ export function PreviewFrame(props: PreviewFrameProps) {
   const latest = useRef({
     values: props.values,
     onEvent: props.onEvent,
-    theme: props.theme,
+    theme,
     dir: props.dir,
   });
   useLayoutEffect(() => {
     latest.current = {
       values: props.values,
       onEvent: props.onEvent,
-      theme: props.theme,
+      theme,
       dir: props.dir,
     };
   });
   // The URL keeps the first theme and direction; later changes go through set-env (no reload).
-  const [initialEnv] = useState(() => ({ theme: props.theme, dir: props.dir }));
+  const [initialEnv] = useState(() => ({ theme, dir: props.dir }));
 
   const post = useCallback(
     (message: ParentMessage) => {
@@ -142,7 +146,7 @@ export function PreviewFrame(props: PreviewFrameProps) {
 
   useEffect(() => {
     sendEnv();
-  }, [props.theme, props.dir, sendEnv]);
+  }, [theme, props.dir, sendEnv]);
 
   const src = previewUrl(config.base, {
     product,

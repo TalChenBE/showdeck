@@ -88,3 +88,26 @@ test('docs pages show install and import snippets', async ({ page, consoleErrors
   ).toContainText('// Registers <demo-date-input>.');
   expect(consoleErrors).toEqual([]);
 });
+
+test('previews follow the site theme; code panels are highlighted', async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/demo/button');
+  const hero = page.locator('iframe').first();
+  await expect(hero).toBeAttached();
+  const previewHtml = hero.contentFrame().locator('html');
+  await expect(previewHtml).toHaveAttribute('data-theme', 'light');
+
+  // The demo config lists `themes: ['light', 'dark']`, so a dark site shows dark previews,
+  // switched in place.
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-sd-theme', 'dark');
+  await expect(previewHtml).toHaveAttribute('data-theme', 'dark');
+
+  const code = page.locator('[data-showdeck-code]').first();
+  await expect(code.locator('pre span').first()).toBeVisible();
+  await expect(code.getByRole('button', { name: 'Copy code' })).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});

@@ -1,32 +1,15 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { config, href } from './data.ts';
 import { LinkInterceptor } from './links.tsx';
 import { Search } from './Search.tsx';
+import { ShellThemeContext, useShellThemeState } from './shell-theme.tsx';
 import { strings } from './strings.ts';
 import { useUI } from './ui-context.tsx';
 import s from './shell.module.css';
 
-const THEME_KEY = 'showdeck:shell-theme';
-
-function initialTheme(): 'light' | 'dark' {
-  const stored = localStorage.getItem(THEME_KEY);
-  if (stored === 'light' || stored === 'dark') return stored;
-  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
-/** The shell's light/dark theme. Separate from the preview theme (spec: two theming concerns). */
-function useShellTheme() {
-  const [theme, setTheme] = useState(initialTheme);
-  useEffect(() => {
-    document.documentElement.dataset['sdTheme'] = theme;
-    localStorage.setItem(THEME_KEY, theme);
-  }, [theme]);
-  return [theme, setTheme] as const;
-}
-
 export function ShellFrame({ sidebar, children }: { sidebar?: ReactNode; children: ReactNode }) {
   const ui = useUI();
-  const [theme, setTheme] = useShellTheme();
+  const [theme, setTheme] = useShellThemeState();
   const header = (
     <>
       <a className={s.brand} href={href('/')}>
@@ -51,10 +34,12 @@ export function ShellFrame({ sidebar, children }: { sidebar?: ReactNode; childre
     </>
   );
   return (
-    <LinkInterceptor>
-      <ui.AppShell header={header} sidebar={sidebar}>
-        {children}
-      </ui.AppShell>
-    </LinkInterceptor>
+    <ShellThemeContext value={theme}>
+      <LinkInterceptor>
+        <ui.AppShell header={header} sidebar={sidebar}>
+          {children}
+        </ui.AppShell>
+      </LinkInterceptor>
+    </ShellThemeContext>
   );
 }

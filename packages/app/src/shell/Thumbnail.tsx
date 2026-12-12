@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { previewUrl, type DeckEntry } from '@showdeck/core';
+import { useFollowedPreviewTheme } from './shell-theme.tsx';
 import { config } from './data.ts';
 import s from './shell.module.css';
 
@@ -8,6 +9,7 @@ import s from './shell.module.css';
  * not focusable and hidden from assistive technology (the card's title is the link).
  */
 export function Thumbnail({ deck }: { deck: DeckEntry }) {
+  const theme = useFollowedPreviewTheme();
   const box = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -30,6 +32,7 @@ export function Thumbnail({ deck }: { deck: DeckEntry }) {
     component: deck.component,
     deck: deck.id,
     embed: true,
+    ...(theme ? { theme } : {}),
   });
   return (
     <div ref={box} className={s.thumbnail} inert aria-hidden data-showdeck-thumbnail={deck.key}>

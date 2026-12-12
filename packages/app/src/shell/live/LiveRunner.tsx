@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { envelope, isPreviewMessage, previewUrl, type ParentMessage } from '@showdeck/core';
 import { config } from '../data.ts';
+import { useFollowedPreviewTheme } from '../shell-theme.tsx';
 import { strings } from '../strings.ts';
 import s from '../shell.module.css';
 
@@ -35,6 +36,7 @@ export interface LiveRunnerProps {
  * last good render on screen.
  */
 export function LiveRunner(props: LiveRunnerProps) {
+  const theme = useFollowedPreviewTheme();
   const { product, component, deck, kind, title, run, minHeight = 48 } = props;
   const base = `sdlive${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const [shown, setShown] = useState<number>();
@@ -98,6 +100,7 @@ export function LiveRunner(props: LiveRunnerProps) {
       frameId: frameId(id),
       embed: true,
       live: true,
+      ...(theme ? { theme } : {}),
     });
 
   const ids = [shown, pending].filter((id): id is number => id !== undefined);
