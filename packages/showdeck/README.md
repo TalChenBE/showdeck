@@ -67,8 +67,7 @@ src/components/Toggle/
 
 ```tsx
 // Basic.decks.tsx: default-export a component
-import type { ExampleMeta } from 'showdeck';
-export const meta = { title: 'Basic', description: 'Shown checked.' } satisfies ExampleMeta;
+import { Button } from '@acme/ui';
 export default function Basic() {
   return <Button>Save changes</Button>;
 }
@@ -91,7 +90,32 @@ export default function render(mount: HTMLElement) {
 </script>
 ```
 
-An HTML deck's `meta` goes in a sidecar: `Basic.decks.html` → `Basic.meta.ts`.
+The variants of one deck are **framework tabs**: write how a user consumes your library in a
+plain HTML page, in a React app and in plain TypeScript, and readers pick theirs.
+
+### Titles, descriptions and controls: `decks.meta.ts`
+
+The site shows a deck's file as it is, so keep deck files to the code a user would write and put
+the rest in **one `decks.meta.ts` per folder**, keyed by deck (file name or id):
+
+```ts
+// decks/decks.meta.ts
+import type { DecksMeta } from 'showdeck';
+
+export const decks = {
+  Basic: { title: 'Basic', description: 'Shown checked.' },
+  Playground: {
+    title: 'Playground',
+    order: 0,
+    controls: { checked: { type: 'boolean', default: true } },
+  },
+} satisfies DecksMeta;
+```
+
+One entry serves every variant of the deck. A deck can also export `meta` and `controls` itself
+(TSX/TS), or use a sidecar `Basic.meta.ts`; the deck's own exports win, then the sidecar, then
+`decks.meta.ts`. Without any, the title comes from the file name. A key that names no deck is an
+error, so a typo doesn't go unnoticed.
 
 Each preview renders in its own iframe. The iframe gives **isolation**: global CSS,
 custom-element registries and React roots of one example cannot affect another or the docs
@@ -156,7 +180,7 @@ time with minisearch; in dev it is rebuilt when docs change.
 
 ### Controls
 
-A deck exports `controls` (an html deck puts them in its `X.meta.ts`):
+A deck's `controls` go in its `decks.meta.ts` entry (or its own export, or its `X.meta.ts`):
 
 ```ts
 export const controls = {
@@ -224,9 +248,10 @@ in the preview iframe, which is why it waits for **Run**.
 
 ### Dev toolbar
 
-`/dev` pages have a toolbar for the preview: theme (`preview.themes`), direction
-(`preview.directions`) and viewport width (`preview.viewports`). Theme and direction change in
-place, without reloading the preview.
+Previews follow the site's light/dark switch when `preview.themes` lists a theme of the same
+name (`['light', 'dark']`); otherwise they use the first theme. `/dev` pages add a toolbar for
+the preview: theme (`preview.themes`), direction (`preview.directions`) and viewport width
+(`preview.viewports`). Theme and direction change in place, without reloading the preview.
 
 ## Your design system in the site
 

@@ -140,6 +140,65 @@ describe('buildManifestFromFiles', () => {
   });
 });
 
+describe('decks.meta.ts and sidecars keep deck files clean', () => {
+  it('reads every deck of a folder from one decks.meta.ts, keyed by id or file name', () => {
+    const { manifest } = build({
+      '/r/ds/Badge/decks/Basic.decks.tsx': tsx(),
+      '/r/ds/Badge/decks/ReadOnly.decks.tsx': tsx(),
+      '/r/ds/Badge/decks/ReadOnly.decks.html': '<x-a></x-a>',
+      '/r/ds/Badge/decks/Playground.decks.tsx': tsx(),
+      '/r/ds/Badge/decks/decks.meta.ts': `export const decks = {
+        ReadOnly: { title: 'Read-only', order: 1 },
+        playground: { title: 'Try it', order: 0, controls: { solid: { type: 'boolean' } } },
+      };`,
+    });
+    const deck = (id: string) => manifest.examples[`ds/badge/${id}`];
+    expect(deck('read-only')?.title).toBe('Read-only');
+    // One entry serves every variant of the deck.
+    expect(deck('read-only')?.variants.map((v) => v.meta.title)).toEqual([
+      'Read-only',
+      'Read-only',
+    ]);
+    expect(deck('read-only')?.variants[0]?.metaFile).toBe('ds/Badge/decks/decks.meta.ts');
+    expect(deck('playground')?.variants[0]?.controls).toEqual({ solid: { type: 'boolean' } });
+    expect(deck('basic')?.title).toBe('Basic');
+    expect(manifest.components['ds/badge']?.decks).toEqual([
+      'ds/badge/playground',
+      'ds/badge/read-only',
+      'ds/badge/basic',
+    ]);
+  });
+
+  it('prefers the deck, then its sidecar, then decks.meta.ts, for meta and controls apart', () => {
+    const { manifest } = build({
+      '/r/ds/Card/decks/A.decks.tsx': tsx("export const meta = { title: 'From deck' };"),
+      '/r/ds/Card/decks/A.meta.ts': "export const controls = { n: { type: 'number' } };",
+      '/r/ds/Card/decks/B.decks.tsx': tsx(),
+      '/r/ds/Card/decks/B.meta.ts': "export const meta = { title: 'From sidecar' };",
+      '/r/ds/Card/decks/decks.meta.ts': `export const decks = {
+        a: { title: 'Folder', controls: { x: { type: 'text' } } },
+        b: { title: 'Folder', description: 'not used: the sidecar has meta' },
+      };`,
+    });
+    const a = manifest.examples['ds/card/a']?.variants[0];
+    expect(a?.meta.title).toBe('From deck');
+    expect(a?.controls).toEqual({ n: { type: 'number' } });
+    const b = manifest.examples['ds/card/b']?.variants[0];
+    expect(b?.meta).toEqual({ title: 'From sidecar' });
+  });
+
+  it('reports a key that names no deck, and an invalid entry', () => {
+    expect(() =>
+      build({
+        '/r/ds/Card/decks/Basic.decks.tsx': tsx(),
+        '/r/ds/Card/decks/decks.meta.ts': `export const decks = { basik: { title: 'x' }, basic: { order: 'first' } };`,
+      }),
+    ).toThrow(
+      /decks\.meta\.ts: decks\.basic\.order: expected number, got string[\s\S]*decks\.meta\.ts: "basik" names no deck in this folder\. Decks here: basic\./,
+    );
+  });
+});
+
 describe('kinds come from plugins', () => {
   it('discovers a kind a third-party plugin registers', () => {
     const withText = validateConfig(

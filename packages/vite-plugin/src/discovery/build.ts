@@ -10,7 +10,9 @@ import {
   deckNameFromFile,
   deckSuffixOf,
   kindFromFile,
+  folderMetaFor,
   metaSidecarFor,
+  toKebab,
   titleFromName,
   toPosix,
   validateControls,
@@ -69,6 +71,25 @@ interface DraftComponent {
   deckNames: Map<string, string>;
 }
 
+/** A folder's `decks.meta.ts`. */
+interface FolderMeta {
+  /** The deck's entry, if any; also records that the deck exists. */
+  entry: (deck: string) => MetaSource | undefined;
+  /** Deck id → the key as written. */
+  keys: Map<string, string>;
+  /** Deck ids found in the folder. */
+  decks: Set<string>;
+}
+
+/** Where a deck's meta and controls were read from. */
+interface MetaSource {
+  file: string;
+  /** Where in the file, for messages: `decks.basic` in a decks.meta.ts. */
+  at?: string;
+  meta?: unknown;
+  controls?: unknown;
+}
+
 function rel(config: ResolvedConfig, file: string): string {
   return toPosix(relative(config.root, file));
 }
@@ -88,6 +109,50 @@ export function buildManifestFromFiles(
   const kindOrder = (kind: string) => {
     const i = config.kinds.findIndex((k) => k.kind === kind);
     return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+  };
+
+  /** Each folder's `decks.meta.ts`, read once: `undefined` when the folder has none. */
+  const folders = new Map<string, FolderMeta | undefined>();
+  const folderMeta = (folderFile: string): FolderMeta | undefined => {
+    if (folders.has(folderFile)) return folders.get(folderFile);
+    let found: FolderMeta | undefined;
+    if (exists(folderFile)) {
+      const where = rel(config, folderFile);
+      const value = readStaticExports(read(folderFile), where, ['decks']).decks;
+      const byId = new Map<string, Record<string, unknown>>();
+      const keys = new Map<string, string>(); // deck id → key as written
+      if (value === undefined)
+        errors.push(`${where}: export the decks' metadata as \`export const decks = { … }\`.`);
+      for (const [key, entry] of Object.entries((value ?? {}) as Record<string, unknown>)) {
+        if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+          errors.push(
+            `${where}: decks.${key} must be an object ({ title, description, controls, … }).`,
+          );
+          continue;
+        }
+        byId.set(toKebab(key), entry as Record<string, unknown>);
+        keys.set(toKebab(key), key);
+      }
+      const decks = new Set<string>();
+      found = {
+        keys,
+        decks,
+        entry: (deck) => {
+          decks.add(deck);
+          const e = byId.get(deck);
+          if (!e) return undefined;
+          const { controls, ...meta } = e;
+          return {
+            file: folderFile,
+            at: `decks.${keys.get(deck) ?? deck}`,
+            ...(Object.keys(meta).length > 0 ? { meta } : {}),
+            ...(controls !== undefined ? { controls } : {}),
+          };
+        },
+      };
+    }
+    folders.set(folderFile, found);
+    return found;
   };
 
   for (const product of config.products) {
@@ -153,20 +218,37 @@ export function buildManifestFromFiles(
       const deck = deckIdFromFile(file);
       files.watched.add(file);
       try {
-        let metaSource = file;
-        if (deckKind.metaSidecar) {
-          const sidecar = metaSidecarFor(file);
-          files.watched.add(sidecar);
-          metaSource = exists(sidecar) ? sidecar : '';
-        }
-        const statics = metaSource
-          ? readStaticExports(read(metaSource), rel(config, metaSource))
-          : {};
+        // A deck's meta and controls, most specific source first: the deck's own exports
+        // (TSX/TS), its sidecar `X.meta.ts`, the folder's `decks.meta.ts`. Each of the two comes
+        // from the first source that has it.
+        const sources: MetaSource[] = [];
+        if (!deckKind.metaSidecar)
+          sources.push({ file, ...readStaticExports(read(file), rel(config, file)) });
+        const sidecar = metaSidecarFor(file);
+        const folderFile = folderMetaFor(file);
+        files.watched.add(sidecar);
+        files.watched.add(folderFile);
+        if (sidecar !== folderFile && exists(sidecar))
+          sources.push({
+            file: sidecar,
+            ...readStaticExports(read(sidecar), rel(config, sidecar)),
+          });
+        const fromFolder = folderMeta(folderFile)?.entry(deck);
+        if (fromFolder) sources.push(fromFolder);
+        const metaFrom = sources.find((src) => src.meta !== undefined);
+        const controlsFrom = sources.find((src) => src.controls !== undefined);
+
         let meta: ExampleMeta = {};
-        if (statics.meta !== undefined) {
-          const r = validateExampleMeta(statics.meta);
+        if (metaFrom) {
+          const r = validateExampleMeta(metaFrom.meta);
           if (r.ok) meta = r.value;
-          else errors.push(...r.issues.map((i) => `${rel(config, metaSource)}: ${i}`));
+          else
+            errors.push(
+              ...r.issues.map(
+                (i) =>
+                  `${rel(config, metaFrom.file)}: ${metaFrom.at ? i.replace(/^meta/, metaFrom.at) : i}`,
+              ),
+            );
         }
         if (meta.draft && !options.includeDrafts) continue;
         const variant: VariantEntry = {
@@ -175,11 +257,18 @@ export function buildManifestFromFiles(
           file: rel(config, file),
           meta,
         };
-        if (deckKind.metaSidecar && metaSource) variant.metaFile = rel(config, metaSource);
-        if (statics.controls !== undefined) {
-          const r = validateControls(statics.controls);
+        const metaFile = (metaFrom ?? controlsFrom)?.file;
+        if (metaFile !== undefined && metaFile !== file) variant.metaFile = rel(config, metaFile);
+        if (controlsFrom) {
+          const r = validateControls(controlsFrom.controls);
           if (r.ok) variant.controls = r.value;
-          else errors.push(...r.issues.map((i) => `${rel(config, metaSource)}: ${i}`));
+          else
+            errors.push(
+              ...r.issues.map(
+                (i) =>
+                  `${rel(config, controlsFrom.file)}: ${controlsFrom.at ? `${controlsFrom.at}.${i}` : i}`,
+              ),
+            );
         }
         const list = comp.decks.get(deck) ?? [];
         if (list.some((v) => v.kind === kind)) {
@@ -259,6 +348,16 @@ export function buildManifestFromFiles(
     if (product.summary !== undefined) p.summary = product.summary;
     if (product.package !== undefined) p.package = product.package;
     manifest.products.push(p);
+  }
+
+  // A key in decks.meta.ts that names no deck is most likely a typo.
+  for (const [folderFile, folder] of folders) {
+    if (!folder) continue;
+    for (const [id, key] of folder.keys)
+      if (!folder.decks.has(id))
+        errors.push(
+          `${rel(config, folderFile)}: "${key}" names no deck in this folder. Decks here: ${[...folder.decks].sort().join(', ') || 'none'}.`,
+        );
   }
 
   if (errors.length > 0) {

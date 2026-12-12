@@ -77,6 +77,14 @@ export function deckNameFromFile(path: string): string {
   return basename(path).replace(DECK_FILE, '');
 }
 
+/** The file holding the metadata of every deck in a folder. */
+export const FOLDER_META_FILE = 'decks.meta.ts';
+
+/** The folder metadata file for a deck: `decks.meta.ts` next to it. */
+export function folderMetaFor(deckPath: string): string {
+  return `${dirname(toPosix(deckPath))}/${FOLDER_META_FILE}`;
+}
+
 /** The sidecar metadata file of a deck: `Range.decks.html` → `Range.meta.ts`. */
 export function metaSidecarFor(deckPath: string): string {
   return toPosix(deckPath).replace(DECK_FILE, '.meta.ts');

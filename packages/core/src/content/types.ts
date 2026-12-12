@@ -27,6 +27,12 @@ export interface ExampleMeta {
   events?: readonly string[];
 }
 
+/**
+ * `export const decks` in a folder's `decks.meta.ts`: each deck's metadata and controls, keyed by
+ * deck id (`read-only`) or file name (`ReadOnly`). Keeps deck files to the code a user writes.
+ */
+export type DecksMeta = Record<string, ExampleMeta & { controls?: ControlsSchema }>;
+
 // ---------------------------------------------------------------------------
 // Controls
 // ---------------------------------------------------------------------------

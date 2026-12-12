@@ -1,11 +1,11 @@
 /**
- * Reads `export const meta` and `export const controls` from a deck (or a `*.meta.ts` sidecar)
- * without running it. Both must be plain object literals; anything else is an error that names
+ * Reads `export const meta` and `export const controls` from a deck (or a `*.meta.ts` sidecar),
+ * and `export const decks` from a folder's `decks.meta.ts`, without running them. Both must be plain object literals; anything else is an error that names
  * the file, the export, the property and what to write instead.
  */
 import ts from 'typescript';
 
-export const STATIC_EXPORTS = ['meta', 'controls'] as const;
+export const STATIC_EXPORTS = ['meta', 'controls', 'decks'] as const;
 export type StaticExportName = (typeof STATIC_EXPORTS)[number];
 
 export class StaticMetaError extends Error {
@@ -123,11 +123,15 @@ export type StaticExports = Partial<Record<StaticExportName, unknown>>;
  * Extracts the static exports from source text. `file` is only used in error messages.
  * Throws `StaticMetaError` when an export exists but is not a plain literal.
  */
-export function readStaticExports(source: string, file: string): StaticExports {
+export function readStaticExports(
+  source: string,
+  file: string,
+  names: readonly StaticExportName[] = ['meta', 'controls'],
+): StaticExports {
   const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
   const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, kind);
   const result: StaticExports = {};
-  const wanted = new Set<string>(STATIC_EXPORTS);
+  const wanted = new Set<string>(names);
 
   for (const stmt of sf.statements) {
     if (

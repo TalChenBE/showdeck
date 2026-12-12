@@ -78,8 +78,15 @@ export function formatIssues(
       }
       continue;
     }
-    if (issue.code === 'invalid_type' && issue.input === undefined) {
-      lines.push(`${formatPath(issue.path)}: required`);
+    if (issue.code === 'invalid_type') {
+      // zod leaves `input` out of issues, so tell a missing value from a wrong one by the message:
+      // "Invalid input: expected number, received string".
+      const received = /received (\w+)/.exec(issue.message)?.[1];
+      lines.push(
+        received === undefined || received === 'undefined'
+          ? `${formatPath(issue.path)}: required`
+          : `${formatPath(issue.path)}: expected ${issue.expected}, got ${received}`,
+      );
       continue;
     }
     lines.push(`${formatPath(issue.path)}: ${issue.message}`);

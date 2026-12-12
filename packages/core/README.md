@@ -234,7 +234,7 @@ configured plugins say which suffixes exist:
 | `*.decks.ts`   | `dom`   | `@showdeck/html-plugin`  |
 | `*.decks.tsx`  | `react` | `@showdeck/react-plugin` |
 
-Every other file (helpers, `_fixtures.ts`, `*.meta.ts`, `*.d.ts`) is ignored.
+Every other file (helpers, `_fixtures.ts`, `*.meta.ts`, `decks.meta.ts`, `*.d.ts`) is ignored.
 
 - **Component folder:** the deck's folder, or its parent when the deck's folder is named `decks`.
   A `*.docs.mdx` file belongs to the folder it sits in.
@@ -273,6 +273,10 @@ Allowed inside the literal: strings, numbers, booleans, `null`, arrays and neste
 those, plus `as const`, `satisfies` and type annotations. A deck that breaks the rule fails the
 build with an error that names the file, the export and the property to change. For `.decks.html`
 decks, put the same exports in a sidecar file next to it: `Range.decks.html` → `Range.meta.ts`.
+Any deck can use a sidecar, or the folder's `decks.meta.ts` (`export const decks: DecksMeta`,
+each entry `{ ...meta, controls }`, keyed by deck id or file name), which keeps deck files to the
+code a user writes. Precedence, for `meta` and `controls` separately: the deck's own exports, its
+sidecar, then `decks.meta.ts`. The same plain-literal rule applies.
 
 ### TypeScript and same-named variants
 
