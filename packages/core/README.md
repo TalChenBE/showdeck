@@ -250,33 +250,48 @@ Helpers: `isDeckFile`, `isDocsFile`, `deckSuffixOf`, `kindFromFile(path, kinds)`
 `metaSidecarFor`, `componentDirOfDeck`, `componentDirOfDocs`, `componentIdFromDir`, `toKebab`,
 `titleFromName`, `componentKey`, `deckKey`, `variantKey`, `toPosix`.
 
-### `meta` and `controls` must be plain object literals
+### `decks.meta.ts`, and plain object literals
 
-Showdeck reads `export const meta` and `export const controls` **without running the deck**.
-Running it in Node would also run the component, and Web Components touch browser-only APIs at
-import time. So both exports must be written as literal objects:
+The site shows a deck file as it is, so keep a deck's title, description and controls out of it:
+put them in the folder's `decks.meta.ts`, one entry per deck, keyed by deck id or file name.
+
+```ts
+// decks/decks.meta.ts
+import type { DecksMeta } from 'showdeck';
+
+export const decks = {
+  Playground: {
+    title: 'Playground',
+    order: 0,
+    controls: {
+      variant: { type: 'select', options: ['primary', 'ghost'], default: 'primary' },
+    },
+  },
+} satisfies DecksMeta;
+```
+
+Showdeck reads this file **without running it** (running decks in Node would also run the
+components, and Web Components touch browser-only APIs at import time), so it must be written as
+literal objects:
 
 ```ts
 // OK
-export const meta = { title: 'Playground', order: 0, draft: false } satisfies ExampleMeta;
-export const controls: ControlsSchema = {
-  variant: { type: 'select', options: ['primary', 'ghost'] as const, default: 'primary' },
-};
+export const decks = { Playground: { title: 'Playground', order: 0 } } satisfies DecksMeta;
 
 // Not OK: spreads, function calls, and values imported from other files
-export const meta = { ...baseMeta, title: 'Playground' };
-export const controls = makeControls();
-export const controls = { size: { type: 'select', options: SIZES } };
+export const decks = { Playground: { ...baseMeta, title: 'Playground' } };
+export const decks = makeDecks();
+export const decks = { Playground: { controls: { size: { type: 'select', options: SIZES } } } };
 ```
 
 Allowed inside the literal: strings, numbers, booleans, `null`, arrays and nested objects of
-those, plus `as const`, `satisfies` and type annotations. A deck that breaks the rule fails the
-build with an error that names the file, the export and the property to change. For `.decks.html`
-decks, put the same exports in a sidecar file next to it: `Range.decks.html` → `Range.meta.ts`.
-Any deck can use a sidecar, or the folder's `decks.meta.ts` (`export const decks: DecksMeta`,
-each entry `{ ...meta, controls }`, keyed by deck id or file name), which keeps deck files to the
-code a user writes. Precedence, for `meta` and `controls` separately: the deck's own exports, its
-sidecar, then `decks.meta.ts`. The same plain-literal rule applies.
+those, plus `as const`, `satisfies` and type annotations. A file that breaks the rule fails the
+build with an error that names the file, the entry and the property to change.
+
+Two other places are still read, with the same rule: `export const meta` / `export const controls`
+in the deck itself (they then show in its code), and a sidecar next to it (`Range.decks.html` →
+`Range.meta.ts`). Precedence, for `meta` and `controls` separately: the deck's own exports, its
+sidecar, then `decks.meta.ts`.
 
 ### TypeScript and same-named variants
 

@@ -21,9 +21,9 @@ What it does, never overwriting a file:
 2. Writes `showdeck.config.ts` with the framework plugin(s), in Prettier's single-quote style. The
    site is named after the package, scope included (`@acme/ui` → `Acme UI`; a monorepo root's
    `-monorepo` is dropped), products after their package (`ui-kit` → `UI Kit`).
-3. Writes a sample component, `Hello`, into the first product: a React component with a deck
-   and controls, or a custom element with an html deck, `Basic.meta.ts` and
-   `showdeck/preview-setup.ts` that registers it. Each with a docs page.
+3. Writes a sample component, `Hello`, into the first product: a React component with a deck,
+   or a custom element with an html deck and `showdeck/preview-setup.ts` that registers it; the
+   deck's title and controls in `decks/decks.meta.ts`. Each with a docs page.
 4. Adds `docs:dev`, `docs:build` and `docs:preview` scripts and the devDependencies (existing
    ones are kept), and `.showdeck` to `.gitignore` when there is one.
 

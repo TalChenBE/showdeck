@@ -25,17 +25,23 @@ Peer dependencies: `react` and `react-dom` `^18.2.0 || ^19.0.0`, `vite`.
 // Basic.decks.tsx
 import { Button } from '../Button.tsx';
 
-export const meta = { title: 'Basic' };
-export const controls = { label: { type: 'text', default: 'Save' } };
-
 export default function Basic(props: { label: string }) {
   return <Button>{props.label}</Button>;
 }
 ```
 
-Control values arrive as props. `meta` and `controls` must be plain literals (they are read
-statically). Because decks export them next to the component, decks are left out of Fast
-Refresh: editing one remounts its previews. Components the decks import keep Fast Refresh.
+```ts
+// decks.meta.ts: titles and controls of every deck in this folder
+import type { DecksMeta } from 'showdeck';
+
+export const decks = {
+  Basic: { title: 'Basic', controls: { label: { type: 'text', default: 'Save' } } },
+} satisfies DecksMeta;
+```
+
+Control values arrive as props. The deck file is what the site shows, so it holds only the code a
+user would write. Decks are left out of Fast Refresh: editing one remounts its previews.
+Components the decks import keep Fast Refresh.
 
 ## Controls, API and events
 

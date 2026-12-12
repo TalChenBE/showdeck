@@ -33,7 +33,11 @@ describe('scaffold', () => {
       'src/components/Hello/Hello.docs.mdx',
       'src/components/Hello/Hello.tsx',
       'src/components/Hello/decks/Basic.decks.tsx',
+      'src/components/Hello/decks/decks.meta.ts',
     ]);
+    // The deck holds only what a user would write; its title and controls are in decks.meta.ts.
+    expect(read(dir, 'src/components/Hello/decks/Basic.decks.tsx')).not.toContain('export const');
+    expect(read(dir, 'src/components/Hello/decks/decks.meta.ts')).toContain('satisfies DecksMeta');
     expect(read(dir, 'showdeck.config.ts')).toMatchInlineSnapshot(`
       "import react from '@showdeck/react-plugin';
       import { defineConfig } from 'showdeck';

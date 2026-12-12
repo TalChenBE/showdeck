@@ -34,22 +34,27 @@ export function Hello({ name = 'world', loud = false }: HelloProps) {
 }
 `;
 
-const reactDeck = `import type { ControlsSchema, ExampleMeta } from 'showdeck';
-import { Hello } from '../Hello';
-
-export const meta = {
-  title: 'Basic',
-  description: 'Edit this file and the preview updates.',
-} satisfies ExampleMeta;
-
-export const controls = {
-  name: { type: 'text', default: 'world' },
-  loud: { type: 'boolean', default: false },
-} satisfies ControlsSchema;
+const reactDeck = `import { Hello } from '../Hello';
 
 export default function Basic(props: { name?: string; loud?: boolean }) {
   return <Hello {...props} />;
 }
+`;
+
+const reactMeta = `// Titles, descriptions and controls of this folder's examples, so the example files hold only
+// the code a user would write (that code is what the site shows).
+import type { DecksMeta } from 'showdeck';
+
+export const decks = {
+  Basic: {
+    title: 'Basic',
+    description: 'Edit this file and the preview updates.',
+    controls: {
+      name: { type: 'text', default: 'world' },
+      loud: { type: 'boolean', default: false },
+    },
+  },
+} satisfies DecksMeta;
 `;
 
 const element = `/** \`<hello-badge>\`: greets someone. */
@@ -75,13 +80,19 @@ if (!customElements.get('hello-badge')) customElements.define('hello-badge', Hel
 const htmlDeck = `<hello-badge name="world"></hello-badge>
 `;
 
-const htmlMeta = `import type { ControlsSchema, ExampleMeta } from 'showdeck';
+const htmlMeta = `// Titles, descriptions and controls of this folder's examples, so the example files hold only
+// the code a user would write (that code is what the site shows).
+import type { DecksMeta } from 'showdeck';
 
-export const meta = { title: 'Basic', description: 'Edit the markup and the preview updates.' } satisfies ExampleMeta;
-
-export const controls = {
-  name: { type: 'text', default: 'world', bind: 'attr' },
-} satisfies ControlsSchema;
+export const decks = {
+  Basic: {
+    title: 'Basic',
+    description: 'Edit the markup and the preview updates.',
+    controls: {
+      name: { type: 'text', default: 'world', bind: 'attr' },
+    },
+  },
+} satisfies DecksMeta;
 `;
 
 const previewSetup = (componentsDir: string) =>
@@ -102,6 +113,7 @@ export function sampleFiles(
       files: {
         'Hello/Hello.tsx': reactComponent,
         'Hello/decks/Basic.decks.tsx': reactDeck,
+        'Hello/decks/decks.meta.ts': reactMeta,
         'Hello/Hello.docs.mdx': docs('<Playground id="basic" />'),
       },
       setup: false,
@@ -111,7 +123,7 @@ export function sampleFiles(
     files: {
       'Hello/hello-badge.ts': element,
       'Hello/decks/Basic.decks.html': htmlDeck,
-      'Hello/decks/Basic.meta.ts': htmlMeta,
+      'Hello/decks/decks.meta.ts': htmlMeta,
       'Hello/Hello.docs.mdx': docs('<Playground id="basic" />'),
       'showdeck/preview-setup.ts': previewSetup(componentsDir),
     },

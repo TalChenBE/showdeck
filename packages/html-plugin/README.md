@@ -37,12 +37,17 @@ relative imports resolve and hot-update normally. HTML can't export values, so `
 ```
 
 ```ts
-// Basic.meta.ts
-import type { DeckMeta, ControlsSchema } from 'showdeck';
-export const meta: DeckMeta = { title: 'Basic' };
-export const controls: ControlsSchema = {
-  variant: { type: 'select', options: ['primary', 'secondary'], bind: 'attr' },
-};
+// decks.meta.ts: titles and controls of every deck in this folder
+import type { DecksMeta } from 'showdeck';
+
+export const decks = {
+  Basic: {
+    title: 'Basic',
+    controls: {
+      variant: { type: 'select', options: ['primary', 'secondary'], bind: 'attr' },
+    },
+  },
+} satisfies DecksMeta;
 ```
 
 Controls apply to the **target**: the element with `data-showdeck-target`, else the first custom
@@ -52,13 +57,11 @@ element. `bind` is `prop` (default, a property), `attr` (an attribute; booleans 
 ## `.decks.ts`
 
 A function that renders into the mount element and may return a cleanup (or a promise of one).
-`meta` and `controls` are exported from the deck itself.
+Its title and controls go in the folder's `decks.meta.ts`, as for html decks.
 
 ```ts
 import type { DomDeckModule } from '@showdeck/html-plugin';
 import { mountCounter } from '../counter.ts';
-
-export const meta = { title: 'Basic' };
 
 const deck: DomDeckModule['default'] = (mount, props) => {
   const counter = mountCounter(mount, props);
