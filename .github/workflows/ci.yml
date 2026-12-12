@@ -64,6 +64,9 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Type-aware lint resolves workspace packages through Windows junctions: check it here too.
+      - run: pnpm lint
+        if: matrix.node == '24'
       - run: pnpm --filter @showdeck/e2e exec playwright install chromium
       - run: node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/smoke-play.ts
         working-directory: e2e
