@@ -1,4 +1,4 @@
-import { Alert } from '../Alert';
+import { Alert } from '@acme/ui';
 
 export default function Basic() {
   return (

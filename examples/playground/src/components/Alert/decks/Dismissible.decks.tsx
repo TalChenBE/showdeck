@@ -1,12 +1,5 @@
 import { useState } from 'react';
-import type { ExampleMeta } from 'showdeck';
-import { Alert } from '../Alert';
-
-export const meta = {
-  title: 'Dismissible',
-  description: 'Pass onDismiss and the alert gets a close button. Press Edit and change the text.',
-  order: 1,
-} satisfies ExampleMeta;
+import { Alert } from '@acme/ui';
 
 export default function Dismissible() {
   const [open, setOpen] = useState(true);

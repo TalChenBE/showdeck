@@ -1,11 +1,4 @@
-import type { ExampleMeta } from 'showdeck';
-import { Badge } from '../Badge';
-
-export const meta = {
-  title: 'All tones',
-  description: 'Outline by default; solid for the one badge that must stand out.',
-  order: 1,
-} satisfies ExampleMeta;
+import { Badge } from '@acme/ui';
 
 export default function Tones() {
   return (
