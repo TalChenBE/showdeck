@@ -21,10 +21,23 @@ const exampleMetaSchema = z.strictObject({
   events: z.array(z.string().min(1)).optional(),
 });
 
+const scalar = z.union([z.string(), z.number(), z.boolean()]);
+const condition = z.union(
+  [
+    z.strictObject({ control: z.string().min(1), eq: scalar }),
+    z.strictObject({ control: z.string().min(1), neq: scalar }),
+    z.strictObject({ control: z.string().min(1), truthy: z.boolean() }),
+  ],
+  {
+    error:
+      'if must be { control, eq }, { control, neq } or { control, truthy }, e.g. { control: "variant", eq: "link" }',
+  },
+);
 const display = {
   label: z.string().optional(),
   description: z.string().optional(),
   group: z.string().optional(),
+  if: condition.optional(),
 };
 const binding = {
   bind: z.enum(['prop', 'attr', 'slot']).optional(),
@@ -87,7 +100,21 @@ const control = z.discriminatedUnion(
   ],
   { error: 'type must be one of boolean, text, number, select, radio, color, date, json' },
 );
-const controlsSchema = z.record(z.string(), control);
+const controlsSchema = z.record(z.string(), control).superRefine((controls, ctx) => {
+  const names = Object.keys(controls);
+  for (const [name, def] of Object.entries(controls)) {
+    const on = def.if?.control;
+    if (on === undefined || (on !== name && names.includes(on))) continue;
+    ctx.addIssue({
+      code: 'custom',
+      path: [name, 'if', 'control'],
+      message:
+        on === name
+          ? 'a control cannot depend on itself'
+          : `"${on}" is not a control of this deck. Use one of: ${names.filter((n) => n !== name).join(', ')}`,
+    });
+  }
+});
 
 export type ValidationResult<T> = { ok: true; value: T } | { ok: false; issues: string[] };
 

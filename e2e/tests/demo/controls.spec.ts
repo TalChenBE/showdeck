@@ -33,8 +33,13 @@ test('React controls update the preview in place and regenerate the code', async
   const button = frame.locator('button.demo-button');
   await expect(button).toHaveText('Click me');
 
+  // Grouped: variant and size under Appearance; size shows only for filled buttons (`if`).
+  const appearance = controls.getByRole('group', { name: 'Appearance' });
+  await expect(appearance.getByLabel('Size')).toBeVisible();
+  await expect(controls.getByRole('group', { name: 'State' }).getByLabel('Disabled')).toBeVisible();
   await controls.getByLabel('variant').selectOption('ghost');
   await expect(button).toHaveClass(/demo-button--ghost/);
+  await expect(appearance.getByLabel('Size')).toHaveCount(0);
   await controls.getByLabel('disabled').check();
   await expect(button).toBeDisabled();
   await controls.getByLabel('Label').fill('Save');

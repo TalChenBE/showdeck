@@ -218,7 +218,14 @@ export const controls = {
 ```
 
 Types: `boolean`, `text`, `number`, `select`, `radio`, `color`, `date` (ISO string), `json`.
-Each control can set `label`, `description` and `group`, and how its value is applied (`bind`):
+The label defaults to the name written out (`readOnly` → "Read only"). Controls with the same
+`group` share a titled box. `if` shows a control only while another one has a value:
+
+```ts
+href: { type: 'text', if: { control: 'as', eq: 'link' } }, // also { neq } and { truthy: true }
+```
+
+A hidden control keeps its value. Each control also sets how its value is applied (`bind`):
 
 | `bind`                     | React deck                                   | Web Component (html and TypeScript decks)                        |
 | -------------------------- | -------------------------------------------- | ---------------------------------------------------------------- |

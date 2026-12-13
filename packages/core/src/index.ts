@@ -46,6 +46,7 @@ export {
   changedValues,
   componentDefaults,
   humanize,
+  controlVisible,
 } from './controls/values.ts';
 export { toDom, toHtml, toJsx } from './controls/codegen.ts';
 export { autoControls, eventNames, controlShapeOf, splitUnion } from './controls/auto.ts';
@@ -68,6 +69,7 @@ export type {
   ControlType,
   ControlBinding,
   ControlDisplay,
+  ControlCondition,
   ControlDefinition,
   ControlsSchema,
   ControlValues,

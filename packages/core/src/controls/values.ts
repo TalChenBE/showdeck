@@ -2,7 +2,12 @@
  * Control values: defaults, binding defaults and comparison. Pure functions shared by the shell
  * (controls panel) and the preview (renderers).
  */
-import type { ComponentApi, ControlValues, ControlsSchema } from '../content/types.ts';
+import type {
+  ComponentApi,
+  ControlDefinition,
+  ControlValues,
+  ControlsSchema,
+} from '../content/types.ts';
 import { memberDefault } from './auto.ts';
 
 /** The default of every control that has one. */
@@ -85,6 +90,16 @@ export function changedValues(
     if (name in defaults) return sameValue(value, defaults[name]) ? [] : [[name, value]];
     return value === false ? [] : [[name, value]];
   });
+}
+
+/** Whether a control shows in the panel, given the current values (its `if`). */
+export function controlVisible(def: ControlDefinition, values: ControlValues): boolean {
+  const when = def.if;
+  if (!when) return true;
+  const value = values[when.control];
+  if ('eq' in when) return value === when.eq;
+  if ('neq' in when) return value !== when.neq;
+  return Boolean(value) === when.truthy;
 }
 
 /**

@@ -66,10 +66,22 @@ export type ControlBinding =
   /** Text content of a named slot, or of the default slot when `slot` is omitted. */
   | { bind: 'slot'; slot?: string };
 
+/**
+ * Show a control only while another control (by name) has a value: equal to `eq`, different from
+ * `neq`, or truthy (`truthy: true`) or falsy (`truthy: false`). A hidden control keeps its value.
+ */
+export type ControlCondition =
+  | { control: string; eq: string | number | boolean }
+  | { control: string; neq: string | number | boolean }
+  | { control: string; truthy: boolean };
+
 export interface ControlDisplay {
   label?: string;
   description?: string;
+  /** Controls with the same `group` share a titled box in the panel. */
   group?: string;
+  /** Show this control only when the condition holds. */
+  if?: ControlCondition;
 }
 
 export type ControlDefinition = Control & ControlBinding & ControlDisplay;

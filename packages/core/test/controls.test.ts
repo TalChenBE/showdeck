@@ -5,7 +5,9 @@ import {
   controlShapeOf,
   defaultValues,
   eventNames,
+  controlVisible,
   humanize,
+  validateControls,
   splitUnion,
   toCloneable,
   toDom,
@@ -383,5 +385,36 @@ describe('humanize', () => {
     expect(humanize('ariaURL')).toBe('Aria URL');
     expect(humanize('HTMLContent')).toBe('HTML content');
     expect(humanize('size2x')).toBe('Size2x');
+  });
+});
+
+describe('conditional controls (if)', () => {
+  const base = { type: 'text' } as const;
+  it('shows a control while its condition holds', () => {
+    const eq = { ...base, if: { control: 'variant', eq: 'link' } };
+    expect(controlVisible(eq, { variant: 'link' })).toBe(true);
+    expect(controlVisible(eq, { variant: 'primary' })).toBe(false);
+    const neq = { ...base, if: { control: 'variant', neq: 'ghost' } };
+    expect(controlVisible(neq, { variant: 'ghost' })).toBe(false);
+    expect(controlVisible(neq, {})).toBe(true);
+    const truthy = { ...base, if: { control: 'loading', truthy: true } };
+    expect(controlVisible(truthy, { loading: true })).toBe(true);
+    expect(controlVisible(truthy, { loading: false })).toBe(false);
+    expect(controlVisible(base, {})).toBe(true);
+  });
+  it('rejects a condition on a control that does not exist', () => {
+    const r = validateControls({
+      variant: { type: 'select', options: ['a'] },
+      href: { type: 'text', if: { control: 'kind', eq: 'link' } },
+    });
+    expect(r.ok ? [] : r.issues).toEqual([
+      'controls.href.if.control: "kind" is not a control of this deck. Use one of: variant',
+    ]);
+  });
+  it('rejects a malformed condition', () => {
+    const r = validateControls({ a: { type: 'text', if: { control: 'b' } }, b: { type: 'text' } });
+    expect(r.ok ? [] : r.issues).toEqual([
+      'controls.a.if: if must be { control, eq }, { control, neq } or { control, truthy }, e.g. { control: "variant", eq: "link" }',
+    ]);
   });
 });

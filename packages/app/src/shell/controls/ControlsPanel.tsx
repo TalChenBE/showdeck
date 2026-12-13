@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  controlVisible,
   humanize,
   type ControlDefinition,
   type ControlValues,
@@ -129,11 +130,13 @@ export function ControlsPanel({
 }) {
   const ui = useUI();
   const groups = new Map<string, [string, ControlDefinition][]>();
-  for (const [name, def] of Object.entries(schema)) {
+  const all = Object.entries(schema);
+  for (const [name, def] of all) {
+    if (!controlVisible(def, values)) continue;
     const g = def.group ?? '';
     groups.set(g, [...(groups.get(g) ?? []), [name, def]]);
   }
-  if (groups.size === 0) return <p className={s.muted}>{strings.noControls}</p>;
+  if (all.length === 0) return <p className={s.muted}>{strings.noControls}</p>;
   return (
     <div className={s.controls} data-showdeck-controls="">
       {[...groups].map(([group, entries]) => (

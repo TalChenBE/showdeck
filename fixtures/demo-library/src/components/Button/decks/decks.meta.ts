@@ -8,9 +8,21 @@ export const decks = {
     description: 'Try every variant and size.',
     order: 0,
     controls: {
-      variant: { type: 'select', options: ['primary', 'secondary', 'ghost'], default: 'primary' },
-      size: { type: 'radio', options: ['sm', 'md', 'lg'], default: 'md' },
-      disabled: { type: 'boolean', default: false },
+      variant: {
+        type: 'select',
+        options: ['primary', 'secondary', 'ghost'],
+        default: 'primary',
+        group: 'Appearance',
+      },
+      // A demo of `if`: the size control shows for filled buttons only.
+      size: {
+        type: 'radio',
+        options: ['sm', 'md', 'lg'],
+        default: 'md',
+        group: 'Appearance',
+        if: { control: 'variant', neq: 'ghost' },
+      },
+      disabled: { type: 'boolean', default: false, group: 'State' },
       children: { type: 'text', default: 'Click me', label: 'Label' },
     },
   },
