@@ -12,6 +12,12 @@ const exampleMetaSchema = z.strictObject({
   order: z.number().optional(),
   draft: z.boolean().optional(),
   height: z.union([z.literal('auto'), z.number().positive()]).optional(),
+  layout: z
+    .enum(['centered', 'padded', 'fullscreen'], {
+      error: (issue) =>
+        `${JSON.stringify(issue.input)} is not a layout. Use "centered", "padded" or "fullscreen"`,
+    })
+    .optional(),
   events: z.array(z.string().min(1)).optional(),
 });
 

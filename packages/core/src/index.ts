@@ -57,6 +57,7 @@ export type { PreviewParams } from './preview-url.ts';
 export type {
   ExampleKind,
   Direction,
+  PreviewLayout,
   ExampleMeta,
   DecksMeta,
   Control,

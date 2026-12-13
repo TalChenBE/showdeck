@@ -6,6 +6,22 @@ body {
   display: flow-root;
   padding: 1rem;
 }
+/* Layouts (?layout=): #root keeps its natural height, which is what the frame is sized to. */
+[data-sd-layout='fullscreen'] #root {
+  padding: 0;
+}
+[data-sd-layout='centered'],
+[data-sd-layout='centered'] body {
+  block-size: 100%;
+}
+[data-sd-layout='centered'] body {
+  display: grid;
+  place-items: center;
+}
+[data-sd-layout='centered'] #root {
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
 .sd-preview-error {
   margin: 0;
   padding: 0.75rem 1rem;

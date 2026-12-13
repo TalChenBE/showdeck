@@ -1,4 +1,4 @@
-import type { Direction } from '../content/types.ts';
+import type { Direction, PreviewLayout } from '../content/types.ts';
 import type { KindRegistry, ShowdeckPlugin } from '../plugin/types.ts';
 
 export interface ProductMetadataConfig {
@@ -42,6 +42,8 @@ export interface PreviewConfig {
   directions?: Direction[];
   /** Named viewport widths in px for the dev toolbar. */
   viewports?: Record<string, number>;
+  /** Default placement of examples in their frame. Default `padded`; the hero always centers. */
+  layout?: PreviewLayout;
 }
 
 export interface LiveConfig {
@@ -125,6 +127,7 @@ export interface ResolvedConfig {
     themes: string[];
     directions: Direction[];
     viewports: Record<string, number>;
+    layout: PreviewLayout;
   };
   live: {
     /** Name used in code → specifier loaded in the browser. */

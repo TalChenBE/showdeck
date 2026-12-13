@@ -13,6 +13,12 @@ export type Direction = 'ltr' | 'rtl';
  *
  * Must be a plain object literal: the plugin reads it without running the deck.
  */
+/**
+ * How a preview places the example: `padded` (default) adds space around it, `centered` puts it
+ * in the middle of the frame, `fullscreen` gives it the whole frame with no space.
+ */
+export type PreviewLayout = 'centered' | 'padded' | 'fullscreen';
+
 export interface ExampleMeta {
   /** Display title. Default: derived from the file name. */
   title?: string;
@@ -23,6 +29,8 @@ export interface ExampleMeta {
   draft?: boolean;
   /** Iframe height: `'auto'` (default) follows the content, a number is a fixed height in px. */
   height?: 'auto' | number;
+  /** Placement in the preview frame. Default: `preview.layout`, else `padded`; the hero centers. */
+  layout?: PreviewLayout;
   /** Extra event names to listen for in the events panel, on top of the ones in the manifest. */
   events?: readonly string[];
 }
@@ -30,6 +38,7 @@ export interface ExampleMeta {
 /**
  * `export const decks` in a folder's `decks.meta.ts`: each deck's metadata and controls, keyed by
  * deck id (`read-only`) or file name (`ReadOnly`). Keeps deck files to the code a user writes.
+ * The `'*'` entry sets defaults for every deck in the folder: `layout`, `height` and `events`.
  */
 export type DecksMeta = Record<string, ExampleMeta & { controls?: ControlsSchema }>;
 
@@ -139,6 +148,8 @@ export interface DeckEntry {
   order?: number;
   draft: boolean;
   height: 'auto' | number;
+  /** Set when the deck (or its folder's `'*'` entry) chose one. */
+  layout?: PreviewLayout;
   /** In plugin order (the framework-tab order). */
   variants: VariantEntry[];
 }

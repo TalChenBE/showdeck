@@ -79,6 +79,8 @@ interface FolderMeta {
   keys: Map<string, string>;
   /** Deck ids found in the folder. */
   decks: Set<string>;
+  /** The `'*'` entry: defaults for every deck here. */
+  defaults: ExampleMeta;
 }
 
 /** Where a deck's meta and controls were read from. */
@@ -88,6 +90,28 @@ interface MetaSource {
   at?: string;
   meta?: unknown;
   controls?: unknown;
+}
+
+/** Only placement fields make sense for every deck of a folder. */
+const FOLDER_DEFAULT_KEYS = new Set(['layout', 'height', 'events']);
+
+/** A decks.meta.ts `'*'` entry, validated: defaults for every deck in the folder. */
+function folderDefaults(
+  entry: Record<string, unknown>,
+  where: string,
+  errors: string[],
+): ExampleMeta {
+  const other = Object.keys(entry).filter((k) => !FOLDER_DEFAULT_KEYS.has(k));
+  if (other.length > 0) {
+    errors.push(
+      `${where}: decks['*'] sets defaults for every deck here, so it takes only ${[...FOLDER_DEFAULT_KEYS].join(', ')}. Move ${other.join(', ')} to a deck's own entry.`,
+    );
+    return {};
+  }
+  const r = validateExampleMeta(entry);
+  if (r.ok) return r.value;
+  errors.push(...r.issues.map((i) => `${where}: ${i.replace(/^meta/, "decks['*']")}`));
+  return {};
 }
 
 function rel(config: ResolvedConfig, file: string): string {
@@ -121,6 +145,7 @@ export function buildManifestFromFiles(
       const value = readStaticExports(read(folderFile), where, ['decks']).decks;
       const byId = new Map<string, Record<string, unknown>>();
       const keys = new Map<string, string>(); // deck id → key as written
+      let defaults: ExampleMeta = {};
       if (value === undefined)
         errors.push(`${where}: export the decks' metadata as \`export const decks = { … }\`.`);
       for (const [key, entry] of Object.entries((value ?? {}) as Record<string, unknown>)) {
@@ -130,6 +155,10 @@ export function buildManifestFromFiles(
           );
           continue;
         }
+        if (key === '*') {
+          defaults = folderDefaults(entry as Record<string, unknown>, where, errors);
+          continue;
+        }
         byId.set(toKebab(key), entry as Record<string, unknown>);
         keys.set(toKebab(key), key);
       }
@@ -137,6 +166,7 @@ export function buildManifestFromFiles(
       found = {
         keys,
         decks,
+        defaults,
         entry: (deck) => {
           decks.add(deck);
           const e = byId.get(deck);
@@ -236,6 +266,7 @@ export function buildManifestFromFiles(
         const fromFolder = folderMeta(folderFile)?.entry(deck);
         if (fromFolder) sources.push(fromFolder);
         const metaFrom = sources.find((src) => src.meta !== undefined);
+        const folderDefaults = folderMeta(folderFile)?.defaults ?? {};
         const controlsFrom = sources.find((src) => src.controls !== undefined);
 
         let meta: ExampleMeta = {};
@@ -250,6 +281,7 @@ export function buildManifestFromFiles(
               ),
             );
         }
+        meta = { ...folderDefaults, ...meta };
         if (meta.draft && !options.includeDrafts) continue;
         const variant: VariantEntry = {
           kind,
@@ -307,6 +339,7 @@ export function buildManifestFromFiles(
         };
         if (primary.meta.description !== undefined) entry.description = primary.meta.description;
         if (primary.meta.order !== undefined) entry.order = primary.meta.order;
+        if (primary.meta.layout !== undefined) entry.layout = primary.meta.layout;
         decks.push(entry);
       }
       if (decks.length === 0 && !comp.docsFile) continue;

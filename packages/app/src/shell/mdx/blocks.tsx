@@ -73,6 +73,7 @@ function Guidance({ tone, example, children }: GuidanceProps & { tone: 'do' | 'd
           deck={deck.id}
           title={deck.title}
           height={deck.height}
+          {...(deck.layout ? { layout: deck.layout } : {})}
         />
       ) : null}
       <div className={s.blockBody}>{children}</div>

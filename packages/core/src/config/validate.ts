@@ -173,6 +173,7 @@ function resolveConfig(
       themes: [...(preview.themes ?? DEFAULT_THEMES)],
       directions: [...(preview.directions ?? DEFAULT_DIRECTIONS)],
       viewports: { ...(preview.viewports ?? DEFAULT_VIEWPORTS) },
+      layout: preview.layout ?? 'padded',
     },
     live: { modules: normalizeModules(config.live?.modules) },
     devRoutesInProd: config.devRoutesInProd ?? false,

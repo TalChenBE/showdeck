@@ -1,4 +1,4 @@
-import type { Direction } from '../content/types.ts';
+import type { Direction, PreviewLayout } from '../content/types.ts';
 
 /** The serializable part of the config, exposed to the browser as `virtual:showdeck/config`. */
 export interface ClientConfig {
@@ -21,6 +21,7 @@ export interface ClientConfig {
     themes: string[];
     directions: Direction[];
     viewports: Record<string, number>;
+    layout: PreviewLayout;
   };
   /** Names usable in the live editor. */
   liveModules: string[];

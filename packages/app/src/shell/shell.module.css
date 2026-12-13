@@ -326,10 +326,11 @@
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
-  inline-size: 200%;
-  block-size: 200%;
+  /* Rendered at 4/3 of the card and scaled to 3/4: a little smaller, still readable. */
+  inline-size: calc(100% * 4 / 3);
+  block-size: calc(100% * 4 / 3);
   border: 0;
-  transform: scale(0.5);
+  transform: scale(0.75);
   transform-origin: 0 0;
 }
 .thumbnail:dir(rtl) iframe {

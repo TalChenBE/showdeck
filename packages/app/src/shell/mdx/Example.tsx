@@ -171,6 +171,7 @@ export function Example(props: ExampleProps) {
               variant={variant.kind}
               title={deck.title}
               height={deck.height}
+              {...(deck.layout ? { layout: deck.layout } : {})}
               hero={props.hero ?? false}
               minHeight={props.hero ? 160 : 48}
             />

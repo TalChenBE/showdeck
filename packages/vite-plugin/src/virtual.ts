@@ -101,6 +101,7 @@ export function clientConfig({
       themes: config.preview.themes,
       directions: config.preview.directions,
       viewports: config.preview.viewports,
+      layout: config.preview.layout,
     },
     liveModules: Object.keys(liveModules(config)),
     devRoutes: dev || config.devRoutesInProd,

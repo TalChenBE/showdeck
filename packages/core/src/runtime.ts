@@ -17,7 +17,7 @@ export { forwardDomEvents, isHandlerProp } from './controls/events.ts';
 export { toCloneable } from './controls/cloneable.ts';
 export { parsePreviewParams } from './preview-url.ts';
 export { LiveImportError, LiveSyntaxError, type LiveTransform } from './live/types.ts';
-export type { ControlsSchema, Direction } from './content/types.ts';
+export type { ControlsSchema, Direction, PreviewLayout } from './content/types.ts';
 export type {
   PreviewEvent,
   PreviewWrapperProps,

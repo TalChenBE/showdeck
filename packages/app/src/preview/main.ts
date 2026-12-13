@@ -32,6 +32,7 @@ const html = document.documentElement;
 const root = document.getElementById('root') as HTMLElement;
 const params = parsePreviewParams(location.search);
 const bridge = createPreviewBridge(params?.frameId);
+html.dataset['sdLayout'] = params?.layout ?? 'padded';
 let renderer: Renderer | undefined;
 
 performance.setResourceTimingBufferSize(10_000);

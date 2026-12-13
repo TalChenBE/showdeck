@@ -9,6 +9,7 @@ export type {
   LiveConfig,
   ExampleMeta,
   DecksMeta,
+  PreviewLayout,
   ControlsSchema,
   ControlDefinition,
   Control,

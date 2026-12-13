@@ -119,6 +119,8 @@ test('on a phone the menu folds away and nothing scrolls sideways', async ({
   page,
   consoleErrors,
 }) => {
+  await page.goto('/demo/button');
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden(); // wide screen
   await page.setViewportSize({ width: 390, height: 844 });
   for (const path of ['/demo/button', '/demo/date-input', '/demo/toggle']) {
     await page.goto(path);
@@ -136,5 +138,26 @@ test('on a phone the menu folds away and nothing scrolls sideways', async ({
   await nav.getByRole('treeitem', { name: 'Card' }).click();
   await expect(page).toHaveURL(/\/demo\/card$/);
   await expect(nav).toBeHidden();
+  expect(consoleErrors).toEqual([]);
+});
+
+test('the hero centers its example; other examples keep the default padding', async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto('/demo/button');
+  const hero = page.locator('iframe').first();
+  await expect(hero).toHaveAttribute('src', /layout=centered/);
+  const frame = hero.contentFrame();
+  await expect(frame.locator('html')).toHaveAttribute('data-sd-layout', 'centered');
+  const { root, view } = await frame.locator('html').evaluate(() => ({
+    root: document.getElementById('root')?.getBoundingClientRect().toJSON() as DOMRect,
+    view: { width: innerWidth, height: innerHeight },
+  }));
+  // The content box sits in the middle of the frame, both ways.
+  expect(Math.abs(root.x + root.width / 2 - view.width / 2)).toBeLessThan(2);
+  expect(Math.abs(root.y + root.height / 2 - view.height / 2)).toBeLessThan(2);
+  const example = page.locator('[data-showdeck-example="demo/button/variants"] iframe');
+  await expect(example).not.toHaveAttribute('src', /layout=/);
   expect(consoleErrors).toEqual([]);
 });

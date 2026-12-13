@@ -197,6 +197,33 @@ describe('decks.meta.ts and sidecars keep deck files clean', () => {
       /decks\.meta\.ts: decks\.basic\.order: expected number, got string[\s\S]*decks\.meta\.ts: "basik" names no deck in this folder\. Decks here: basic\./,
     );
   });
+
+  it("applies the '*' entry to every deck of the folder; a deck's own value wins", () => {
+    const { manifest } = build({
+      '/r/ds/Card/decks/Basic.decks.tsx': tsx(),
+      '/r/ds/Card/decks/Wide.decks.tsx': tsx(),
+      '/r/ds/Card/decks/decks.meta.ts': `export const decks = {
+        '*': { layout: 'centered', height: 200 },
+        Wide: { title: 'Wide', layout: 'fullscreen' },
+      };`,
+    });
+    expect(manifest.examples['ds/card/basic']).toMatchObject({ layout: 'centered', height: 200 });
+    expect(manifest.examples['ds/card/wide']).toMatchObject({ layout: 'fullscreen', height: 200 });
+  });
+
+  it("reports a '*' entry with per-deck fields, and an unknown layout", () => {
+    expect(() =>
+      build({
+        '/r/ds/Card/decks/Basic.decks.tsx': tsx(),
+        '/r/ds/Card/decks/decks.meta.ts': `export const decks = {
+          '*': { title: 'All' },
+          Basic: { layout: 'middle' },
+        };`,
+      }),
+    ).toThrow(
+      /decks\['\*'\] sets defaults for every deck here, so it takes only layout, height, events\. Move title[\s\S]*decks\.Basic\.layout: "middle" is not a layout/,
+    );
+  });
 });
 
 describe('kinds come from plugins', () => {

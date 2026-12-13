@@ -143,6 +143,7 @@ export function DevPage() {
           variant={variant.kind}
           title={entry.title}
           height={entry.height}
+          {...(entry.layout ? { layout: entry.layout } : {})}
           minHeight={192}
           lazy={false}
           values={controls.values}

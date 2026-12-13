@@ -103,6 +103,11 @@ export const previewSchema = z.strictObject({
   wrappers: wrappersSchema.optional(),
   themes: z.array(nonEmpty('theme')).min(1, 'list at least one theme').optional(),
   directions: z.array(direction).min(1, 'list at least one direction').optional(),
+  layout: z
+    .enum(['centered', 'padded', 'fullscreen'], {
+      error: 'layout must be "centered", "padded" or "fullscreen"',
+    })
+    .optional(),
   viewports: z
     .record(
       z.string(),

@@ -158,6 +158,7 @@ export function Playground(props: PlaygroundProps) {
           variant={variant.kind}
           title={deck.title}
           height={deck.height}
+          {...(deck.layout ? { layout: deck.layout } : {})}
           minHeight={96}
           values={controls.values}
           onEvent={controls.onEvent}

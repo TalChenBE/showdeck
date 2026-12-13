@@ -32,6 +32,8 @@ export function Thumbnail({ deck }: { deck: DeckEntry }) {
     component: deck.component,
     deck: deck.id,
     embed: true,
+    // Small components read best in the middle of the card.
+    layout: deck.layout === 'fullscreen' ? 'fullscreen' : 'centered',
     ...(theme ? { theme } : {}),
   });
   return (

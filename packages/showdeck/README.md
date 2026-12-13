@@ -119,6 +119,19 @@ One entry serves every variant of the deck. A deck can also export `meta` and `c
 `decks.meta.ts`. Without any, the title comes from the file name. A key that names no deck is an
 error, so a typo doesn't go unnoticed.
 
+**Layout.** `layout` places the example in its frame: `padded` (the default) adds space around
+it, `centered` puts it in the middle, `fullscreen` gives it the whole frame (pages, app shells).
+The hero at the top of a docs page is centered unless the deck says otherwise. Set a default for
+the whole site with `preview.layout`, or for one folder with a `'*'` entry, which takes
+`layout`, `height` and `events` and applies to every deck there:
+
+```ts
+export const decks = {
+  '*': { layout: 'centered' },
+  Page: { title: 'Full page', layout: 'fullscreen' },
+} satisfies DecksMeta;
+```
+
 Each preview renders in its own iframe. The iframe gives **isolation**: global CSS,
 custom-element registries and React roots of one example cannot affect another or the docs
 page. It is not a security sandbox: previews run on the same origin as the site.

@@ -7,6 +7,7 @@ import {
   type Direction,
   type ParentMessage,
   type PreviewEvent,
+  type PreviewLayout,
 } from '@showdeck/core';
 import { config } from './data.ts';
 import { useFollowedPreviewTheme } from './shell-theme.tsx';
@@ -26,6 +27,8 @@ export interface PreviewFrameProps {
   /** Load only when scrolled near the viewport. Default true. */
   lazy?: boolean;
   hero?: boolean;
+  /** The deck's layout; default `preview.layout`, but `centered` for the hero. */
+  layout?: PreviewLayout;
   /** Preview theme; default: the site's theme when `preview.themes` has it, else the first. */
   theme?: string;
   dir?: Direction;
@@ -51,6 +54,7 @@ export function PreviewFrame(props: PreviewFrameProps) {
     hero,
   } = props;
   const ui = useUI();
+  const layout = props.layout ?? (hero ? 'centered' : config.preview.layout);
   const followed = useFollowedPreviewTheme();
   const theme = props.theme ?? followed;
   const frameId = `sd${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
@@ -164,6 +168,7 @@ export function PreviewFrame(props: PreviewFrameProps) {
     deck,
     frameId,
     embed: true,
+    ...(layout === 'padded' ? {} : { layout }),
     ...(variant ? { variant } : {}),
     ...(initialEnv.theme ? { theme: initialEnv.theme } : {}),
     ...(initialEnv.dir ? { dir: initialEnv.dir } : {}),
