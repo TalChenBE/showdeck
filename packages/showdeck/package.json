@@ -5,7 +5,9 @@
   "description": "Showdeck: the package users install. CLI (dev, build, preview) and defineConfig.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./plugin": "./src/plugin.ts",
+    "./runtime": "./src/runtime.ts"
   },
   "scripts": {
     "typecheck": "tsc -p ."

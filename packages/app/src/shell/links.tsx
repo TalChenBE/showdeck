@@ -16,7 +16,7 @@ export function LinkInterceptor({ children }: { children: ReactNode }) {
     if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin || !url.pathname.startsWith(config.base)) return;
-    if (url.pathname.endsWith('.html')) return;
+    if (/\.[a-z0-9]+$/i.test(url.pathname)) return; // files (preview.html, llms.txt, page.md)
     if (url.pathname === location.pathname && url.hash) return; // in-page anchors
     e.preventDefault();
     void navigate(`/${url.pathname.slice(config.base.length)}${url.search}${url.hash}`);

@@ -75,7 +75,7 @@ optional members (controls, API tables, live editing), so plugins written now ke
 
 ```ts
 import { fileURLToPath } from 'node:url';
-import type { ShowdeckPlugin } from '@showdeck/core';
+import type { ShowdeckPlugin } from 'showdeck/plugin'; // or '@showdeck/core'
 import solidVite from 'vite-plugin-solid';
 
 export function solid(): ShowdeckPlugin {
@@ -119,7 +119,7 @@ export function solid(): ShowdeckPlugin {
 The renderer gets the deck module as Vite loaded it, and one renderer instance per mount:
 
 ```ts
-import type { RendererFactory } from '@showdeck/core';
+import type { RendererFactory } from 'showdeck/runtime'; // or '@showdeck/core/runtime'
 
 const create: RendererFactory<{ default: (props: object) => Node }> = (options) => {
   let el: HTMLElement | undefined;
