@@ -12,7 +12,7 @@ const MAX_RESULTS = 12;
 
 type Result = Pick<SearchEntry, 'id' | 'type' | 'title' | 'href' | 'context'>;
 
-function isTyping(target: EventTarget | null): boolean {
+export function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
 }

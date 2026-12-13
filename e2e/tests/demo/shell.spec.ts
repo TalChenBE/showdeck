@@ -315,3 +315,26 @@ test('content blocks: callout, palette, token table, steps, tabs and keys', asyn
   await expect(page.locator('kbd kbd')).toHaveText(['Ctrl', 'K']);
   expect(consoleErrors).toEqual([]);
 });
+
+test('keyboard shortcuts: ? lists them, [ and ] move between components, t switches theme', async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto('/demo/button');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Button');
+  await page.keyboard.press('?');
+  const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  await expect(dialog.locator('[data-showdeck-shortcuts] dt')).toHaveCount(4);
+  await page.keyboard.press('t'); // the dialog has the keys: no theme change
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  const html = page.locator('html');
+  const before = await html.getAttribute('data-sd-theme');
+  await page.keyboard.press('t');
+  await expect(html).not.toHaveAttribute('data-sd-theme', before ?? '');
+  await page.keyboard.press(']');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Card');
+  await page.keyboard.press('[');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Button');
+  expect(consoleErrors).toEqual([]);
+});

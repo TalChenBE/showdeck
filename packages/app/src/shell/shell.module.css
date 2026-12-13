@@ -699,3 +699,22 @@
 .tokenPreview[data-kind='space'] {
   border: 0;
 }
+
+/* The "?" dialog (Shortcuts.tsx). */
+.shortcutsTitle {
+  margin: 0 0 var(--sd-space-3);
+  font-size: var(--sd-font-size-lg);
+}
+.shortcuts {
+  display: grid;
+  gap: var(--sd-space-2);
+  margin: 0;
+}
+.shortcut {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--sd-space-3);
+}
+.shortcut dd {
+  margin: 0;
+}

@@ -218,6 +218,9 @@ file times are used). In CI, check out the full history (`fetch-depth: 0` with
 summary, tags, category, headings, deck titles) and docs headings. The index is built at build
 time with minisearch; in dev it is rebuilt when docs change.
 
+**Keyboard:** `/` or Ctrl+K searches, `[` and `]` go to the previous and next component, `t`
+switches light and dark, and `?` lists these keys.
+
 ### Controls
 
 A deck's `controls` go in its `decks.meta.ts` entry (or its own export, or its `X.meta.ts`):

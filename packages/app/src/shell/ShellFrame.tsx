@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
+import { useCallback, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { brand } from 'virtual:showdeck/ui';
 import { config, href } from './data.ts';
 import { LinkInterceptor } from './links.tsx';
 import { Search } from './Search.tsx';
+import { Shortcuts } from './Shortcuts.tsx';
 import { ShellThemeContext, useShellThemeState } from './shell-theme.tsx';
 import { strings } from './strings.ts';
 import { useUI } from './ui-context.tsx';
@@ -12,6 +13,9 @@ import s from './shell.module.css';
 export function ShellFrame({ sidebar, children }: { sidebar?: ReactNode; children: ReactNode }) {
   const ui = useUI();
   const [theme, setTheme] = useShellThemeState();
+  const toggleTheme = useCallback(() => {
+    setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
+  }, [setTheme]);
   const { pathname } = useLocation();
   const logo = theme === 'dark' ? brand.logoDark : brand.logo;
   const header = (
@@ -40,10 +44,9 @@ export function ShellFrame({ sidebar, children }: { sidebar?: ReactNode; childre
         <ui.IconButton
           icon={theme === 'dark' ? 'sun' : 'moon'}
           label={theme === 'dark' ? strings.shellThemeToLight : strings.shellThemeToDark}
-          onClick={() => {
-            setTheme(theme === 'dark' ? 'light' : 'dark');
-          }}
+          onClick={toggleTheme}
         />
+        <Shortcuts onToggleTheme={toggleTheme} />
       </div>
     </>
   );
