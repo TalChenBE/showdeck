@@ -37,14 +37,16 @@ Playground: {
 
 ## Control types
 
-- `boolean`: A switch.
-- `text`: A text field.
-- `number`: A number field; extra options: `min`, `max`, `step`.
-- `select`: A dropdown; extra options: `options`.
-- `radio`: Radio buttons; extra options: `options`.
-- `color`: A color picker.
-- `date`: A date field (an ISO string).
-- `json`: A JSON editor.
+| Type      | Input                        | Extra options        |
+| --------- | ---------------------------- | -------------------- |
+| `boolean` | A switch                     |                      |
+| `text`    | A text field                 |                      |
+| `number`  | A number field               | `min`, `max`, `step` |
+| `select`  | A dropdown                   | `options`            |
+| `radio`   | Radio buttons                | `options`            |
+| `color`   | A color picker               |                      |
+| `date`    | A date field (an ISO string) |                      |
+| `json`    | A JSON editor                |                      |
 
 Every control takes `default` and an optional `label` (by default the name, written out:
 `readOnly` becomes "Read only").
@@ -68,9 +70,11 @@ controls: {
 
 For Web Components, each control says how it is applied with `bind`:
 
-- `prop`: for Web Components, a property of the element; for React, a prop.
-- `attr`: for Web Components, an attribute (booleans by presence); for React, a prop.
-- `slot`: for Web Components, the text of the default slot, or of a named slot; for React, `children`.
+| `bind` | Web Component                                    | React      |
+| ------ | ------------------------------------------------ | ---------- |
+| `prop` | A property of the element                        | A prop     |
+| `attr` | An attribute (booleans by presence)              | A prop     |
+| `slot` | The text of the default slot, or of a named slot | `children` |
 
 In an HTML deck, the controls apply to the element with `data-showdeck-target`, or else to the
 first custom element. Changes update the preview in place, without a reload.

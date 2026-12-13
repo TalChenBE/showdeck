@@ -108,7 +108,16 @@ export {
 } from './content/ids.ts';
 
 // UI adapter
-export type { ShowdeckUI, ShowdeckUIAdapter, IconName, NavItem, Column, Tone } from './ui/types.ts';
+export type {
+  ShowdeckUI,
+  ShowdeckUIAdapter,
+  SiteBlocks,
+  SlotProps,
+  IconName,
+  NavItem,
+  Column,
+  Tone,
+} from './ui/types.ts';
 
 // Renderers
 export type {

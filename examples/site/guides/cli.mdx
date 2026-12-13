@@ -5,11 +5,13 @@ section: Ship
 order: 40
 ---
 
-- `showdeck dev`: The site with hot reload. `--port` (5173), `--host`, `--open`, `--strictPort`.
-- `showdeck build`: A static site in `dist/` (`--outDir`, `--base`).
-- `showdeck preview`: Serves the built site. `--port` (4173), `--outDir`, `--host`.
-- `showdeck test`: Renders every example and checks it with axe. See [Testing](testing).
-- `showdeck tsconfig`: Writes a tsconfig that lists every deck, for type checking.
+| Command             | What it does                                                                   |
+| ------------------- | ------------------------------------------------------------------------------ |
+| `showdeck dev`      | The site with hot reload. `--port` (5173), `--host`, `--open`, `--strictPort`. |
+| `showdeck build`    | A static site in `dist/` (`--outDir`, `--base`).                               |
+| `showdeck preview`  | Serves the built site. `--port` (4173), `--outDir`, `--host`.                  |
+| `showdeck test`     | Renders every example and checks it with axe. See [Testing](testing).          |
+| `showdeck tsconfig` | Writes a tsconfig that lists every deck, for type checking.                    |
 
 Every command takes `--config <file>`, `--root <dir>` and `--base <path>`.
 

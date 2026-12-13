@@ -50,15 +50,17 @@ export function svg(): ShowdeckPlugin {
 A plugin can register several **kinds** (the HTML plugin has two: `.decks.html` and `.decks.ts`).
 Each kind is one file format and one framework tab:
 
-- `kind`: A short id, used in addresses (`?v=svg`). Unique across plugins.
-- `suffix`: The files this kind owns: `.decks.<ext>`. Unique across plugins.
-- `label`: The framework tab's name.
-- `language`: Syntax highlighting for the code panel.
-- `renderer`: The module that renders an example (step 2). An absolute path or a package name.
-- `importQuery`: Added when the deck is imported. `raw` makes Vite load the file as text: `{ default: '<svg…>' }`.
-- `metaSidecar`: The format can't export values, so titles and controls come from `decks.meta.ts` or `X.meta.ts`.
-- `live`: The module that turns edited code into a module (step 4). Turns on the Edit button.
-- `snippet`: `'html'`, `'jsx'` or `'dom'`: which built-in generator writes a playground's code.
+| Field         | What it means                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------ |
+| `kind`        | A short id, used in addresses (`?v=svg`). Unique across plugins.                                 |
+| `suffix`      | The files this kind owns: `.decks.<ext>`. Unique across plugins.                                 |
+| `label`       | The framework tab's name.                                                                        |
+| `language`    | Syntax highlighting for the code panel.                                                          |
+| `renderer`    | The module that renders an example (step 2). An absolute path or a package name.                 |
+| `importQuery` | Added when the deck is imported. `raw` makes Vite load the file as text.                         |
+| `metaSidecar` | The format can't export values, so titles and controls come from `decks.meta.ts` or `X.meta.ts`. |
+| `live`        | The module that turns edited code into a module (step 4). Turns on the Edit button.              |
+| `snippet`     | `'html'`, `'jsx'` or `'dom'`: which built-in generator writes a playground's code.               |
 
 Add it to the config. Its position in `plugins` is its tab's position.
 
@@ -120,11 +122,13 @@ export default createSvgRenderer;
 
 `mount` gets the element to render into, the deck module as Vite loaded it, and a context:
 
-- `props`: The current control values.
-- `bindings`: How each control applies (`prop`, `attr`, `slot`).
-- `theme`, `dir`: The preview's theme and direction.
-- `events`: Event names to forward to the events panel.
-- `emit`: Sends an event to the events panel.
+| `ctx` member   | What it is                                         |
+| -------------- | -------------------------------------------------- |
+| `props`        | The current control values.                        |
+| `bindings`     | How each control applies (`prop`, `attr`, `slot`). |
+| `theme`, `dir` | The preview's theme and direction.                 |
+| `events`       | Event names to forward to the events panel.        |
+| `emit`         | Sends an event to the events panel.                |
 
 Two optional members: `setEnv({ theme, dir })` when the theme or direction changes (without it,
 the preview just updates `<html>`), and `options.wrapper` in the factory, the user's
@@ -202,5 +206,7 @@ events, slots, CSS parts and custom properties. Leave out components you know no
 
 ## Imports for plugin authors
 
-- `showdeck/plugin`, for the Node side: `ShowdeckPlugin`, `DeckKind`, `ApiRequest`, `ApiResult`, `SHELL_QUERY`.
-- `showdeck/runtime`, for code in the preview iframe: `Renderer`, `RendererFactory`, `LiveTransform`, `forwardDomEvents` and more.
+| Import             | Where it runs      | What's in it                                                                |
+| ------------------ | ------------------ | --------------------------------------------------------------------------- |
+| `showdeck/plugin`  | Node               | `ShowdeckPlugin`, `DeckKind`, `ApiRequest`, `ApiResult`, `SHELL_QUERY`      |
+| `showdeck/runtime` | The preview iframe | `Renderer`, `RendererFactory`, `LiveTransform`, `forwardDomEvents` and more |

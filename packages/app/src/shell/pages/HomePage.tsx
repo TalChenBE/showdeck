@@ -1,5 +1,6 @@
 import { Gallery } from '../Gallery.tsx';
 import { ShellFrame } from '../ShellFrame.tsx';
+import { siteBlocks } from '../blocks.ts';
 import { componentsOf, config, href, manifest } from '../data.ts';
 import { useSite } from '../site.ts';
 import { strings } from '../strings.ts';
@@ -30,7 +31,7 @@ export function HomePage() {
   if (ui.HomePage)
     return (
       <ShellFrame>
-        <ui.HomePage />
+        <ui.HomePage blocks={siteBlocks} />
       </ShellFrame>
     );
   return (

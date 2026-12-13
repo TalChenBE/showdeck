@@ -121,11 +121,30 @@ export interface ShowdeckUI {
   Dialog: FC<{ open: boolean; onClose: () => void; label: string; children: ReactNode }>;
   // layout slots: optional parts of the page frame; the default adapter has none
   /** Extra header items, before search: a GitHub link, a version menu. */
-  HeaderActions?: FC;
+  HeaderActions?: FC<SlotProps>;
   /** Below the content of every page. */
-  Footer?: FC;
+  Footer?: FC<SlotProps>;
   /** Replaces the home page's content; the header and the rest of the frame stay. */
-  HomePage?: FC;
+  HomePage?: FC<SlotProps>;
+}
+
+/** The site's own blocks, handed to layout slots so a custom page looks like the rest of the site. */
+export interface SiteBlocks {
+  /** Code as docs pages show it: highlighted, with its file name, Copy, and folding when long. */
+  Code: FC<{ code: string; language?: string; title?: string; fold?: boolean }>;
+  /** A deck with its preview, framework tabs and code: `<Example>` in MDX. */
+  Example: FC<{
+    id: string;
+    product?: string;
+    component?: string;
+    variant?: string;
+    hideCode?: boolean;
+  }>;
+}
+
+/** Props of the layout slots. */
+export interface SlotProps {
+  blocks: SiteBlocks;
 }
 
 /** What a consumer's `ui` module default-exports. */

@@ -1,6 +1,7 @@
 import { useCallback, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { brand } from 'virtual:showdeck/ui';
+import { siteBlocks } from './blocks.ts';
 import { config, href, manifest } from './data.ts';
 import { LinkInterceptor } from './links.tsx';
 import { Search } from './Search.tsx';
@@ -43,7 +44,7 @@ export function ShellFrame({ sidebar, children }: { sidebar?: ReactNode; childre
               ))}
           {config.devRoutes ? <ui.Link href={href('/dev')}>{strings.devMode}</ui.Link> : null}
         </span>
-        {ui.HeaderActions ? <ui.HeaderActions /> : null}
+        {ui.HeaderActions ? <ui.HeaderActions blocks={siteBlocks} /> : null}
         <Search />
         <ui.IconButton
           icon={theme === 'dark' ? 'sun' : 'moon'}
@@ -61,7 +62,7 @@ export function ShellFrame({ sidebar, children }: { sidebar?: ReactNode; childre
           {children}
           {ui.Footer ? (
             <div className={s.footerSlot} data-showdeck-footer>
-              <ui.Footer />
+              <ui.Footer blocks={siteBlocks} />
             </div>
           ) : null}
         </ui.AppShell>

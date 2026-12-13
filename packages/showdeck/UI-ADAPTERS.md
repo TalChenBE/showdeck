@@ -148,11 +148,30 @@ const ui: ShowdeckUIAdapter = {
 };
 ```
 
+Each slot gets `blocks`, the site's own blocks, so a custom page looks like the rest of the site:
+`blocks.Code` draws code as docs pages do (highlighting, file name, Copy, folding), and
+`blocks.Example` shows a deck like `<Example>` in MDX.
+
+```tsx
+import type { SlotProps } from 'showdeck';
+import source from '../src/Button.tsx?raw';
+
+export function HomePage({ blocks }: SlotProps) {
+  return (
+    <main>
+      <h1>Acme UI</h1>
+      <blocks.Example product="acme" component="button" id="basic" />
+      <blocks.Code code={source} language="tsx" title="Button.tsx" />
+    </main>
+  );
+}
+```
+
 ## 3. Replace MDX blocks (optional)
 
 Docs pages use blocks built on the adapter: `Hero`, `Example`, `Playground`, `PropsTable`,
-`StatusBadge`, `UseCase`, `DoDont` (`Do`, `Dont`), `FeatureGrid` (`Feature`), plus `a`, `pre`,
-`h2`, `h3`. To swap one, or add your own tags, export a map:
+`StatusBadge`, `UseCase`, `DoDont` (`Do`, `Dont`), `FeatureGrid` (`Feature`), `Code`, the content
+blocks, plus `a`, `pre`, `table`, `h2`, `h3`. To swap one, or add your own tags, export a map:
 
 ```ts
 // showdeck.config.ts

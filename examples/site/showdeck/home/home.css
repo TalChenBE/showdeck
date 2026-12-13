@@ -143,8 +143,7 @@
 
 .sdh-button:focus-visible,
 .sdh-feature:focus-visible,
-.sdh-copy:focus-visible,
-.sdh-code:focus-visible {
+.sdh-copy:focus-visible {
   outline: 2px solid var(--sd-color-focus);
   outline-offset: 2px;
 }
@@ -191,6 +190,7 @@
 
 .sdh-demo {
   display: grid;
+  min-inline-size: 0;
   gap: var(--sd-space-3);
   transform: perspective(1400px) rotateY(-4deg);
   transform-origin: center;
@@ -249,68 +249,12 @@
   }
 }
 
-/* Code windows */
+/* Code blocks: Showdeck's own (blocks.Code); only their spacing here */
 
-.sdh-window {
-  margin: 0;
-  border: 1px solid var(--sd-color-border);
-  border-radius: var(--sd-radius-lg);
-  background: var(--sd-color-code-bg);
-  box-shadow: var(--sd-shadow-sm);
-  overflow: hidden;
+.sdh-step-code {
+  margin-block-start: auto;
+  padding-block-start: var(--sd-space-3);
   min-inline-size: 0;
-}
-
-.sdh-window-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--sd-space-3);
-  padding-block: var(--sd-space-2);
-  padding-inline: var(--sd-space-3);
-  border-block-end: 1px solid var(--sd-color-border);
-  background: var(--sd-color-surface);
-}
-
-.sdh-dots {
-  display: inline-flex;
-  gap: 6px;
-}
-
-.sdh-dots i {
-  inline-size: 10px;
-  block-size: 10px;
-  border-radius: 50%;
-  background: var(--sd-color-border);
-}
-
-.sdh-window-title {
-  flex: 1;
-  color: var(--sd-color-muted);
-  font-family: var(--sd-font-mono);
-  font-size: var(--sd-font-size-xs);
-}
-
-.sdh-code {
-  margin: 0;
-  padding: var(--sd-space-4);
-  max-block-size: 16rem;
-  overflow: auto;
-  font-family: var(--sd-font-mono);
-  font-size: var(--sd-font-size-sm);
-  line-height: 1.6;
-  white-space: pre;
-}
-
-.sdh-code--tall {
-  max-block-size: 26rem;
-}
-
-.sdh-code--small {
-  margin-block-start: var(--sd-space-4);
-  border: 1px solid var(--sd-color-border);
-  border-radius: var(--sd-radius-md);
-  background: var(--sd-color-code-bg);
-  font-size: var(--sd-font-size-xs);
 }
 
 /* Numbers strip */
@@ -391,10 +335,6 @@
 
 .sdh-step p {
   color: var(--sd-color-muted);
-}
-
-.sdh-step .sdh-code {
-  margin-block-start: auto;
 }
 
 .sdh-step-number {

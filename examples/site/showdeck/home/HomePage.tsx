@@ -3,9 +3,11 @@
  * content; the header, search and theme switch stay Showdeck's.
  *
  * The code samples are the real files of this site, imported as text, so what the page shows is
- * what runs (the same rule Showdeck follows for decks).
+ * what runs (the same rule Showdeck follows for decks). They are drawn with `blocks.Code`, the
+ * site's own code block, so they look like code on every other page.
  */
 import { useEffect, useState, type ReactNode } from 'react';
+import type { SlotProps } from 'showdeck';
 import buttonDeck from '../../src/components/Button/decks/Playground.decks.tsx?raw';
 import buttonMeta from '../../src/components/Button/decks/decks.meta.ts?raw';
 import svgPlugin from '../svg-plugin/index.ts?raw';
@@ -50,28 +52,6 @@ function CopyButton({ text, label }: { text: string; label: string }) {
     >
       {copied ? 'Copied' : 'Copy'}
     </button>
-  );
-}
-
-/** A code sample in a window frame, with its file name. */
-function CodeWindow({ file, code, tall }: { file: string; code: string; tall?: boolean }) {
-  return (
-    <figure className="sdh-window">
-      <figcaption className="sdh-window-bar">
-        <span className="sdh-dots" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className="sdh-window-title">{file}</span>
-        <CopyButton text={code} label={`Copy ${file}`} />
-      </figcaption>
-      {/* Scrollable code must be reachable by keyboard (axe: scrollable-region-focusable). */}
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-      <pre className={tall ? 'sdh-code sdh-code--tall' : 'sdh-code'} tabIndex={0}>
-        <code>{code.trimEnd()}</code>
-      </pre>
-    </figure>
   );
 }
 
@@ -169,8 +149,9 @@ const STEPS = [
   {
     title: 'Write an example',
     text: 'Put a deck file next to your component. It is the code a user would write: nothing else.',
-    code: `// Button/decks/Basic.decks.tsx
-import { Button } from '@spark/ui';
+    file: 'Basic.decks.tsx',
+    language: 'tsx',
+    code: `import { Button } from '@spark/ui';
 
 export default function Basic() {
   return <Button>Save changes</Button>;
@@ -179,6 +160,8 @@ export default function Basic() {
   {
     title: 'Describe the component',
     text: 'An MDX page next to it places the examples, a playground and the API table.',
+    file: 'Button.docs.mdx',
+    language: 'mdx',
     code: `---
 title: Button
 status: stable
@@ -191,6 +174,8 @@ status: stable
   {
     title: 'Ship a static site',
     text: 'One command builds a fast static site: host it on GitHub Pages, Netlify or any server.',
+    file: 'Terminal',
+    language: 'sh',
     code: `npx showdeck dev     # with hot reload
 npx showdeck build   # static site in dist/
 npx showdeck test    # every example, checked with axe`,
@@ -214,7 +199,8 @@ const COMPARE: [string, string, string][] = [
   ['Output', 'A static folder', 'A static folder'],
 ];
 
-export function HomePage() {
+export function HomePage({ blocks }: SlotProps) {
+  const { Code } = blocks;
   const theme = useSiteTheme();
   const preview = `preview.html?p=spark&c=button&d=variants&v=react&layout=centered&theme=${theme}`;
 
@@ -263,7 +249,7 @@ export function HomePage() {
             />
             <span className="sdh-live">Live</span>
           </div>
-          <CodeWindow file="Playground.decks.tsx" code={buttonDeck} />
+          <Code code={buttonDeck} language="tsx" title="Playground.decks.tsx" />
         </div>
       </section>
 
@@ -299,10 +285,9 @@ export function HomePage() {
               </span>
               <h3>{step.title}</h3>
               <p>{step.text}</p>
-              {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable code */}
-              <pre className="sdh-code sdh-code--small" tabIndex={0}>
-                <code>{step.code}</code>
-              </pre>
+              <div className="sdh-step-code">
+                <Code code={step.code} language={step.language} title={step.file} />
+              </div>
             </li>
           ))}
         </ol>
@@ -341,7 +326,7 @@ export function HomePage() {
             Try the button playground →
           </a>
         </div>
-        <CodeWindow file="decks.meta.ts" code={buttonMeta} tall />
+        <Code code={buttonMeta} language="ts" title="decks.meta.ts" />
       </section>
 
       <section className="sdh-section sdh-split sdh-split--reverse" aria-labelledby="sdh-extend">
@@ -365,7 +350,7 @@ export function HomePage() {
             </a>
           </div>
         </div>
-        <CodeWindow file="svg-plugin/index.ts" code={svgPlugin} tall />
+        <Code code={svgPlugin} language="ts" title="svg-plugin/index.ts" />
       </section>
 
       <section className="sdh-section" aria-labelledby="sdh-compare">

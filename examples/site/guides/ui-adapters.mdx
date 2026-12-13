@@ -20,9 +20,11 @@ export default defineConfig({
 
 Three optional parts of the page frame, empty by default:
 
-- `HomePage`: Replaces the home page's content. The header and search stay.
-- `HeaderActions`: Extra header items, before search: a GitHub link, a version.
-- `Footer`: Below the content of every page.
+| Slot            | Where                                                         |
+| --------------- | ------------------------------------------------------------- |
+| `HomePage`      | Replaces the home page's content. The header and search stay. |
+| `HeaderActions` | Extra header items, before search: a GitHub link, a version.  |
+| `Footer`        | Below the content of every page.                              |
 
 This is (a shorter version of) the adapter of this site:
 
@@ -42,8 +44,31 @@ export default ui;
 ```
 
 The [home page](../) of this site is that `HomePage`: plain React and CSS built on the site's
-`--sd-*` tokens, so it follows the theme switch and the brand accent. Its code samples import the
-real files with Vite's `?raw`, so they can't drift from the code that runs.
+`--sd-*` tokens, so it follows the theme switch and the brand accent.
+
+## Blocks: look like the rest of the site
+
+Every slot gets `blocks`, the site's own building blocks. `blocks.Code` draws code exactly like
+docs pages (highlighting, file name, Copy, folding long files), and `blocks.Example` shows a deck
+with its preview, tabs and code. The code on this site's home page is drawn this way, from the
+real files imported with Vite's `?raw`, so it can't drift from the code that runs:
+
+```tsx
+import type { SlotProps } from 'showdeck';
+import deck from '../../src/components/Button/decks/Playground.decks.tsx?raw';
+
+export function HomePage({ blocks }: SlotProps) {
+  return (
+    <>
+      <h1>Your components, shown as they are.</h1>
+      <blocks.Code code={deck} language="tsx" title="Playground.decks.tsx" />
+      <blocks.Example product="spark" component="button" id="sizes" />
+    </>
+  );
+}
+```
+
+In MDX the same block is `<Code code={source} title="…" />`.
 
 <Callout type="tip">
   Links in your slots can be plain `<a href>`: the site turns clicks on its own addresses into

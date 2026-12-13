@@ -21,9 +21,11 @@ A deck fails when it:
 - doesn't render within `--timeout` (15000 ms);
 - has accessibility issues of the `--a11y` level or worse, found by [axe](https://github.com/dequelabs/axe-core).
 
-- `--a11y`: the lowest impact that fails: `minor`, `moderate`, `serious` (the default), `critical`, or `off`.
-- `--concurrency`: decks checked at the same time. Default `4`.
-- `--timeout`: milliseconds a deck may take to render. Default `15000`.
+| Option          | Default   | What it does                                                                        |
+| --------------- | --------- | ----------------------------------------------------------------------------------- |
+| `--a11y`        | `serious` | The lowest impact that fails: `minor`, `moderate`, `serious`, `critical`, or `off`. |
+| `--concurrency` | `4`       | Decks checked at the same time.                                                     |
+| `--timeout`     | `15000`   | Milliseconds a deck may take to render.                                             |
 
 It exits with 1 when anything fails, so it fits CI:
 

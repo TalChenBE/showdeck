@@ -17,5 +17,7 @@ export type {
   ControlBinding,
   ShowdeckUI,
   ShowdeckUIAdapter,
+  SiteBlocks,
+  SlotProps,
   PreviewWrapperProps,
 } from '@showdeck/core';

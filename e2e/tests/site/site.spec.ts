@@ -16,8 +16,10 @@ test('the landing page: hero, live preview, real code and working links', async 
   const frame = page.frameLocator('iframe[title^="Live preview"]');
   await expect(frame.getByRole('button', { name: 'Get started' })).toBeVisible();
 
-  // The code windows show the real files.
+  // The code shows the real files, drawn by the site's own code block (blocks.Code).
   await expect(landing.getByText("from 'showdeck/plugin'")).toBeVisible();
+  await expect(landing.getByText('Playground.decks.tsx', { exact: true })).toBeVisible();
+  await expect(landing.getByRole('button', { name: /^Show all \d+ lines$/ }).first()).toBeVisible();
 
   // The slots: a GitHub link in the header and the footer.
   await expect(page.getByRole('link', { name: 'Showdeck on GitHub' })).toBeVisible();
@@ -43,6 +45,11 @@ test('every guide renders, in sidebar sections, with no errors', async ({
     await expect(page.locator(`[data-showdeck-guide="${slug}"] h1`)).toBeVisible();
     await expect(page.getByText(/could not load|failed to load/i)).toHaveCount(0);
   }
+  // Markdown tables (GitHub-flavored) render as tables.
+  await page.goto('./pages/configuration');
+  const table = page.getByRole('region', { name: 'Table' }).first();
+  await expect(table.getByRole('columnheader', { name: 'Option' })).toBeVisible();
+  await expect(table.getByRole('cell', { name: 'editUrl' })).toBeVisible();
   const tree = page.getByRole('tree', { name: 'Site' });
   for (const section of ['Write docs', 'Make it yours', 'Extend', 'Ship']) {
     await expect(tree.getByRole('treeitem', { name: section })).toBeVisible();
