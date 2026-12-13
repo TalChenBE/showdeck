@@ -32,6 +32,8 @@ export interface PreviewFrameProps {
   /** Preview theme; default: the site's theme when `preview.themes` has it, else the first. */
   theme?: string;
   dir?: Direction;
+  /** A CSS background behind the example (a `preview.backgrounds` value). */
+  background?: string;
   /** Iframe width in px (viewport emulation); default: full width. */
   width?: number;
   /** Control values, sent with `set-props` whenever they change (no reload). */
@@ -71,6 +73,7 @@ export function PreviewFrame(props: PreviewFrameProps) {
     onEvent: props.onEvent,
     theme,
     dir: props.dir,
+    background: props.background,
   });
   useLayoutEffect(() => {
     latest.current = {
@@ -78,11 +81,17 @@ export function PreviewFrame(props: PreviewFrameProps) {
       onEvent: props.onEvent,
       theme,
       dir: props.dir,
+      background: props.background,
     };
   });
   // The URL keeps the first theme and direction; later changes go through set-env (no reload).
   // Set again when a lazy preview comes into view, so it loads with the theme current then.
-  const [initialEnv, setInitialEnv] = useState(() => ({ theme, dir: props.dir }));
+  // The background is never in the URL: a preview starts with its own and gets it by set-env.
+  const [initialEnv, setInitialEnv] = useState(() => ({
+    theme,
+    dir: props.dir,
+    background: undefined as string | undefined,
+  }));
 
   const post = useCallback(
     (message: ParentMessage) => {
@@ -100,17 +109,22 @@ export function PreviewFrame(props: PreviewFrameProps) {
   // The theme and direction the preview has now: the URL's until a set-env changes them.
   const shownEnv = useRef(initialEnv);
   const sendEnv = useCallback(() => {
-    const { theme, dir } = latest.current;
+    const { theme, dir, background } = latest.current;
     const shown = shownEnv.current;
-    if (!ready.current || (theme === shown.theme && dir === shown.dir)) return;
+    if (
+      !ready.current ||
+      (theme === shown.theme && dir === shown.dir && background === shown.background)
+    )
+      return;
     post({
       type: 'set-env',
       payload: {
         theme: theme ?? config.preview.themes[0] ?? 'light',
         dir: dir ?? config.preview.directions[0] ?? 'ltr',
+        ...(background ? { background } : {}),
       },
     });
-    shownEnv.current = { theme, dir };
+    shownEnv.current = { theme, dir, background };
   }, [post]);
 
   useEffect(() => {
@@ -118,7 +132,11 @@ export function PreviewFrame(props: PreviewFrameProps) {
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
-          setInitialEnv({ theme: latest.current.theme, dir: latest.current.dir });
+          setInitialEnv({
+            theme: latest.current.theme,
+            dir: latest.current.dir,
+            background: undefined,
+          });
           setVisible(true);
         }
       },
@@ -160,7 +178,7 @@ export function PreviewFrame(props: PreviewFrameProps) {
 
   useEffect(() => {
     sendEnv();
-  }, [theme, props.dir, sendEnv]);
+  }, [theme, props.dir, props.background, sendEnv]);
 
   const src = previewUrl(config.base, {
     product,

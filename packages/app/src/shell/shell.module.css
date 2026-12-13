@@ -182,6 +182,16 @@
   gap: var(--sd-space-3);
   flex-wrap: wrap;
 }
+/* A preview with its toolbar above it, on the inline end. */
+.stage {
+  display: grid;
+  gap: var(--sd-space-1);
+}
+.previewToolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sd-space-1);
+}
 .exampleTitle {
   margin: 0;
   font-size: var(--sd-font-size-lg);

@@ -114,6 +114,7 @@ export const previewSchema = z.strictObject({
       z.number().int('must be a whole number of px').positive('must be a positive width in px'),
     )
     .optional(),
+  backgrounds: z.record(z.string(), nonEmpty('background')).optional(),
 });
 
 export const liveSchema = z.strictObject({

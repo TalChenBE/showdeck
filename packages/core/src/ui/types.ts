@@ -20,7 +20,9 @@ export type IconName =
   | 'external'
   | 'search'
   | 'close'
-  | 'menu';
+  | 'menu'
+  | 'background'
+  | 'viewport';
 
 export interface NavItem {
   id: string;

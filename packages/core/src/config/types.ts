@@ -42,6 +42,12 @@ export interface PreviewConfig {
   directions?: Direction[];
   /** Named viewport widths in px for the dev toolbar. */
   viewports?: Record<string, number>;
+  /**
+   * Named backgrounds the example toolbar can put behind a preview, e.g.
+   * `{ white: '#fff', gray: '#f1f3f5', checkered: 'repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0 / 16px 16px' }`.
+   * Any CSS `background` value. Default: none (the preview's own background).
+   */
+  backgrounds?: Record<string, string>;
   /** Default placement of examples in their frame. Default `padded`; the hero always centers. */
   layout?: PreviewLayout;
 }
@@ -168,6 +174,7 @@ export interface ResolvedConfig {
     themes: string[];
     directions: Direction[];
     viewports: Record<string, number>;
+    backgrounds: Record<string, string>;
     layout: PreviewLayout;
   };
   live: {

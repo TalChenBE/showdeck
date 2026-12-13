@@ -44,6 +44,7 @@ describe('validateConfig: valid configs', () => {
         themes: ['light'],
         directions: ['ltr', 'rtl'],
         viewports: { mobile: 375, tablet: 768, desktop: 1280 },
+        backgrounds: {},
         layout: 'padded',
       },
       live: { modules: {} },

@@ -12,7 +12,7 @@ import {
   type ControlsSchema,
 } from '@showdeck/core';
 import { CodeView, useSource } from '../CodePanel.tsx';
-import { PreviewFrame } from '../PreviewFrame.tsx';
+import { PreviewWithToolbar } from '../PreviewToolbar.tsx';
 import { ControlsPanel } from '../controls/ControlsPanel.tsx';
 import { EventsPanel } from '../controls/EventsPanel.tsx';
 import { useControls } from '../controls/use-controls.ts';
@@ -151,7 +151,7 @@ export function Playground(props: PlaygroundProps) {
         aria-label={deck.variants.length > 1 ? strings.exampleIn(framework) : undefined}
         className={s.playground}
       >
-        <PreviewFrame
+        <PreviewWithToolbar
           product={product}
           component={component}
           deck={deck.id}

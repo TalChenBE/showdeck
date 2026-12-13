@@ -273,12 +273,26 @@ live: {
 Live editing is a convenience, not a security boundary: shared code runs with the site's origin
 in the preview iframe, which is why it waits for **Run**.
 
-### Dev toolbar
+### Preview toolbar
 
 Previews follow the site's light/dark switch when `preview.themes` lists a theme of the same
-name (`['light', 'dark']`); otherwise they use the first theme. `/dev` pages add a toolbar for
-the preview: theme (`preview.themes`), direction (`preview.directions`) and viewport width
-(`preview.viewports`). Theme and direction change in place, without reloading the preview.
+name (`['light', 'dark']`); otherwise they use the first theme. Every example and playground
+(not the hero) has a small toolbar that changes just that preview: theme (`preview.themes`),
+direction (`preview.directions`), background (`preview.backgrounds`), viewport width
+(`preview.viewports`), and a button that opens the example alone in a new tab. `/dev` pages
+have the same settings as menus. Theme, direction and background change in place, without
+reloading the preview.
+
+```ts
+preview: {
+  backgrounds: {
+    gray: '#e9ecef',
+    checkered: 'repeating-conic-gradient(#d0d4d9 0 25%, #fff 0 50%) 0 0 / 16px 16px',
+  },
+},
+```
+
+A background is any CSS `background` value; it covers the example's own page background.
 
 ## Brand
 

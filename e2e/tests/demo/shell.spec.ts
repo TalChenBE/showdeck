@@ -261,3 +261,40 @@ test('control labels are readable; empty defaults show a dash', async ({ page, c
   await expect(page.locator('[data-showdeck-api] td', { hasText: /^—$/ }).first()).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
+
+test('the example toolbar sets theme, direction, background and width for one preview', async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto('/demo/button');
+  // The hero has none.
+  await expect(
+    page.locator('[data-showdeck-example]').first().locator('[data-showdeck-preview-toolbar]'),
+  ).toHaveCount(0);
+  const example = page.locator('[data-showdeck-example="demo/button/variants"]');
+  const bar = example.getByRole('toolbar', { name: 'Preview settings' });
+  const frame = example.locator('iframe');
+  const html = frame.contentFrame().locator('html');
+  await expect(html).toHaveAttribute('data-theme', 'light');
+
+  await bar.getByRole('button', { name: 'Preview theme: light' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await bar.getByRole('button', { name: 'Preview direction: LTR' }).click();
+  await expect(html).toHaveAttribute('dir', 'rtl');
+  await bar.getByRole('button', { name: 'Preview background: default' }).click();
+  await expect(html).toHaveAttribute('style', /background: rgb\(233, 236, 239\) !important/);
+  await bar.getByRole('button', { name: 'Preview width: Full width' }).click();
+  await expect(bar.getByRole('button', { name: 'Preview width: mobile (375px)' })).toBeVisible();
+  expect((await frame.boundingBox())?.width).toBeLessThanOrEqual(375);
+  // Other examples keep the page's settings.
+  await expect(
+    page.locator('[data-showdeck-playground] iframe').contentFrame().locator('html'),
+  ).toHaveAttribute('data-theme', 'light');
+
+  const popup = page.waitForEvent('popup');
+  await bar.getByRole('button', { name: 'Open this example in a new tab' }).click();
+  const tab = await popup;
+  await expect(tab).toHaveURL(/preview\.html\?p=demo&c=button&d=variants&v=\w+&theme=dark&dir=rtl/);
+  await expect(tab.locator('demo-button, button').first()).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});

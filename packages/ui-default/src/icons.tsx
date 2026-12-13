@@ -16,6 +16,8 @@ const PATHS: Record<IconName, string> = {
   search: 'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14 M16 16l4 4',
   close: 'M6 6l12 12 M18 6L6 18',
   menu: 'M4 6h16 M4 12h16 M4 18h16',
+  background: 'M4 4h16v16H4z M4 20L20 4 M4 12l8-8 M12 20l8-8',
+  viewport: 'M3 5h18v11H3z M8 20h8 M12 16v4',
 };
 
 export function Icon({ name, className }: { name: IconName; className?: string | undefined }) {

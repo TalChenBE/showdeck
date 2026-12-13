@@ -33,11 +33,12 @@ export function DevPage() {
   const api = useApi(`${product ?? ''}/${component ?? ''}`);
   const schema = useMemo(() => withDefaultBindings(variant?.controls, api), [variant, api]);
   const controls = useControls(schema, variant?.key ?? '');
-  const { themes, directions, viewports } = config.preview;
+  const { themes, directions, viewports, backgrounds } = config.preview;
   // Starts at the site's theme when the previews have it; then the toolbar decides.
   const [theme, setTheme] = useState(() => previewThemeFor(initialTheme()) ?? themes[0] ?? 'light');
   const [dir, setDir] = useState<Direction>(directions[0] ?? 'ltr');
   const [viewport, setViewport] = useState('');
+  const [background, setBackground] = useState('');
   const width = viewport ? viewports[viewport] : undefined;
 
   const items: NavItem[] = manifest.products.map((p) => ({
@@ -131,12 +132,24 @@ export function DevPage() {
               onChange={setViewport}
             />
           ) : null}
+          {Object.keys(backgrounds).length > 0 ? (
+            <ui.Select
+              label={strings.background}
+              value={background}
+              options={[
+                { value: '', label: strings.defaultBackground },
+                ...Object.keys(backgrounds).map((name) => ({ value: name, label: name })),
+              ]}
+              onChange={setBackground}
+            />
+          ) : null}
         </div>
         <PreviewFrame
           key={variant.key}
           theme={theme}
           dir={dir}
           {...(width === undefined ? {} : { width })}
+          {...(background ? { background: backgrounds[background] ?? '' } : {})}
           product={product}
           component={component}
           deck={deck}

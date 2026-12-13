@@ -23,6 +23,7 @@ export interface ClientConfig {
     themes: string[];
     directions: Direction[];
     viewports: Record<string, number>;
+    backgrounds: Record<string, string>;
     layout: PreviewLayout;
   };
   /** Names usable in the live editor. */

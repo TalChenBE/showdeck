@@ -4,6 +4,7 @@ import { decodeShare } from '@showdeck/live/share';
 import { CodePanel, useSource } from '../CodePanel.tsx';
 import { LiveExample } from '../live/LiveExample.tsx';
 import { PreviewFrame } from '../PreviewFrame.tsx';
+import { PreviewWithToolbar } from '../PreviewToolbar.tsx';
 import { config, getComponent, href, kindInfo, manifest, pickVariant } from '../data.ts';
 import { useComponentScope } from '../scope.ts';
 import { strings } from '../strings.ts';
@@ -64,6 +65,8 @@ export function Example(props: ExampleProps) {
   // framework, else the default one.
   const showCode = !props.hideCode && !props.hero;
   const tabs = deck.variants.length > 1 && (showCode || editing !== undefined);
+  // The hero is a picture of the component, not a workbench: no toolbar.
+  const Preview = props.hero ? PreviewFrame : PreviewWithToolbar;
 
   return (
     <section
@@ -164,7 +167,7 @@ export function Example(props: ExampleProps) {
           )
         ) : (
           <div className={s.example}>
-            <PreviewFrame
+            <Preview
               product={product}
               component={component}
               deck={deck.id}

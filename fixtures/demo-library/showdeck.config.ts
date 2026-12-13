@@ -26,6 +26,10 @@ export default defineConfig({
     themes: ['light', 'dark'],
     directions: ['ltr', 'rtl'],
     viewports: { mobile: 375, tablet: 768, desktop: 1280 },
+    backgrounds: {
+      gray: '#e9ecef',
+      checkered: 'repeating-conic-gradient(#d0d4d9 0 25%, #fff 0 50%) 0 0 / 16px 16px',
+    },
   },
   live: {
     modules: ['react', '@demo/library'],

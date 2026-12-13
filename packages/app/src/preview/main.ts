@@ -46,6 +46,14 @@ function applyEnv(theme: string, dir: Direction): void {
   html.dir = dir;
 }
 
+/** The example toolbar's background: over the page's own, until it is cleared. */
+function applyBackground(background: string | undefined): void {
+  for (const el of [html, document.body]) {
+    if (background) el.style.setProperty('background', background, 'important');
+    else el.style.removeProperty('background');
+  }
+}
+
 const HEADINGS: Record<ErrorPhase, string> = {
   load: 'Could not load this example',
   transpile: 'This code does not compile',
@@ -205,8 +213,9 @@ async function main(): Promise<void> {
     return;
   }
 
-  bridge.on('set-env', ({ theme: t, dir: d }) => {
+  bridge.on('set-env', ({ theme: t, dir: d, background }) => {
     applyEnv(t, d);
+    applyBackground(background);
     renderer?.setEnv?.({ theme: t, dir: d });
   });
   bridge.on('set-props', (props) => {

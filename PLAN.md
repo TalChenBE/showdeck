@@ -122,7 +122,7 @@ Phase 3 will also need the individual `@codemirror/*` packages (`state`, `view`,
 **Config and API**
 
 15. **Config fields used in the spec but missing from the example:** `devRoutesInProd?: boolean`, `mdxComponents?: string` (a path to a module), and `metadata.cemAnalyze?: boolean | { globs: string[] }` (CEM watch in dev). Product ids `dev`, `pages`, `preview` and `assets` are reserved, and the schema rejects them.
-16. **Undefined types.** `NavItem`, `Column`, `IconName` and `PreviewEvent` will be defined in `core`. `IconName` is a closed union (`copy | check | code | edit | reset | share | sun | moon | ltr | rtl | external | search | close | menu`). The default adapter draws them as inline SVG, so no icon dependency is needed.
+16. **Undefined types.** `NavItem`, `Column`, `IconName` and `PreviewEvent` will be defined in `core`. `IconName` is a closed union (`copy | check | code | edit | reset | share | sun | moon | ltr | rtl | external | search | close | menu | background | viewport`). The default adapter draws them as inline SVG, so no icon dependency is needed.
 17. **`ShowdeckUI` is missing pieces the shell needs.** I'll add `Dialog` (search, Phase 4) and `CodeBlock` (the code panel). I'll add `type?: 'text' | 'color' | 'date'` to `TextField` for color and date controls. All of these are optional with `ui-default` fallbacks, so the interface stays additive.
 18. **Two theme attributes.** `data-sd-theme` themes the shell, and `data-theme` on the preview `<html>` themes the components, as the spec says. The dev toolbar only changes the preview. A separate shell light/dark toggle sits in the header.
 

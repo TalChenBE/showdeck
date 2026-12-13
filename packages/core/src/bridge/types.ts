@@ -20,7 +20,8 @@ export type ErrorPhase = 'load' | 'transpile' | 'runtime';
 /** parent → preview */
 export type ParentMessage =
   | { type: 'set-props'; payload: Record<string, unknown> }
-  | { type: 'set-env'; payload: { theme: string; dir: Direction } }
+  /** `background`: a CSS background behind the example; absent: the preview's own. */
+  | { type: 'set-env'; payload: { theme: string; dir: Direction; background?: string } }
   | { type: 'run-code'; payload: { kind: ExampleKind; code: string } };
 
 /** preview → parent */
