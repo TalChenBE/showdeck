@@ -1,0 +1,39 @@
+/* The team's own look, mapped onto the shell. */
+.acme-button {
+  font: inherit;
+  padding-block: 0.25rem;
+  padding-inline: 0.75rem;
+  border-radius: 999px;
+  border: 2px solid #6d28d9;
+  background: transparent;
+  color: #5b21b6;
+  cursor: pointer;
+}
+.acme-button--primary {
+  background: #6d28d9;
+  color: #fff;
+}
+.acme-tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+.acme-tab {
+  font: inherit;
+  padding-block: 0.25rem;
+  padding-inline: 0.75rem;
+  border: 0;
+  border-block-end: 3px solid transparent;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.acme-tab[aria-selected='true'] {
+  border-block-end-color: #6d28d9;
+  color: #5b21b6;
+  font-weight: 600;
+}
+.acme-button:focus-visible,
+.acme-tab:focus-visible {
+  outline: 2px solid #6d28d9;
+  outline-offset: 2px;
+}

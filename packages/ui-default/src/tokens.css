@@ -1,0 +1,105 @@
+/*
+ * Showdeck shell tokens. The shell's CSS uses only these custom properties. Override them in the
+ * file set as `tokens` in showdeck.config.ts, e.g. :root { --sd-color-accent: var(--ds-brand); }
+ */
+:root,
+[data-sd-theme='light'] {
+  --sd-color-bg: #ffffff;
+  --sd-color-surface: #f6f7f9;
+  --sd-color-surface-raised: #ffffff;
+  --sd-color-text: #1a1d21;
+  --sd-color-muted: #5c6470;
+  --sd-color-accent: #2f5fd0;
+  --sd-color-accent-text: #ffffff;
+  /* A tint of the accent: the selected page in the sidebar. */
+  --sd-color-accent-bg: #e8f0fc;
+  --sd-color-border: #d8dce2;
+  --sd-color-focus: #2f5fd0;
+  --sd-color-code-bg: #f3f4f6;
+  --sd-color-info: #1f5fb8;
+  --sd-color-info-bg: #e8f0fc;
+  --sd-color-success: #1d6b3a;
+  --sd-color-success-bg: #e5f4ea;
+  --sd-color-warning: #8a5300;
+  --sd-color-warning-bg: #fdf1dc;
+  --sd-color-danger: #b4232c;
+  --sd-color-danger-bg: #fce8e9;
+  --sd-color-neutral: #4a515b;
+  --sd-color-neutral-bg: #eceef1;
+
+  /* Syntax colors of code panels. */
+  --sd-code-keyword: #7a30e6;
+  --sd-code-string: #1d6b3a;
+  --sd-code-number: #a3480a;
+  --sd-code-comment: #5c6470;
+  --sd-code-tag: #b4232c;
+  --sd-code-type: #8a5300;
+  --sd-code-attribute: #1f5fb8;
+  --sd-code-property: #1f5fb8;
+  --sd-code-function: #2f5fd0;
+  --sd-code-punctuation: #4a515b;
+
+  --sd-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sd-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --sd-font-size-xs: 0.75rem;
+  --sd-font-size-sm: 0.875rem;
+  --sd-font-size-md: 1rem;
+  --sd-font-size-lg: 1.25rem;
+  --sd-font-size-xl: 1.75rem;
+  --sd-font-size-2xl: 2.25rem;
+  --sd-line-height: 1.5;
+
+  --sd-space-1: 0.25rem;
+  --sd-space-2: 0.5rem;
+  --sd-space-3: 0.75rem;
+  --sd-space-4: 1rem;
+  --sd-space-5: 1.5rem;
+  --sd-space-6: 2rem;
+  --sd-space-8: 3rem;
+
+  --sd-radius-sm: 4px;
+  --sd-radius-md: 8px;
+  --sd-radius-lg: 12px;
+  --sd-shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
+  --sd-shadow-md: 0 4px 12px rgb(16 24 40 / 0.1);
+  --sd-sidebar-width: 17rem;
+  color-scheme: light;
+}
+
+[data-sd-theme='dark'] {
+  --sd-color-bg: #111317;
+  --sd-color-surface: #181b20;
+  --sd-color-surface-raised: #1f2329;
+  --sd-color-text: #e7e9ec;
+  --sd-color-muted: #a0a7b1;
+  --sd-color-accent: #7aa2ff;
+  --sd-color-accent-text: #0d1117;
+  --sd-color-accent-bg: #1a2a44;
+  --sd-color-border: #343a42;
+  --sd-color-focus: #7aa2ff;
+  --sd-color-code-bg: #1a1e24;
+  --sd-color-info: #9cc0ff;
+  --sd-color-info-bg: #1a2a44;
+  --sd-color-success: #8fd6a6;
+  --sd-color-success-bg: #16301f;
+  --sd-color-warning: #f3c27a;
+  --sd-color-warning-bg: #3a2a10;
+  --sd-color-danger: #ff9ba1;
+  --sd-color-danger-bg: #401a1d;
+  --sd-color-neutral: #c3c8cf;
+  --sd-color-neutral-bg: #2a2f36;
+
+  --sd-code-keyword: #c8a2ff;
+  --sd-code-string: #8fd6a6;
+  --sd-code-number: #f3c27a;
+  --sd-code-comment: #8b949e;
+  --sd-code-tag: #ff9ba1;
+  --sd-code-type: #f3c27a;
+  --sd-code-attribute: #9cc0ff;
+  --sd-code-property: #9cc0ff;
+  --sd-code-function: #7aa2ff;
+  --sd-code-punctuation: #a0a7b1;
+  --sd-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --sd-shadow-md: 0 4px 12px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}

@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, typecheck, unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  e2e:
+    name: End-to-end (Chromium)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # git dates for "Recently updated"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @showdeck/e2e exec playwright install --with-deps chromium
+      - run: pnpm e2e
+      - name: showdeck test (every deck renders and passes axe)
+        run: pnpm --filter @demo/library exec showdeck test
+      - name: showdeck test on Showdeck's own site (examples/site)
+        run: pnpm --filter @spark/ui exec showdeck test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: e2e/test-results
+          retention-days: 7
+
+  windows:
+    # `pnpm play` on Windows, as a person runs it: dev server and production build, in Chromium.
+    # Node 22.13 is older than 22.18, so it also checks the --experimental-strip-types path.
+    name: Windows smoke (Node ${{ matrix.node }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.13.1', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Type-aware lint resolves workspace packages through Windows junctions: check it here too.
+      - run: pnpm lint
+        if: matrix.node == '24'
+      - run: pnpm --filter @showdeck/e2e exec playwright install chromium
+      - run: node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/smoke-play.ts
+        working-directory: e2e

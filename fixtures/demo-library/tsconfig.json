@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["src", "showdeck", "showdeck.config.ts"],
+  // TypeScript skips `X.tsx` during `include` expansion when `X.ts` sits next to it, which is
+  // what deck variants look like. `showdeck tsconfig` generates a config that lists every deck for
+  // `tsc`; ESLint's project service needs a static entry, hence this one.
+  "files": ["src/components/Toggle/decks/Basic.decks.tsx"]
+}

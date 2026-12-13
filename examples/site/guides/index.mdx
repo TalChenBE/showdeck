@@ -1,0 +1,66 @@
+---
+title: Introduction
+summary: What Showdeck is, and the one idea it is built on.
+order: 1
+---
+
+Showdeck is a **Vite plugin and a ready-made docs site for component libraries**. You write small
+example files next to your components; Showdeck finds them and builds a site with live previews,
+playgrounds, framework tabs, guides and search. This site is built with it.
+
+## The idea: show the file
+
+Most tools ask you to write examples in their own format, then show your readers code that was
+generated from it. Showdeck does the opposite: **an example is a normal file**, the code a user of
+your library would write, and the site shows and copies that file byte for byte.
+
+```tsx
+// src/components/Button/decks/Basic.decks.tsx
+import { Button } from '@spark/ui';
+
+export default function Basic() {
+  return <Button>Save changes</Button>;
+}
+```
+
+We call these files **decks**. Their titles, descriptions and controls live in a separate
+`decks.meta.ts`, so the deck itself never carries tool-specific code.
+
+## What you get
+
+<FeatureGrid>
+  <Feature title="Component pages">
+    A page per component from one MDX file: a hero, examples, a playground, the API table.
+  </Feature>
+  <Feature title="Framework tabs">
+    Write the same example in React, HTML and TypeScript; readers pick theirs.
+  </Feature>
+  <Feature title="Playgrounds">
+    Controls change the preview in place, and the code below is written from them.
+  </Feature>
+  <Feature title="Live editing">Edit any example in the browser and share it with a link.</Feature>
+  <Feature title="Guides">Pages like this one, from a folder of MDX files.</Feature>
+  <Feature title="Your brand">
+    A logo, an accent and a preset, or your own components in the site.
+  </Feature>
+</FeatureGrid>
+
+## Where to go next
+
+<Steps>
+  <Step title="Try it in five minutes">Follow the [quick start](getting-started).</Step>
+  <Step title="Learn the parts">
+    Read about [decks](decks), [docs pages](docs-pages) and [controls](controls).
+  </Step>
+  <Step title="Make it yours">
+    Change the [brand and theme](theming), or bring your [own components](ui-adapters) into the
+    site.
+  </Step>
+  <Step title="Extend it">Teach Showdeck a new framework with a [plugin](plugins).</Step>
+</Steps>
+
+<Callout type="tip" title="This site is an example too">
+  Everything here comes from the `examples/site` folder of the Showdeck repository: the landing
+  page, these guides and the sample library **Spark UI**. Press **Edit this page** at the bottom of
+  any page to see its source.
+</Callout>

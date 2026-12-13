@@ -1,0 +1,32 @@
+{
+  "name": "showdeck-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "lint": "eslint . && prettier --check . && node scripts/check-logical-css.ts",
+    "format": "prettier --write .",
+    "typecheck": "tsc -p . && pnpm -r --parallel typecheck",
+    "test": "pnpm build:shell && vitest run",
+    "test:watch": "vitest",
+    "e2e": "pnpm build:shell && pnpm --filter @showdeck/e2e e2e",
+    "build:shell": "pnpm --filter @showdeck/app build",
+    "play": "pnpm build:shell && pnpm --filter @acme/ui dev",
+    "site": "pnpm build:shell && pnpm --filter @spark/ui dev"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

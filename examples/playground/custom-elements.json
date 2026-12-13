@@ -1,0 +1,143 @@
+{
+  "schemaVersion": "1.0.0",
+  "readme": "",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "src/components/Rating/acme-rating.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A star rating that people can set, or a read-only score.",
+          "name": "AcmeRating",
+          "cssProperties": [
+            {
+              "description": "Color of a filled star.",
+              "name": "--acme-star"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The row of stars.",
+              "name": "stars"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The label, shown after the stars.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "#stars",
+              "privacy": "private",
+              "type": {
+                "text": "HTMLElement"
+              },
+              "readonly": true,
+              "default": "root.querySelector('.stars')"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "description": "The rating, from 0 to max.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "description": "Number of stars.",
+              "attribute": "max"
+            },
+            {
+              "kind": "field",
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the rating without letting people change it.",
+              "attribute": "readonly"
+            },
+            {
+              "kind": "method",
+              "name": "#render",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fired when the user picks a rating. `detail: { value: number }`."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "description": "The rating, from 0 to max.",
+              "fieldName": "value"
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "description": "Number of stars.",
+              "fieldName": "max"
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the rating without letting people change it.",
+              "fieldName": "readonly"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "acme-rating",
+          "customElement": true,
+          "summary": "Shows or sets a rating out of a number of stars."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "AcmeRating",
+          "declaration": {
+            "name": "AcmeRating",
+            "module": "src/components/Rating/acme-rating.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "acme-rating",
+          "declaration": {
+            "name": "AcmeRating",
+            "module": "src/components/Rating/acme-rating.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

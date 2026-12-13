@@ -1,0 +1,41 @@
+---
+title: FAQ
+summary: Short answers to common questions.
+section: More
+order: 50
+---
+
+### Do I need React?
+
+No. The site brings its own React. Your project needs React only for React examples; a Web
+Components library needs none.
+
+### Which React versions work?
+
+React 18.2 and 19, for your examples. The site itself runs on its own React 19 either way.
+
+### Can I keep my examples in another folder?
+
+Yes. Decks are found anywhere below a product's `content` globs. `decks/` next to the component is
+a convention, not a rule.
+
+### How is this different from a story tool?
+
+Examples are plain files, not a story format, and the site shows those files as they are. One
+example can have React, HTML and TypeScript tabs. Your docs, guides and components share one site
+and one search. See the comparison on the [home page](../).
+
+### Is the preview a security sandbox?
+
+No. Previews run in iframes for isolation (styles, globals, React roots), on the site's origin.
+Shared live code waits for the reader to press **Run**.
+
+### Can I write a plugin for Vue, Svelte or Solid?
+
+Yes: a plugin is a list of file types and a renderer. See [Writing a plugin](plugins). This site
+has a small one for SVG files.
+
+### Where is this site's source?
+
+In the `examples/site` folder of the Showdeck repository. Run it with `pnpm site` from the
+repository root.

@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": [],
+    // Workspace only: Showdeck's packages link their own @types/react 19 as a devDependency, so
+    // their types would mix React 19 and this project's React 18 types. Installed from npm, the
+    // optional peer resolves to the project's copy and this mapping is not needed.
+    "paths": {
+      "react": ["./node_modules/@types/react/index.d.ts"],
+      "react/*": ["./node_modules/@types/react/*"]
+    }
+  },
+  "include": ["src", "showdeck", "showdeck.config.ts"]
+}

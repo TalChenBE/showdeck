@@ -1,0 +1,68 @@
+---
+title: Deploying
+summary: The build is a static folder. Host it anywhere.
+section: Ship
+order: 42
+---
+
+```sh
+npx showdeck build
+```
+
+`dist/` is a static site: HTML, JavaScript and CSS. Drafts and the `/dev` pages are left out.
+Check it locally with `npx showdeck preview`.
+
+<Tabs>
+  <Tab label="GitHub Pages">
+
+Project pages live under a path, so set `base`:
+
+```yaml
+# .github/workflows/pages.yml
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 } # full history: "recently updated" uses git dates
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx showdeck build --base /my-repo/
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - uses: actions/deploy-pages@v4
+```
+
+Deep links work: the build writes a `404.html` that GitHub Pages serves for unknown paths, and
+the site routes from there.
+
+  </Tab>
+  <Tab label="Netlify, Vercel, S3">
+
+Build with `npx showdeck build`, publish `dist/`, and send unknown paths to `index.html` (a
+"single-page app" rewrite).
+
+  </Tab>
+  <Tab label="nginx">
+
+```nginx
+location / {
+  try_files $uri $uri/ /index.html;
+}
+```
+
+  </Tab>
+</Tabs>
+
+<Callout type="warning">
+  Opening `dist/index.html` straight from disk doesn't work: browsers don't load modules from
+  `file://` addresses. Use `showdeck preview` or any static server.
+</Callout>
+
+## Versions
+
+One build is one site. For docs per version, publish a build per release under its own `base`,
+like `/v1/` and `/v2/`, and link them from a `HeaderActions` slot.

@@ -1,0 +1,212 @@
+---
+title: Writing a plugin
+summary: Teach Showdeck a new kind of example file, step by step.
+section: Extend
+order: 30
+---
+
+Showdeck has no built-in framework. React, HTML and TypeScript examples come from two plugins,
+`@showdeck/react-plugin` and `@showdeck/html-plugin`, written against the same small interface you
+can use. A plugin answers three questions:
+
+1. **Which files?** A file suffix, like `.decks.svg`.
+2. **How to show them?** A _renderer_ that mounts one example into a preview.
+3. **What else?** Optionally: live editing, a Vite plugin, and reading component APIs.
+
+This guide builds the plugin this site uses for its [icons](../spark/icon): it shows plain
+`.decks.svg` files, applies size and color controls, and edits them live. Three small files in
+`showdeck/svg-plugin/`.
+
+## 1. The plugin
+
+The plugin is a function that returns an object. It runs in Node when the config loads.
+
+```ts
+// showdeck/svg-plugin/index.ts
+import { fileURLToPath } from 'node:url';
+import type { ShowdeckPlugin } from 'showdeck/plugin';
+
+const here = (file: string) => fileURLToPath(new URL(file, import.meta.url));
+
+export function svg(): ShowdeckPlugin {
+  return {
+    name: 'svg',
+    kinds: [
+      {
+        kind: 'svg',
+        suffix: '.decks.svg',
+        label: 'SVG',
+        language: 'html',
+        renderer: here('./renderer.ts'),
+        live: here('./live.ts'),
+        importQuery: 'raw',
+        metaSidecar: true,
+      },
+    ],
+  };
+}
+```
+
+A plugin can register several **kinds** (the HTML plugin has two: `.decks.html` and `.decks.ts`).
+Each kind is one file format and one framework tab:
+
+| Field         | What it means                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------ |
+| `kind`        | A short id, used in addresses (`?v=svg`). Unique across plugins.                                 |
+| `suffix`      | The files this kind owns: `.decks.<ext>`. Unique across plugins.                                 |
+| `label`       | The framework tab's name.                                                                        |
+| `language`    | Syntax highlighting for the code panel.                                                          |
+| `renderer`    | The module that renders an example (step 2). An absolute path or a package name.                 |
+| `importQuery` | Added when the deck is imported. `raw` makes Vite load the file as text.                         |
+| `metaSidecar` | The format can't export values, so titles and controls come from `decks.meta.ts` or `X.meta.ts`. |
+| `live`        | The module that turns edited code into a module (step 4). Turns on the Edit button.              |
+| `snippet`     | `'html'`, `'jsx'` or `'dom'`: which built-in generator writes a playground's code.               |
+
+Add it to the config. Its position in `plugins` is its tab's position.
+
+```ts
+// showdeck.config.ts
+import { svg } from './showdeck/svg-plugin/index.ts';
+
+export default defineConfig({
+  plugins: [react(), html(), svg()],
+});
+```
+
+## 2. The renderer
+
+The renderer runs inside the preview iframe. Showdeck creates one per preview and calls `mount`
+once, `update` whenever a control changes, and `unmount` at the end.
+
+```ts
+// showdeck/svg-plugin/renderer.ts
+import type { Renderer, RendererFactory } from 'showdeck/runtime';
+
+interface SvgDeckModule {
+  default: string;
+}
+
+const createSvgRenderer: RendererFactory<SvgDeckModule> = () => {
+  let host: HTMLElement | undefined;
+
+  function apply(props: { size?: number; color?: string }) {
+    const icon = host?.querySelector('svg');
+    if (!icon) return;
+    if (props.size !== undefined) {
+      icon.setAttribute('width', String(props.size));
+      icon.setAttribute('height', String(props.size));
+    }
+    if (props.color) icon.style.color = props.color;
+  }
+
+  const renderer: Renderer<SvgDeckModule> = {
+    kind: 'svg',
+    mount(el, mod, ctx) {
+      host = el;
+      el.innerHTML = mod.default; // the deck file, as written
+      apply(ctx.props);
+    },
+    update(props) {
+      apply(props);
+    },
+    unmount() {
+      host?.replaceChildren();
+      host = undefined;
+    },
+  };
+  return renderer;
+};
+
+export default createSvgRenderer;
+```
+
+`mount` gets the element to render into, the deck module as Vite loaded it, and a context:
+
+| `ctx` member   | What it is                                         |
+| -------------- | -------------------------------------------------- |
+| `props`        | The current control values.                        |
+| `bindings`     | How each control applies (`prop`, `attr`, `slot`). |
+| `theme`, `dir` | The preview's theme and direction.                 |
+| `events`       | Event names to forward to the events panel.        |
+| `emit`         | Sends an event to the events panel.                |
+
+Two optional members: `setEnv({ theme, dir })` when the theme or direction changes (without it,
+the preview just updates `<html>`), and `options.wrapper` in the factory, the user's
+`preview.wrappers` component for this kind.
+
+<Callout type="tip" title="Forwarding DOM events">
+  `forwardDomEvents(el, ctx.events, ctx.emit)` from `showdeck/runtime` listens for the listed events
+  on an element and sends them to the events panel. It returns a function that stops.
+</Callout>
+
+## 3. Titles and controls
+
+Because the kind sets `metaSidecar`, an SVG deck's title and controls go in `decks.meta.ts`:
+
+```ts
+// src/components/Icon/decks/decks.meta.ts
+export const decks = {
+  Spark: {
+    title: 'Spark',
+    controls: {
+      size: { type: 'number', default: 48, min: 16, max: 128, step: 8 },
+      color: { type: 'color', default: '#6d28d9' },
+    },
+  },
+} satisfies DecksMeta;
+```
+
+The renderer receives these values in `ctx.props` and in `update`. That's all a playground needs.
+
+## 4. Live editing
+
+The `live` module gets the edited text and returns the module the renderer expects. SVG needs no
+compiling, so the text is the module:
+
+```ts
+// showdeck/svg-plugin/live.ts
+import type { LiveTransform } from 'showdeck/runtime';
+
+const transform: LiveTransform = (code) => Promise.resolve({ default: code });
+
+export default transform;
+```
+
+For a language that needs compiling, the second argument has tools: `transpile(code, { typescript,
+jsx })` strips types and compiles JSX, `evaluate(js)` runs it as a module and returns its exports,
+and `import(specifier)` loads an allowed import. Throw `LiveSyntaxError(message, line, column)`
+so the editor can mark the line.
+
+## 5. More: Vite, prebundling and APIs
+
+A plugin for a real framework usually needs a bit more:
+
+```ts
+export function solid(): ShowdeckPlugin {
+  return {
+    name: 'solid',
+    kinds: [/* … */],
+    vite: () => solidVitePlugin(), // Vite plugins the framework needs
+    optimizeDeps: ['solid-js', 'solid-js/web'], // bare imports to prebundle for previews
+    liveModules: ['solid-js'], // always importable in the live editor
+    api: (request) => readMyApis(request), // component APIs, for PropsTable and auto controls
+  };
+}
+```
+
+`api` runs in Node once per product, and again in dev when a file changes. It gets each
+component's folder and source files, and returns an API per component: props or attributes,
+events, slots, CSS parts and custom properties. Leave out components you know nothing about.
+
+<Callout type="note">
+  The site and the previews use different Reacts. A plugin that transforms React code should leave
+  modules with the `showdeck-shell` query (`SHELL_QUERY` from `showdeck/plugin`) out of Fast
+  Refresh.
+</Callout>
+
+## Imports for plugin authors
+
+| Import             | Where it runs      | What's in it                                                                |
+| ------------------ | ------------------ | --------------------------------------------------------------------------- |
+| `showdeck/plugin`  | Node               | `ShowdeckPlugin`, `DeckKind`, `ApiRequest`, `ApiResult`, `SHELL_QUERY`      |
+| `showdeck/runtime` | The preview iframe | `Renderer`, `RendererFactory`, `LiveTransform`, `forwardDomEvents` and more |

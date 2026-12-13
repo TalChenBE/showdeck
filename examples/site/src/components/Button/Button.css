@@ -1,0 +1,71 @@
+.spark-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  border: 1px solid transparent;
+  border-radius: var(--spark-radius);
+  font: 600 1rem / 1 var(--spark-font);
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    background-color 120ms ease;
+}
+.spark-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.spark-button:focus-visible {
+  outline: 3px solid var(--spark-brand);
+  outline-offset: 2px;
+}
+.spark-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.spark-button--small {
+  padding-block: 0.4rem;
+  padding-inline: 0.75rem;
+  font-size: 0.875rem;
+}
+.spark-button--medium {
+  padding-block: 0.65rem;
+  padding-inline: 1.1rem;
+}
+.spark-button--large {
+  padding-block: 0.85rem;
+  padding-inline: 1.5rem;
+  font-size: 1.125rem;
+}
+.spark-button--primary {
+  background: var(--spark-brand);
+  color: var(--spark-brand-text);
+}
+.spark-button--secondary {
+  background: var(--spark-brand-soft);
+  border-color: var(--spark-border);
+  color: var(--spark-text);
+}
+.spark-button--ghost {
+  background: transparent;
+  color: var(--spark-text);
+}
+.spark-button--ghost:hover:not(:disabled) {
+  background: var(--spark-brand-soft);
+}
+.spark-button__spinner {
+  inline-size: 0.9em;
+  block-size: 0.9em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: spark-spin 700ms linear infinite;
+}
+@keyframes spark-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spark-button__spinner {
+    animation-duration: 2s;
+  }
+}

@@ -1,0 +1,299 @@
+{
+  "schemaVersion": "1.0.0",
+  "readme": "",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "src/components/DateInput/demo-date-input.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A date field that shows the chosen date formatted for a locale.",
+          "name": "DemoDateInput",
+          "cssParts": [
+            {
+              "description": "The label, which wraps the slot and the input.",
+              "name": "label"
+            },
+            {
+              "description": "The native date input.",
+              "name": "input"
+            },
+            {
+              "description": "The formatted date under the input.",
+              "name": "formatted"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The field label. Defaults to \"Date\".",
+              "name": "label"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "#input",
+              "privacy": "private",
+              "type": {
+                "text": "HTMLInputElement"
+              },
+              "readonly": true,
+              "default": "root.querySelector('input')"
+            },
+            {
+              "kind": "field",
+              "name": "#formatted",
+              "privacy": "private",
+              "type": {
+                "text": "HTMLElement"
+              },
+              "readonly": true,
+              "default": "root.querySelector('[part=\"formatted\"]')"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The selected date as an ISO string (`yyyy-mm-dd`).",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "min",
+              "type": {
+                "text": "string"
+              },
+              "description": "Earliest selectable date (ISO).",
+              "attribute": "min"
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "type": {
+                "text": "string"
+              },
+              "description": "Latest selectable date (ISO).",
+              "attribute": "max"
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "description": "BCP 47 locale used to format the date, e.g. `he-IL`.",
+              "attribute": "locale"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Disables the field.",
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "valueAsDate",
+              "type": {
+                "text": "Date | null"
+              },
+              "description": "The selected date as a `Date` (UTC midnight), or `null`. Property only."
+            }
+          ],
+          "events": [
+            {
+              "description": "Fired when the user picks a date. `detail: { value: string }` (ISO `yyyy-mm-dd`, or `''`).",
+              "name": "date-change"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The selected date as an ISO string (`yyyy-mm-dd`).",
+              "fieldName": "value"
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "string"
+              },
+              "description": "Earliest selectable date (ISO).",
+              "fieldName": "min"
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "string"
+              },
+              "description": "Latest selectable date (ISO).",
+              "fieldName": "max"
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "description": "BCP 47 locale used to format the date, e.g. `he-IL`.",
+              "fieldName": "locale"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Disables the field.",
+              "fieldName": "disabled"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "demo-date-input",
+          "customElement": true,
+          "summary": "A localized date field."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DemoDateInput",
+          "declaration": {
+            "name": "DemoDateInput",
+            "module": "src/components/DateInput/demo-date-input.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "demo-date-input",
+          "declaration": {
+            "name": "DemoDateInput",
+            "module": "src/components/DateInput/demo-date-input.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/Toggle/demo-toggle.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "An on/off switch.",
+          "name": "DemoToggle",
+          "cssProperties": [
+            {
+              "description": "Track color when on.",
+              "name": "--demo-color-brand"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The switch track (the button).",
+              "name": "track"
+            },
+            {
+              "description": "The moving thumb.",
+              "name": "thumb"
+            },
+            {
+              "description": "The label wrapper.",
+              "name": "label"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The label text.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "#button",
+              "privacy": "private",
+              "type": {
+                "text": "HTMLButtonElement"
+              },
+              "readonly": true,
+              "default": "root.querySelector('button')"
+            },
+            {
+              "kind": "field",
+              "name": "checked",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the switch is on.",
+              "attribute": "checked"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Disables the switch.",
+              "attribute": "disabled"
+            }
+          ],
+          "events": [
+            {
+              "description": "Fired when the user toggles the switch. `detail: { checked: boolean }`.",
+              "name": "change"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "checked",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the switch is on.",
+              "fieldName": "checked"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Disables the switch.",
+              "fieldName": "disabled"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "demo-toggle",
+          "customElement": true,
+          "summary": "An accessible on/off switch."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DemoToggle",
+          "declaration": {
+            "name": "DemoToggle",
+            "module": "src/components/Toggle/demo-toggle.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "demo-toggle",
+          "declaration": {
+            "name": "DemoToggle",
+            "module": "src/components/Toggle/demo-toggle.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

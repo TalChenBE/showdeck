@@ -1,0 +1,23 @@
+{
+  "name": "@fixtures/react18",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Showdeck test bed: a React 18 project. The shell runs its own React 19; previews run React 18.",
+  "type": "module",
+  "scripts": {
+    "dev": "showdeck dev",
+    "build": "showdeck build",
+    "preview": "showdeck preview",
+    "typecheck": "showdeck tsconfig && tsc -p .showdeck/tsconfig.decks.json"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@showdeck/react-plugin": "workspace:*",
+    "@types/react": "^18.3.27",
+    "@types/react-dom": "^18.3.7",
+    "showdeck": "workspace:*"
+  }
+}

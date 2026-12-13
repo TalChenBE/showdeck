@@ -1,0 +1,20 @@
+<div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: end">
+  <demo-date-input id="from" value="2026-12-01"><span slot="label">From</span></demo-date-input>
+  <demo-date-input id="to" value="2026-12-14"><span slot="label">To</span></demo-date-input>
+</div>
+<p id="summary"></p>
+
+<script type="module">
+  import { describeRange } from './_fixtures.ts';
+
+  const from = document.getElementById('from');
+  const to = document.getElementById('to');
+  const summary = document.getElementById('summary');
+  const update = () => {
+    to.min = from.value;
+    summary.textContent = describeRange(from.value, to.value);
+  };
+  from.addEventListener('date-change', update);
+  to.addEventListener('date-change', update);
+  update();
+</script>

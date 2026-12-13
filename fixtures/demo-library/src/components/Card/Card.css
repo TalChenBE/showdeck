@@ -1,0 +1,23 @@
+.demo-card {
+  display: grid;
+  gap: 0.5rem;
+  max-inline-size: 22rem;
+  padding: 1rem;
+  border: 1px solid var(--demo-color-border);
+  border-radius: var(--demo-radius);
+  background: var(--demo-color-surface);
+}
+.demo-card--elevated {
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+}
+.demo-card__title {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.demo-card__footer {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--demo-color-border);
+}

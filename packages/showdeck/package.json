@@ -1,0 +1,43 @@
+{
+  "name": "showdeck",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Showdeck: the package users install. CLI (dev, build, preview) and defineConfig.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./plugin": "./src/plugin.ts",
+    "./runtime": "./src/runtime.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@showdeck/core": "workspace:*",
+    "@showdeck/vite-plugin": "workspace:*",
+    "cac": "^7.1.1",
+    "vite": "^8.4.1"
+  },
+  "bin": {
+    "showdeck": "./bin/showdeck.js"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "peerDependencies": {
+    "axe-core": "^4.10.0",
+    "playwright": "^1.50.0"
+  },
+  "peerDependenciesMeta": {
+    "axe-core": {
+      "optional": true
+    },
+    "playwright": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright": "1.63.0"
+  }
+}
