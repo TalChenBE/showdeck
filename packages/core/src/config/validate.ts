@@ -180,6 +180,7 @@ function resolveConfig(
   };
   if (configFile !== undefined) resolved.configFile = toPosix(configFile);
   if (config.description) resolved.description = config.description;
+  if (config.editUrl) resolved.editUrl = config.editUrl;
   if (config.brand) {
     const b = config.brand;
     const brand: ResolvedBrand = { showTitle: b.showTitle ?? true };

@@ -41,6 +41,51 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sd-space-5);
 }
+/* The end of a component page: "Edit this page", previous and next. */
+.pageFooter {
+  display: grid;
+  gap: var(--sd-space-4);
+  margin-block-start: var(--sd-space-8);
+  padding-block-start: var(--sd-space-5);
+  border-block-start: 1px solid var(--sd-color-border);
+}
+.editLink {
+  justify-self: start;
+  color: var(--sd-color-muted);
+  font-size: var(--sd-font-size-sm);
+}
+.editLink:hover {
+  color: var(--sd-color-accent);
+}
+.pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sd-space-3);
+}
+.pagerLink {
+  display: grid;
+  gap: var(--sd-space-1);
+  padding: var(--sd-space-3) var(--sd-space-4);
+  border: 1px solid var(--sd-color-border);
+  border-radius: var(--sd-radius-md);
+  color: var(--sd-color-text);
+  text-decoration: none;
+}
+.pagerLink:hover {
+  border-color: var(--sd-color-accent);
+}
+.pagerLink[data-rel='next'] {
+  grid-column: 2;
+  text-align: end;
+}
+.pagerLabel {
+  color: var(--sd-color-muted);
+  font-size: var(--sd-font-size-sm);
+}
+.pagerTitle {
+  color: var(--sd-color-accent);
+  font-weight: 600;
+}
 /* The page and its "On this page" list, side by side on wide screens. */
 .pageWithToc {
   display: grid;
@@ -147,8 +192,22 @@
   font-size: var(--sd-font-size-sm);
 }
 .exampleActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sd-space-2);
   margin-inline-start: auto;
   font-size: var(--sd-font-size-sm);
+}
+/* "Open in dev mode" sits next to the Edit button: same weight, same color, no underline. */
+.exampleActions a {
+  padding-block: var(--sd-space-2);
+  padding-inline: var(--sd-space-2);
+  font-weight: 600;
+  color: var(--sd-color-accent);
+  text-decoration: none;
+}
+.exampleActions a:hover {
+  text-decoration: underline;
 }
 .frame {
   position: relative;

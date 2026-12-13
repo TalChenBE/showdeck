@@ -20,13 +20,18 @@ test('the shell is styled: default tokens and component styles load', async ({
   expect(consoleErrors).toEqual([]);
 });
 
-test('home lists products with counts and recently updated components', async ({
+test('with one product, home is its gallery, with recently updated components', async ({
   page,
   consoleErrors,
 }) => {
   await page.goto('/');
-  await expect(page.locator('[data-showdeck-count="demo"]')).toHaveText('4 components · 2 stable');
+  await expect(page.locator('[data-showdeck-category]')).toHaveCount(3);
+  await expect(page.locator('[data-showdeck-thumbnail="demo/toggle/basic"]')).toBeVisible();
   await expect(page.locator('[data-showdeck-recent] li')).toHaveCount(4);
+  // The header has no link to the only product: home already is it.
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Demo Library' })).toHaveCount(
+    1, // the brand link home
+  );
   expect(consoleErrors).toEqual([]);
 });
 
@@ -219,5 +224,40 @@ test('long code folds behind a "Show all" button', async ({ page, consoleErrors 
   // Short code has no button.
   await page.goto('/demo/button');
   await expect(page.getByRole('button', { name: /^Show all/ })).toHaveCount(0);
+  expect(consoleErrors).toEqual([]);
+});
+
+test('a page ends with "Edit this page" and links to the previous and next components', async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto('/demo/card');
+  const footer = page.locator('[data-showdeck-page-footer]');
+  await expect(footer.getByRole('link', { name: 'Edit this page' })).toHaveAttribute(
+    'href',
+    /^https:\/\/example\.com\/demo-library\/edit\/src\/components\/Card\/.+\.docs\.mdx$/,
+  );
+  const pager = footer.getByRole('navigation', { name: 'Previous and next' });
+  const links = pager.getByRole('link');
+  await expect(links).toHaveCount(2);
+  const next = pager.locator('[data-rel="next"]');
+  const title = await next.locator('span').last().textContent();
+  await page.evaluate(() => {
+    scrollTo(0, document.documentElement.scrollHeight);
+  });
+  await next.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(title ?? '');
+  // A new page starts at the top.
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  expect(consoleErrors).toEqual([]);
+});
+
+test('control labels are readable; empty defaults show a dash', async ({ page, consoleErrors }) => {
+  await page.goto('/demo/button');
+  const controls = page.locator('[data-showdeck-controls]').first();
+  // `variant` and `disabled` are the prop names; the labels read as words.
+  await expect(controls.getByText('Variant', { exact: true })).toBeVisible();
+  await expect(controls.getByText('Disabled', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-showdeck-api] td', { hasText: /^—$/ }).first()).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });

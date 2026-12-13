@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from 'react-router';
+import { createBrowserRouter, Outlet, ScrollRestoration, type RouteObject } from 'react-router';
 import { basename, config } from './data.ts';
 import { ComponentPage } from './pages/ComponentPage.tsx';
 import { DevPage } from './pages/DevPage.tsx';
@@ -19,4 +19,16 @@ const routes: RouteObject[] = [
   { path: '*', element: <NotFound /> },
 ];
 
-export const router = createBrowserRouter([{ path: '/', children: routes }], { basename });
+/** New pages start at the top; Back returns to where the reader was. */
+function Root() {
+  return (
+    <>
+      <Outlet />
+      <ScrollRestoration />
+    </>
+  );
+}
+
+export const router = createBrowserRouter([{ path: '/', element: <Root />, children: routes }], {
+  basename,
+});

@@ -145,6 +145,12 @@ export const configSchema = z
   .strictObject({
     title: nonEmpty('title'),
     description: z.string().optional(),
+    editUrl: z
+      .string()
+      .refine((v) => v.includes('{path}'), {
+        error: 'editUrl must contain {path}, e.g. "https://github.com/acme/ui/edit/main/{path}"',
+      })
+      .optional(),
     brand: brandSchema.optional(),
     dir: z.enum(['ltr', 'rtl'], { error: 'dir must be "ltr" or "rtl"' }).optional(),
     lang: nonEmpty('lang').optional(),

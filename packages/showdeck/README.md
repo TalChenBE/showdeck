@@ -36,6 +36,7 @@ import { defineConfig } from 'showdeck';
 export default defineConfig({
   title: 'Foundation UI',
   description: 'Components and patterns for every product team.', // home page pitch
+  editUrl: 'https://github.com/acme/ui/edit/main/{path}', // "Edit this page"; {path} = docs file
   dir: 'ltr', // or 'rtl': direction of the site itself; previews use preview.directions
   lang: 'en',
   plugins: [react(), html()], // React tab first
@@ -188,8 +189,13 @@ A component without a docs page gets a generated one that lists its decks, then 
 
 ### Home, product pages and search
 
+Every component page ends with links to the previous and next component, and with **Edit this
+page** when `editUrl` is set. Control labels are written out from prop names (`readOnly` → "Read
+only") unless a control sets `label`.
+
 The home page shows `title`, `description`, a card per product (summary, component count, how
-many are stable) and the five most recently changed components. A component's date is the last
+many are stable; with one product, its component gallery instead) and the five most recently
+changed components (hidden when every date is the same). A component's date is the last
 git commit that touched its folder (uncommitted changes count by their save time; outside git,
 file times are used). In CI, check out the full history (`fetch-depth: 0` with
 `actions/checkout`): a shallow clone gives every component the same date, and the build warns. A product page groups its components by `category` (uncategorized last, under

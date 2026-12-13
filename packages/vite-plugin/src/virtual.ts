@@ -84,6 +84,7 @@ export function clientConfig({
   return {
     title: config.title,
     ...(config.description ? { description: config.description } : {}),
+    ...(config.editUrl ? { editUrl: config.editUrl } : {}),
     base: config.base,
     products: config.products.map((p) =>
       p.summary === undefined

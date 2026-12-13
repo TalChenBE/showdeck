@@ -86,3 +86,19 @@ export function changedValues(
     return value === false ? [] : [[name, value]];
   });
 }
+
+/**
+ * A control's label from its prop name: `readOnly`, `read-only` and `read_only` all become
+ * "Read only"; acronyms stay (`ariaURL` → "Aria URL").
+ */
+export function humanize(name: string): string {
+  const words = name
+    .replace(/[-_]+/g, ' ')
+    .replace(/([a-z\d])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .trim()
+    .split(/\s+/)
+    .map((w, i) => (/^[A-Z\d]+$/.test(w) && w.length > 1 ? w : i === 0 ? w : w.toLowerCase()));
+  const text = words.join(' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

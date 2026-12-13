@@ -5,6 +5,7 @@ import {
   controlShapeOf,
   defaultValues,
   eventNames,
+  humanize,
   splitUnion,
   toCloneable,
   toDom,
@@ -370,5 +371,17 @@ describe('toCloneable', () => {
       type: 'change',
       detail: { on: true, el: '<demo-toggle>' },
     });
+  });
+});
+
+describe('humanize', () => {
+  it('turns prop names into labels', () => {
+    expect(humanize('readOnly')).toBe('Read only');
+    expect(humanize('read-only')).toBe('Read only');
+    expect(humanize('read_only')).toBe('Read only');
+    expect(humanize('label')).toBe('Label');
+    expect(humanize('ariaURL')).toBe('Aria URL');
+    expect(humanize('HTMLContent')).toBe('HTML content');
+    expect(humanize('size2x')).toBe('Size2x');
   });
 });

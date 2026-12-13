@@ -92,6 +92,11 @@ export interface ShowdeckConfig {
   title: string;
   /** One-line pitch under the title on the home page. */
   description?: string;
+  /**
+   * Adds an "Edit this page" link to docs pages. `{path}` becomes the docs file's path relative to
+   * the project root, e.g. `https://github.com/acme/ui/edit/main/{path}`.
+   */
+  editUrl?: string;
   /** Logo, accent color, font and favicon. */
   brand?: BrandConfig;
   /** Direction of the site itself (navigation, docs pages). Default `ltr`. Previews: `preview.directions`. */
@@ -145,6 +150,7 @@ export interface ResolvedConfig {
   configFile?: string;
   title: string;
   description?: string;
+  editUrl?: string;
   brand?: ResolvedBrand;
   dir: Direction;
   lang: string;

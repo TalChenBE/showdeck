@@ -1,10 +1,15 @@
 import { useState } from 'react';
-import type { ControlDefinition, ControlValues, ControlsSchema } from '@showdeck/core';
+import {
+  humanize,
+  type ControlDefinition,
+  type ControlValues,
+  type ControlsSchema,
+} from '@showdeck/core';
 import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
 import s from '../shell.module.css';
 
-const label = (name: string, def: ControlDefinition) => def.label ?? name;
+const label = (name: string, def: ControlDefinition) => def.label ?? humanize(name);
 
 function JsonField({
   value,

@@ -136,6 +136,14 @@ describe('validateConfig: valid configs', () => {
       'brand.accent: must be a hex color like "#6d28d9"',
     ]);
   });
+
+  it('keeps editUrl, which needs a {path}', () => {
+    const url = 'https://github.com/acme/ui/edit/main/{path}';
+    expect(validateConfig({ ...minimal, editUrl: url }, { root }).editUrl).toBe(url);
+    expect(errorOf({ ...minimal, editUrl: 'https://github.com/acme/ui' }).issues).toEqual([
+      'editUrl: editUrl must contain {path}, e.g. "https://github.com/acme/ui/edit/main/{path}"',
+    ]);
+  });
 });
 
 describe('validateConfig: readable errors', () => {

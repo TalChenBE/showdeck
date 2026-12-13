@@ -15,6 +15,10 @@ export interface PropsTableProps {
 const code = (text: string | undefined): ReactNode =>
   text ? <code className={s.apiCode}>{text}</code> : null;
 
+/** An empty default reads as "none", not as a missing cell. */
+const defaultCell = (text: string | undefined): ReactNode =>
+  text ? code(text) : <span className={s.muted}>—</span>;
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className={s.apiSection}>
@@ -45,7 +49,7 @@ function MembersTable({ title, members }: { title: string; members: ApiMember[] 
             </>
           ),
           type: code(m.type),
-          default: code(m.default),
+          default: defaultCell(m.default),
           description: m.description ?? '',
         }))}
       />
@@ -79,7 +83,7 @@ function NamedTable({
         rows={rows.map((r) => ({
           name: code(r.name || strings.defaultSlot),
           type: code(r.type),
-          default: code(r.default),
+          default: defaultCell(r.default),
           description: r.description ?? '',
         }))}
       />

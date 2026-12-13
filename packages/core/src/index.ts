@@ -45,6 +45,7 @@ export {
   sameValue,
   changedValues,
   componentDefaults,
+  humanize,
 } from './controls/values.ts';
 export { toDom, toHtml, toJsx } from './controls/codegen.ts';
 export { autoControls, eventNames, controlShapeOf, splitUnion } from './controls/auto.ts';

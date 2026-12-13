@@ -29,11 +29,12 @@ test.beforeEach(({ page }) => {
 test('home, product and component pages work under the base', async ({ page, consoleErrors }) => {
   await page.goto('');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Demo Library');
-  await page.getByRole('link', { name: 'Demo Library' }).last().click();
-  await expect(page).toHaveURL(/\/docs\/demo$/);
+  // One product: home is its gallery.
   await page.getByRole('link', { name: 'Button', exact: true }).last().click();
   await expect(page).toHaveURL(/\/docs\/demo\/button$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Button');
+  await page.goto('demo');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Demo Library');
   expect(realErrors(consoleErrors)).toEqual([]);
 });
 

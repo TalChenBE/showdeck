@@ -26,11 +26,14 @@ export function ShellFrame({ sidebar, children }: { sidebar?: ReactNode; childre
       <div className={s.headerNav}>
         {/* Hidden on narrow screens: the menu and the home page list the products. */}
         <span className={s.headerLinks}>
-          {config.products.map((p) => (
-            <ui.Link key={p.id} href={href(`/${p.id}`)}>
-              {p.name}
-            </ui.Link>
-          ))}
+          {/* One product: the home page is its gallery, so a link to it would repeat home. */}
+          {config.products.length < 2
+            ? null
+            : config.products.map((p) => (
+                <ui.Link key={p.id} href={href(`/${p.id}`)}>
+                  {p.name}
+                </ui.Link>
+              ))}
           {config.devRoutes ? <ui.Link href={href('/dev')}>{strings.devMode}</ui.Link> : null}
         </span>
         <Search />

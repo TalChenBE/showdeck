@@ -13,6 +13,7 @@ import { ComponentScope } from '../scope.ts';
 import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
 import { OnThisPage } from '../OnThisPage.tsx';
+import { PageFooter } from '../PageFooter.tsx';
 import { NotFound } from './NotFound.tsx';
 import s from '../shell.module.css';
 
@@ -94,6 +95,7 @@ export function ComponentPage() {
               {fm.summary ? <p className={s.summary}>{fm.summary}</p> : null}
             </header>
             <div className={s.prose}>{body}</div>
+            <PageFooter entry={entry} />
           </article>
           <OnThisPage key={entry.key} content={article} />
         </div>

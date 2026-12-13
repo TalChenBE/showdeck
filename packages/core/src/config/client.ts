@@ -4,6 +4,8 @@ import type { Direction, PreviewLayout } from '../content/types.ts';
 export interface ClientConfig {
   title: string;
   description?: string;
+  /** "Edit this page" link; `{path}` is the docs file, relative to the project root. */
+  editUrl?: string;
   base: string;
   products: { id: string; name: string; summary?: string }[];
   /** Every configured deck kind, in framework-tab order. */
