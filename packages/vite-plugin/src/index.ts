@@ -462,6 +462,7 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
       const isContent =
         isDeckFile(f) ||
         isDocsFile(f) ||
+        f.endsWith('.mdx') || // guide pages, new ones included
         f.endsWith('.meta.ts') ||
         (state?.files.watched.has(f) ?? false);
       if (isContent && (await refresh())) {

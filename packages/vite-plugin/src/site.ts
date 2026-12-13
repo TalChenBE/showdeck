@@ -58,6 +58,30 @@ export async function siteData(
     }
   }
 
+  for (const page of manifest.pages) {
+    const file = files.docs.get(page.key);
+    const headings = file ? docsHeadings(await readFile(file, 'utf8').catch(() => '')) : [];
+    const href = `/pages/${page.slug}`;
+    const context = page.section ?? 'Guides';
+    entries.push({
+      id: page.key,
+      type: 'page',
+      title: page.title,
+      href,
+      context,
+      text: [page.summary, ...headings.map((h) => h.text)].filter(Boolean).join(' · '),
+    });
+    for (const h of headings) {
+      entries.push({
+        id: `${page.key}#${h.id}`,
+        type: 'heading',
+        title: h.text,
+        href: `${href}#${h.id}`,
+        context: `${page.title} · ${context}`,
+      });
+    }
+  }
+
   const index = new MiniSearch<SearchEntry>({
     fields: [...SEARCH_OPTIONS.fields],
     storeFields: [...SEARCH_OPTIONS.storeFields],

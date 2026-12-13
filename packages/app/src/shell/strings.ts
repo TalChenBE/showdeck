@@ -28,6 +28,8 @@ export const strings = {
   examples: 'Examples',
   noDecks: 'This component has no examples yet.',
   onThisPage: 'On this page',
+  siteNavigation: 'Site',
+  guides: 'Guides',
   copyPage: 'Copy page as Markdown',
   shortcuts: 'Keyboard shortcuts',
   shortcutSearch: 'Search',

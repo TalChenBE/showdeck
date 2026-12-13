@@ -4,6 +4,15 @@ import type { ManifestFiles } from '../src/discovery/build.ts';
 import { llmsFiles, pageMarkdown } from '../src/llms.ts';
 
 const manifest = {
+  pages: [
+    {
+      slug: 'start',
+      key: 'pages/start',
+      title: 'Getting started',
+      summary: 'Install and run.',
+      file: 'guides/start.mdx',
+    },
+  ],
   products: [{ id: 'ds', name: 'Design System', components: ['button'] }],
   components: {
     'ds/button': {
@@ -33,7 +42,10 @@ const manifest = {
 
 const files = {
   variants: new Map([['ds/button/basic:react', '/abs/Basic.decks.tsx']]),
-  docs: new Map([['ds/button', '/abs/Button.docs.mdx']]),
+  docs: new Map([
+    ['ds/button', '/abs/Button.docs.mdx'],
+    ['pages/start', '/abs/start.mdx'],
+  ]),
   watched: new Set(),
 } as unknown as ManifestFiles;
 
@@ -46,9 +58,11 @@ const config = {
 
 const read = (file: string) =>
   Promise.resolve(
-    file.endsWith('.mdx')
-      ? '---\ntitle: Button\n---\n\n## When to use\n\nFor actions.\n'
-      : 'export default () => <Button>Save</Button>;\n',
+    file.endsWith('start.mdx')
+      ? '---\ntitle: Getting started\n---\n\nRun `npx create-showdeck`.\n'
+      : file.endsWith('.mdx')
+        ? '---\ntitle: Button\n---\n\n## When to use\n\nFor actions.\n'
+        : 'export default () => <Button>Save</Button>;\n',
   );
 
 describe('llms', () => {
@@ -72,9 +86,17 @@ describe('llms', () => {
 
   it('lists every page in llms.txt and joins them in llms-full.txt', async () => {
     const all = await llmsFiles(manifest, files, config, read);
-    expect([...all.keys()]).toEqual(['ds/button.md', 'llms.txt', 'llms-full.txt']);
+    expect([...all.keys()]).toEqual([
+      'pages/start.md',
+      'ds/button.md',
+      'llms.txt',
+      'llms-full.txt',
+    ]);
     expect(all.get('llms.txt')).toBe(
-      '# Acme\n\n> Acme components.\n\n## Design System\n\n- [Button](ds/button.md): Starts an action.\n',
+      '# Acme\n\n> Acme components.\n\n## Guides\n\n- [Getting started](pages/start.md): Install and run.\n\n## Design System\n\n- [Button](ds/button.md): Starts an action.\n',
+    );
+    expect(all.get('pages/start.md')).toBe(
+      '# Getting started\n\n> Install and run.\n\nRun `npx create-showdeck`.\n',
     );
     expect(all.get('llms-full.txt')).toContain('# Button');
   });

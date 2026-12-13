@@ -3,8 +3,8 @@
 /** One search result: a component, or a heading of its docs page. */
 export interface SearchEntry {
   id: string;
-  /** `component` or `heading`. */
-  type: 'component' | 'heading';
+  /** `component`, `page` (a guide) or `heading`. */
+  type: 'component' | 'page' | 'heading';
   title: string;
   /** Route without the base, e.g. `/ds/button#when-to-use`. */
   href: string;

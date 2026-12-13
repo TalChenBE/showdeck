@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { useEffect, useRef, type ComponentType } from 'react';
 import { useLocation, useParams } from 'react-router';
-import { docs, type DocsModule } from 'virtual:showdeck/docs';
 import { ProductNav } from '../ProductNav.tsx';
 import { ShellFrame } from '../ShellFrame.tsx';
 import { StatusBadge } from '../StatusBadge.tsx';
@@ -14,32 +13,10 @@ import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
 import { CopyPage } from '../CopyPage.tsx';
 import { OnThisPage } from '../OnThisPage.tsx';
-import { PageFooter } from '../PageFooter.tsx';
+import { componentPager, PageFooter } from '../PageFooter.tsx';
+import { useDocs } from '../use-docs.ts';
 import { NotFound } from './NotFound.tsx';
 import s from '../shell.module.css';
-
-type Content = DocsModule['default'];
-
-function useDocs(key: string) {
-  const [state, setState] = useState<{ key: string; Content?: Content; error?: string }>({ key });
-  useEffect(() => {
-    const load = docs[key];
-    if (!load) return;
-    let live = true;
-    load().then(
-      (mod) => {
-        if (live) setState({ key, Content: mod.default });
-      },
-      (e: unknown) => {
-        if (live) setState({ key, error: e instanceof Error ? e.message : String(e) });
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [key]);
-  return state.key === key ? state : { key };
-}
 
 export function ComponentPage() {
   const ui = useUI();
@@ -92,12 +69,12 @@ export function ComponentPage() {
               <div className={s.titleRow}>
                 <h1 className={s.title}>{entry.title}</h1>
                 <StatusBadge status={fm.status} />
-                <CopyPage product={product} component={component} />
+                <CopyPage path={`${product}/${component}.md`} />
               </div>
               {fm.summary ? <p className={s.summary}>{fm.summary}</p> : null}
             </header>
             <div className={s.prose}>{body}</div>
-            <PageFooter entry={entry} />
+            <PageFooter {...componentPager(entry)} file={entry.docsFile} />
           </article>
           <OnThisPage key={entry.key} content={article} />
         </div>

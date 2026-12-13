@@ -27,6 +27,7 @@ import {
   type VariantEntry,
 } from '@showdeck/core';
 import { readFrontmatter } from './frontmatter.ts';
+import { buildPages, scanPages } from './pages.ts';
 import { scanContent, type ScannedProduct } from './scan.ts';
 import { readStaticExports } from './static-meta.ts';
 
@@ -43,6 +44,8 @@ export interface BuildManifestOptions {
   /** Reads a file. Injected in tests; defaults to the file system. */
   read?: (file: string) => string;
   exists?: (file: string) => boolean;
+  /** Guide page files (absolute), from `scanPages`. */
+  pages?: string[];
 }
 
 /** Where every manifest entry's absolute file lives, for loaders and HMR. */
@@ -128,7 +131,7 @@ export function buildManifestFromFiles(
   const exists = options.exists ?? existsSync;
   const errors: string[] = [];
   const files: ManifestFiles = { variants: new Map(), docs: new Map(), watched: new Set() };
-  const manifest: Manifest = { products: [], components: {}, examples: {} };
+  const manifest: Manifest = { pages: [], products: [], components: {}, examples: {} };
   const unhandled = new Map<string, string[]>();
   const kindOrder = (kind: string) => {
     const i = config.kinds.findIndex((k) => k.kind === kind);
@@ -393,6 +396,13 @@ export function buildManifestFromFiles(
         );
   }
 
+  const guides = buildPages(config, options.pages ?? [], read, errors);
+  manifest.pages = guides.pages;
+  for (const [key, file] of guides.docs) {
+    files.docs.set(key, file);
+    files.watched.add(file);
+  }
+
   if (errors.length > 0) {
     throw new ShowdeckContentError(
       `Showdeck found problems in your content:\n${errors.map((e) => `  - ${e.replace(/\n/g, '\n    ')}`).join('\n')}`,
@@ -405,5 +415,6 @@ export async function buildManifest(
   config: ResolvedConfig,
   options: BuildManifestOptions,
 ): Promise<ManifestResult> {
-  return buildManifestFromFiles(config, await scanContent(config), options);
+  const [scanned, pages] = await Promise.all([scanContent(config), scanPages(config)]);
+  return buildManifestFromFiles(config, scanned, { ...options, pages });
 }

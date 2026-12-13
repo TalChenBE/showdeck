@@ -189,7 +189,25 @@ export interface ProductEntry {
   components: string[];
 }
 
+/**
+ * A guide page: an MDX file matched by the `pages` glob, served at `/pages/<slug>`. Frontmatter:
+ * `title`, `summary`, `section` (its group in the sidebar) and `order`.
+ */
+export interface PageEntry {
+  /** Path below the glob's folder without `.mdx`, e.g. `plugins/writing`; `index` files drop it. */
+  slug: string;
+  /** `pages/<slug>`: key into the docs loaders. */
+  key: string;
+  title: string;
+  summary?: string;
+  section?: string;
+  /** File path relative to the project root, with forward slashes. */
+  file: string;
+}
+
 export interface Manifest {
+  /** Guide pages, in sidebar order (sections in order of their first page). */
+  pages: PageEntry[];
   products: ProductEntry[];
   /** Keyed by `<product>/<component>`. */
   components: Record<string, ComponentEntry>;

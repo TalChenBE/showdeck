@@ -4,12 +4,29 @@
  * code is the deck file, byte for byte (D2).
  */
 import { readFile } from 'node:fs/promises';
-import type { ComponentEntry, Manifest, ResolvedConfig } from '@showdeck/core';
+import type { ComponentEntry, Manifest, PageEntry, ResolvedConfig } from '@showdeck/core';
 import type { ManifestFiles } from './discovery/build.ts';
 
 /** Served path of a component's Markdown, relative to the base. */
 export const pageMarkdownPath = (c: Pick<ComponentEntry, 'product' | 'id'>) =>
   `${c.product}/${c.id}.md`;
+
+/** Served path of a guide page's Markdown, relative to the base. */
+export const guideMarkdownPath = (page: Pick<PageEntry, 'slug'>) => `pages/${page.slug}.md`;
+
+/** A guide page: its title and summary, then the MDX as written, without frontmatter. */
+export async function guideMarkdown(
+  page: PageEntry,
+  files: ManifestFiles,
+  read: Read = readText,
+): Promise<string> {
+  const out = [`# ${page.title}`];
+  if (page.summary) out.push(`> ${page.summary}`);
+  const file = files.docs.get(page.key);
+  const body = file ? (await read(file)).replace(FRONTMATTER, '').trim() : '';
+  if (body) out.push(body);
+  return `${out.join('\n\n')}\n`;
+}
 
 const FRONTMATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
 
@@ -67,6 +84,13 @@ export function llmsTxt(
 ): string {
   const out = [`# ${config.title}`];
   if (config.description) out.push(`> ${config.description}`);
+  if (manifest.pages.length > 0) {
+    const lines = manifest.pages.map((p) => {
+      const summary = p.summary ? `: ${p.summary}` : '';
+      return `- [${p.title}](${guideMarkdownPath(p)})${summary}`;
+    });
+    out.push('## Guides', lines.join('\n'));
+  }
   for (const product of manifest.products) {
     const lines = product.components.flatMap((id) => {
       const c = manifest.components[`${product.id}/${id}`];
@@ -88,6 +112,11 @@ export async function llmsFiles(
 ): Promise<Map<string, string>> {
   const result = new Map<string, string>();
   const pages: string[] = [];
+  for (const page of manifest.pages) {
+    const md = await guideMarkdown(page, files, read);
+    result.set(guideMarkdownPath(page), md);
+    pages.push(md);
+  }
   for (const product of manifest.products) {
     for (const id of product.components) {
       const c = manifest.components[`${product.id}/${id}`];

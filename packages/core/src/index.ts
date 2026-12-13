@@ -82,6 +82,7 @@ export type {
   DeckEntry,
   ComponentEntry,
   ProductEntry,
+  PageEntry,
   Manifest,
 } from './content/types.ts';
 export {

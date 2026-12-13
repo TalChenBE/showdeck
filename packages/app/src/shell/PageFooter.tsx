@@ -3,21 +3,29 @@ import { componentsOf, config, href } from './data.ts';
 import { strings } from './strings.ts';
 import s from './shell.module.css';
 
-/** The end of a component page: "Edit this page", then the previous and next components. */
-export function PageFooter({ entry }: { entry: ComponentEntry }) {
-  const siblings = componentsOf(entry.product);
-  const at = siblings.findIndex((c) => c.key === entry.key);
-  const prev = at > 0 ? siblings[at - 1] : undefined;
-  const next = at >= 0 ? siblings[at + 1] : undefined;
-  const edit =
-    config.editUrl && entry.docsFile
-      ? config.editUrl.replaceAll('{path}', entry.docsFile)
-      : undefined;
+export interface PagerLink {
+  title: string;
+  /** Route without the base. */
+  path: string;
+}
+
+/** The end of a page: "Edit this page", then the previous and next page. */
+export function PageFooter({
+  prev,
+  next,
+  file,
+}: {
+  prev?: PagerLink | undefined;
+  next?: PagerLink | undefined;
+  /** The page's source file, relative to the project root, for `editUrl`. */
+  file?: string | undefined;
+}) {
+  const edit = config.editUrl && file ? config.editUrl.replaceAll('{path}', file) : undefined;
   if (!prev && !next && !edit) return null;
-  const link = (c: ComponentEntry, label: string, rel: 'prev' | 'next') => (
-    <a className={s.pagerLink} href={href(`/${c.product}/${c.id}`)} rel={rel} data-rel={rel}>
+  const link = (to: PagerLink, label: string, rel: 'prev' | 'next') => (
+    <a className={s.pagerLink} href={href(to.path)} rel={rel} data-rel={rel}>
       <span className={s.pagerLabel}>{label}</span>
-      <span className={s.pagerTitle}>{c.title}</span>
+      <span className={s.pagerTitle}>{to.title}</span>
     </a>
   );
   return (
@@ -35,4 +43,15 @@ export function PageFooter({ entry }: { entry: ComponentEntry }) {
       ) : null}
     </footer>
   );
+}
+
+/** Previous and next component of the same product. */
+export function componentPager(entry: ComponentEntry): { prev?: PagerLink; next?: PagerLink } {
+  const siblings = componentsOf(entry.product);
+  const at = siblings.findIndex((c) => c.key === entry.key);
+  const toLink = (c: ComponentEntry | undefined) =>
+    c ? { title: c.title, path: `/${c.product}/${c.id}` } : undefined;
+  const prev = toLink(at > 0 ? siblings[at - 1] : undefined);
+  const next = toLink(at >= 0 ? siblings[at + 1] : undefined);
+  return { ...(prev ? { prev } : {}), ...(next ? { next } : {}) };
 }

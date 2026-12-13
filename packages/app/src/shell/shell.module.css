@@ -149,6 +149,12 @@
   padding-block-start: var(--sd-space-4);
   border-block-start: 1px solid var(--sd-color-border);
 }
+.eyebrow {
+  margin: 0 0 var(--sd-space-1);
+  color: var(--sd-color-accent);
+  font-size: var(--sd-font-size-sm);
+  font-weight: 600;
+}
 .copyPage {
   display: inline-flex;
   align-items: center;

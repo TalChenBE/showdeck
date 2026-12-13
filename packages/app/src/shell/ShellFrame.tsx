@@ -1,7 +1,7 @@
 import { useCallback, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { brand } from 'virtual:showdeck/ui';
-import { config, href } from './data.ts';
+import { config, href, manifest } from './data.ts';
 import { LinkInterceptor } from './links.tsx';
 import { Search } from './Search.tsx';
 import { Shortcuts } from './Shortcuts.tsx';
@@ -30,6 +30,9 @@ export function ShellFrame({ sidebar, children }: { sidebar?: ReactNode; childre
       <div className={s.headerNav}>
         {/* Hidden on narrow screens: the menu and the home page list the products. */}
         <span className={s.headerLinks}>
+          {manifest.pages[0] ? (
+            <ui.Link href={href(`/pages/${manifest.pages[0].slug}`)}>{strings.guides}</ui.Link>
+          ) : null}
           {/* One product: the home page is its gallery, so a link to it would repeat home. */}
           {config.products.length < 2
             ? null

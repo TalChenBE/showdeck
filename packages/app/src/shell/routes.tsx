@@ -2,6 +2,7 @@ import { createBrowserRouter, Outlet, ScrollRestoration, type RouteObject } from
 import { basename, config } from './data.ts';
 import { ComponentPage } from './pages/ComponentPage.tsx';
 import { DevPage } from './pages/DevPage.tsx';
+import { GuidePage } from './pages/GuidePage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { NotFound } from './pages/NotFound.tsx';
 import { ProductPage } from './pages/ProductPage.tsx';
@@ -14,6 +15,7 @@ const routes: RouteObject[] = [
         { path: 'dev/:product/:component/:deck', element: <DevPage /> },
       ]
     : []),
+  { path: 'pages/*', element: <GuidePage /> },
   { path: ':product', element: <ProductPage /> },
   { path: ':product/:component', element: <ComponentPage /> },
   { path: '*', element: <NotFound /> },

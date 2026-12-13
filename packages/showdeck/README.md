@@ -37,6 +37,7 @@ export default defineConfig({
   title: 'Foundation UI',
   description: 'Components and patterns for every product team.', // home page pitch
   editUrl: 'https://github.com/acme/ui/edit/main/{path}', // "Edit this page"; {path} = docs file
+  pages: 'guides/**/*.mdx', // guide pages, served at /pages/<slug>
   dir: 'ltr', // or 'rtl': direction of the site itself; previews use preview.directions
   lang: 'en',
   plugins: [react(), html()], // React tab first
@@ -199,6 +200,26 @@ with a "Show all" button; Copy always copies the whole file. Any block can be re
 `mdxComponents`.
 
 A component without a docs page gets a generated one that lists its decks, then its API.
+
+### Guide pages
+
+Pages that belong to no component (getting started, theming, migration notes) are MDX files
+matched by the `pages` glob. Each is served at `/pages/<path>`, the file's path below the glob's
+folder without `.mdx` (`guides/advanced/theming.mdx` → `/pages/advanced/theming`; an `index.mdx`
+takes its folder's address, and the top one is `/pages/index`).
+
+```mdx
+---
+title: Theming # default: the file name, written out
+summary: Change colors with CSS custom properties.
+section: Advanced # sidebar group; pages without one come first
+order: 2 # sort within the list; then title
+---
+```
+
+The sidebar lists the guides above the products, the header gets a **Guides** link, and guides
+have the same on-this-page list, previous/next links, edit link, search entries, Markdown copy
+and llms.txt section as component pages. Every MDX block below works in them.
 
 ### Home, product pages and search
 
@@ -417,6 +438,7 @@ Add `.showdeck` to `.gitignore`.
 | ------------------------------------ | ------------------------------------------------------- |
 | `/`                                  | Products                                                |
 | `/:product`                          | Components of a product                                 |
+| `/pages/*`                           | Guide pages (`pages` glob)                              |
 | `/:product/:component`               | Docs page                                               |
 | `/dev/:product/:component/:deck`     | One deck, full size (dev only unless `devRoutesInProd`) |
 | `preview.html?p=…&c=…&d=…&v=…`       | The preview document that iframes load                  |

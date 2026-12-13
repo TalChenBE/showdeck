@@ -5,12 +5,12 @@ import { strings } from './strings.ts';
 import { useUI } from './ui-context.tsx';
 import s from './shell.module.css';
 
-/** Copies the page as Markdown (the same file AI tools read from `llms.txt`). */
-export function CopyPage({ product, component }: { product: string; component: string }) {
+/** Copies the page as Markdown (the same file AI tools read from `llms.txt`); `path` is below the base. */
+export function CopyPage({ path }: { path: string }) {
   const ui = useUI();
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const copy = async () => {
-    const res = await fetch(`${config.base}${product}/${component}.md`);
+    const res = await fetch(`${config.base}${path}`);
     if (!res.ok) throw new Error(String(res.status));
     await copyText(await res.text());
   };
