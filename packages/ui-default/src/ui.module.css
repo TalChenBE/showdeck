@@ -74,14 +74,14 @@
 .main:focus {
   outline: none;
 }
-.menuButton {
+.iconButton.menuButton {
   display: none;
 }
 @media (max-width: 48rem) {
   .body {
     grid-template-columns: minmax(0, 1fr);
   }
-  .menuButton {
+  .iconButton.menuButton {
     display: inline-grid;
     margin-inline-start: calc(-1 * var(--sd-space-2));
   }
