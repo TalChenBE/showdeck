@@ -1,0 +1,90 @@
+---
+title: Theming and brand
+summary: A logo, an accent and a preset, or every token.
+section: Make it yours
+order: 21
+---
+
+A logo, an accent color, a font and a favicon are usually all a site needs to look like yours.
+
+```ts
+export default defineConfig({
+  brand: {
+    logo: './showdeck/logo.svg', // logoDark for the dark theme
+    favicon: './showdeck/logo.svg',
+    accent: { light: '#6d28d9', dark: '#a78bfa' }, // or one color
+    font: "'Inter', system-ui, sans-serif",
+    preset: 'soft',
+  },
+});
+```
+
+The accent colors buttons, links, tabs, focus rings and the selected page. A single color is
+adjusted for each theme until text in it reads at 4.5:1 contrast, so any brand color stays
+accessible.
+
+## Presets
+
+A preset changes the whole look in one word; `accent` and `font` apply on top. This site uses
+`soft`.
+
+- `default`: Cool grays, blue accent, medium corners.
+- `neutral`: Zinc grays, near-black accent, tight corners: quiet.
+- `soft`: Round corners, soft shadows, tinted surfaces: friendly.
+- `sharp`: Square corners, firm borders: technical.
+
+## Tokens
+
+For more, set the site's `--sd-*` tokens in a CSS file and point `tokens` at it. The site switches
+themes with `data-sd-theme` on `<html>`:
+
+```css
+/* showdeck/tokens.css */
+[data-sd-theme] {
+  --sd-font-sans: var(--spark-font);
+  --sd-radius-md: 10px;
+}
+[data-sd-theme='light'] {
+  --sd-color-accent: #6d28d9;
+  --sd-color-accent-text: #fff;
+}
+[data-sd-theme='dark'] {
+  --sd-color-accent: #a78bfa;
+  --sd-color-accent-text: #1e1b4b;
+}
+```
+
+<TokenTable
+  kind="color"
+  tokens={[
+    { name: '--sd-color-bg', value: 'var(--sd-color-bg)', description: 'Page background' },
+    {
+      name: '--sd-color-surface',
+      value: 'var(--sd-color-surface)',
+      description: 'Panels and cards',
+    },
+    { name: '--sd-color-text', value: 'var(--sd-color-text)', description: 'Body text' },
+    { name: '--sd-color-muted', value: 'var(--sd-color-muted)', description: 'Secondary text' },
+    {
+      name: '--sd-color-accent',
+      value: 'var(--sd-color-accent)',
+      description: 'Links, buttons, focus',
+    },
+    { name: '--sd-color-border', value: 'var(--sd-color-border)', description: 'Lines' },
+  ]}
+/>
+
+Colors also include `surface-raised`, `accent-bg`, `focus`, `code-bg`, and `info`, `success`,
+`warning`, `danger`, `neutral` with a `-bg` each. Then fonts, sizes (`xs` to `2xl`), spaces
+(`1` to `8`), radii and shadows.
+
+<Callout type="note" title="Previews have their own styles">
+  The tokens style the site. Your components in the previews get their styles from
+  `preview.setup`, and switch theme through `data-theme` on the preview's `<html>`.
+</Callout>
+
+## Themes in previews
+
+List your themes in `preview.themes`. When a name matches the site's theme (`light`, `dark`),
+previews follow the site's switch; each example's toolbar can also change just that example.
+Press <Kbd>t</Kbd> anywhere to switch the site's theme.

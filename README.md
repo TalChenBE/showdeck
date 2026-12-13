@@ -35,6 +35,9 @@ fixtures/
   demo-library/      # 2 React + 2 Web Components, the main test bed
   react18/           # a React 18 project (the shell stays on React 19)
   html-only/         # Web Components only, no React installed
+examples/
+  playground/        # a make-believe library to try things on: `pnpm play`
+  site/              # Showdeck's own website, built with Showdeck: `pnpm site`
 e2e/                 # Playwright tests against the fixtures, in dev and build
 ```
 

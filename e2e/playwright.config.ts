@@ -97,6 +97,21 @@ webServer.push({
   timeout: 120_000,
 });
 
+// Showdeck's own site (examples/site), built under a base the way GitHub Pages serves it.
+const SITE_PORT = 5200;
+projects.push({
+  name: 'site',
+  testDir: './tests/site',
+  use: { ...desktop, baseURL: `${url(SITE_PORT)}/showdeck/` },
+});
+webServer.push({
+  command: `pnpm exec showdeck build --base /showdeck/ --outDir dist-e2e && node ../../e2e/scripts/static-server.ts dist-e2e /showdeck/ ${String(SITE_PORT)}`,
+  cwd: '../examples/site',
+  url: `${url(SITE_PORT)}/showdeck/`,
+  reuseExistingServer: !process.env['CI'],
+  timeout: 120_000,
+});
+
 export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],

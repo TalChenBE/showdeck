@@ -1,0 +1,87 @@
+---
+title: Configuration
+summary: Every option of showdeck.config.ts, in one place.
+section: Make it yours
+order: 20
+---
+
+The whole site comes from `showdeck.config.ts`. This is the one for this site, trimmed:
+
+```ts
+import html from '@showdeck/html-plugin';
+import react from '@showdeck/react-plugin';
+import { defineConfig } from 'showdeck';
+import { svg } from './showdeck/svg-plugin/index.ts';
+
+export default defineConfig({
+  title: 'Showdeck',
+  description: 'Turn the example files you already write into a fast docs site.',
+  editUrl: 'https://github.com/you/repo/edit/main/{path}',
+  pages: 'guides/**/*.mdx',
+  ui: './showdeck/ui.tsx',
+  brand: { logo: './showdeck/logo.svg', accent: '#6d28d9', preset: 'soft' },
+  products: [
+    {
+      id: 'spark',
+      name: 'Spark UI',
+      package: '@spark/ui',
+      content: 'src/components/**',
+      metadata: { tsconfig: 'tsconfig.json' },
+    },
+  ],
+  plugins: [react(), html(), svg()],
+  preview: {
+    setup: './showdeck/preview-setup.ts',
+    themes: ['light', 'dark'],
+    directions: ['ltr', 'rtl'],
+    viewports: { mobile: 375, tablet: 768, desktop: 1280 },
+  },
+  live: { modules: ['react', '@spark/ui'] },
+});
+```
+
+Paths are relative to the config file. Mistakes are reported in the terminal with the option's
+name and a hint ("unknown option `plugin`. Did you mean `plugins`?").
+
+## The site
+
+- `title`: The site name, in the header and the tab.
+- `description`: The pitch on the home page.
+- `base`: The path the site lives under, like `/my-repo/`. Default `/`.
+- `lang`, `dir`: Language and direction (`ltr` or `rtl`) of the site itself.
+- `editUrl`: Adds **Edit this page**. `{path}` becomes the file's path.
+- `pages`: A glob of [guide pages](writing-guides).
+- `brand`: Logo, favicon, accent, font and preset: see [Theming](theming).
+- `tokens`: A CSS file that sets the site's `--sd-*` tokens.
+- `ui`: A module that replaces parts of the site: see [UI adapters](ui-adapters).
+- `mdxComponents`: A module that replaces or adds MDX blocks.
+
+## Products
+
+A **product** is a group of components with its own page: one per package in a monorepo, or just
+one. A product with `package` gets install and import snippets on its pages.
+
+- `id`: Used in addresses: `/spark/button`.
+- `name`: Shown in the sidebar and on the home page.
+- `content`: Globs of folders to search for decks and docs pages.
+- `package`: The npm package, for `<Usage />`.
+- `metadata`: `tsconfig` (for React props) and `cem` (a Custom Elements Manifest).
+
+## Plugins
+
+`plugins` lists the frameworks your decks use. Their order is the order of the framework tabs;
+the first is the default, unless `defaultKind` says otherwise. See [Writing a plugin](plugins).
+
+## Previews
+
+- `preview.setup`: Runs once in every preview: your styles, your custom elements.
+- `preview.wrappers`: Per framework, a component that wraps every example (a provider).
+- `preview.themes`: Theme names; the preview sets `data-theme` on its `<html>`.
+- `preview.directions`: `ltr`, `rtl`, or both, for the direction button.
+- `preview.viewports`: Named widths for the viewport button.
+- `preview.backgrounds`: Named CSS backgrounds for the background button.
+- `preview.layout`: The default [layout](decks#layout) of every example.
+
+## Live editing
+
+`live.modules` lists what edited code may import. See [Live editing](live-editing).

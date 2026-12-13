@@ -85,6 +85,34 @@ importers:
         specifier: workspace:*
         version: link:../../packages/showdeck
 
+  examples/site:
+    dependencies:
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@showdeck/html-plugin':
+        specifier: workspace:*
+        version: link:../../packages/html-plugin
+      '@showdeck/react-plugin':
+        specifier: workspace:*
+        version: link:../../packages/react-plugin
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.4
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      showdeck:
+        specifier: workspace:*
+        version: link:../../packages/showdeck
+
   fixtures/demo-library:
     dependencies:
       react:

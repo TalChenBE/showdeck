@@ -1,0 +1,127 @@
+---
+title: Decks
+summary: Example files, framework tabs, layout and isolation.
+section: Write docs
+order: 10
+---
+
+A **deck** is one example file. Showdeck finds decks by their suffix anywhere below a product's
+`content` folders:
+
+```
+src/components/Counter/
+  spark-counter.ts
+  Counter.docs.mdx         → the docs page
+  decks/
+    Basic.decks.html       → deck "basic", HTML tab
+    Basic.decks.tsx        → deck "basic", React tab
+    Basic.decks.ts         → deck "basic", TypeScript tab
+    decks.meta.ts          → titles, descriptions, controls
+```
+
+## The three built-in formats
+
+<Tabs>
+  <Tab label="React (.decks.tsx)">
+
+Default-export a component.
+
+```tsx
+import '@spark/ui';
+
+export default function Basic() {
+  return (
+    <spark-counter value={2} max={8}>
+      Guests
+    </spark-counter>
+  );
+}
+```
+
+  </Tab>
+  <Tab label="HTML (.decks.html)">
+
+Markup, plus optional module scripts that can import relative files.
+
+```html
+<spark-counter value="2" max="8">Guests</spark-counter>
+```
+
+  </Tab>
+  <Tab label="TypeScript (.decks.ts)">
+
+Default-export a function that renders into `mount`. Return a cleanup if you need one.
+
+```ts
+import '@spark/ui';
+
+export default function render(mount: HTMLElement) {
+  const counter = document.createElement('spark-counter');
+  counter.value = 2;
+  counter.max = 8;
+  counter.textContent = 'Guests';
+  mount.append(counter);
+}
+```
+
+  </Tab>
+</Tabs>
+
+Files with the same name are one deck in several **framework tabs**: see them on the
+[Counter page](../spark/counter). Readers pick their framework once; the site remembers it. Need
+another format? [Write a plugin](plugins).
+
+## Titles, descriptions and controls
+
+The site shows a deck exactly as it is, so keep everything else out of it. One `decks.meta.ts`
+per folder holds the rest, keyed by deck name:
+
+```ts
+// decks/decks.meta.ts
+import type { DecksMeta } from 'showdeck';
+
+export const decks = {
+  '*': { layout: 'centered' },
+  Basic: { title: 'Basic', description: 'One deck, three tabs.', order: 1 },
+  Playground: {
+    title: 'Playground',
+    order: 0,
+    controls: { value: { type: 'number', default: 1 } },
+  },
+} satisfies DecksMeta;
+```
+
+- One entry serves every tab of the deck.
+- The `'*'` entry sets `layout`, `height` and `events` for every deck in the folder.
+- A key that names no deck is an error, so typos don't go unnoticed.
+- Write values inline: the file is read without running it, so it must be a plain object.
+
+<Callout type="note">
+  A React or TypeScript deck can also export `meta` and `controls` itself, and any deck can use a
+  sidecar `Basic.meta.ts`. The deck's own exports win, then the sidecar, then `decks.meta.ts`.
+</Callout>
+
+## Layout
+
+`layout` places the example in its frame:
+
+- `padded`: The default. Space around the example.
+- `centered`: Small components: buttons, badges, icons.
+- `fullscreen`: Pages and app shells that need the whole frame.
+
+Set a default for the whole site with `preview.layout` in the config.
+
+## Isolation
+
+Every example runs in its own iframe. Global CSS, custom element registries and React roots of one
+example can't touch another one or the page around it. The iframe is for isolation, not security:
+examples run on the same origin as the site.
+
+Code every preview needs, like your tokens or registering your custom elements, goes in
+`preview.setup`:
+
+```ts
+// showdeck/preview-setup.ts
+import '../src/theme.css';
+import '../src/elements.ts';
+```

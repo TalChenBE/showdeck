@@ -1,0 +1,91 @@
+---
+title: Controls and playgrounds
+summary: Turn an example into a playground with typed controls.
+section: Write docs
+order: 12
+---
+
+A deck with `controls` becomes a **playground**: a panel of inputs next to the preview, the code
+for the current values under it, and an events panel. Try it on the
+[Button page](../spark/button).
+
+## Add controls
+
+Controls go in the deck's `decks.meta.ts` entry. The deck receives their values as props (React)
+or as the second argument (TypeScript):
+
+```tsx
+// Playground.decks.tsx
+import { Button, type ButtonProps } from '@spark/ui';
+
+export default function Playground(props: Partial<ButtonProps>) {
+  return <Button {...props}>{props.children ?? 'Get started'}</Button>;
+}
+```
+
+```ts
+// decks.meta.ts
+Playground: {
+  title: 'Playground',
+  controls: {
+    variant: { type: 'radio', options: ['primary', 'secondary', 'ghost'], default: 'primary' },
+    loading: { type: 'boolean', default: false },
+    children: { type: 'text', default: 'Get started', label: 'Label' },
+  },
+},
+```
+
+## Control types
+
+- `boolean`: A switch.
+- `text`: A text field.
+- `number`: A number field; extra options: `min`, `max`, `step`.
+- `select`: A dropdown; extra options: `options`.
+- `radio`: Radio buttons; extra options: `options`.
+- `color`: A color picker.
+- `date`: A date field (an ISO string).
+- `json`: A JSON editor.
+
+Every control takes `default` and an optional `label` (by default the name, written out:
+`readOnly` becomes "Read only").
+
+## Groups and conditions
+
+Controls with the same `group` share a titled box. `if` shows a control only while another one
+has a given value:
+
+```ts
+controls: {
+  as: { type: 'select', options: ['button', 'link'], default: 'button' },
+  href: { type: 'text', default: '#', if: { control: 'as', eq: 'link' } },
+  size: { type: 'select', options: ['small', 'large'], group: 'Appearance' },
+},
+```
+
+`if` also takes `neq` and `truthy: true`. A hidden control keeps its value.
+
+## How values reach the component
+
+For Web Components, each control says how it is applied with `bind`:
+
+- `prop`: for Web Components, a property of the element; for React, a prop.
+- `attr`: for Web Components, an attribute (booleans by presence); for React, a prop.
+- `slot`: for Web Components, the text of the default slot, or of a named slot; for React, `children`.
+
+In an HTML deck, the controls apply to the element with `data-showdeck-target`, or else to the
+first custom element. Changes update the preview in place, without a reload.
+
+## Controls from the API
+
+`<Playground id="basic" auto />` builds the controls from the component's API when the deck has
+none. The React plugin reads your props with TypeScript; the HTML plugin reads a Custom Elements
+Manifest. The same API fills `<PropsTable />`.
+
+## Events
+
+The events panel lists what the component fires, with its `detail`: events from its API, `on*`
+function props, and names in the deck's `events` list:
+
+```ts
+'*': { events: ['change'] },
+```

@@ -1,0 +1,36 @@
+/* Spark UI's design tokens. The preview sets [data-theme] when the theme changes. */
+:root,
+[data-theme='light'] {
+  --spark-bg: #ffffff;
+  --spark-text: #1e1b4b;
+  --spark-muted: #5b5f7a;
+  --spark-border: #d9d6f5;
+  --spark-surface: #f5f3ff;
+  --spark-brand: #6d28d9;
+  --spark-brand-text: #ffffff;
+  --spark-brand-soft: #ede9fe;
+  --spark-danger: #be123c;
+  --spark-radius: 10px;
+  --spark-font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --spark-bg: #0f0d1f;
+  --spark-text: #ede9fe;
+  --spark-muted: #a5a3c2;
+  --spark-border: #3b3566;
+  --spark-surface: #1a1733;
+  --spark-brand: #a78bfa;
+  --spark-brand-text: #1e1b4b;
+  --spark-brand-soft: #2e2757;
+  --spark-danger: #fb7185;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--spark-bg);
+  color: var(--spark-text);
+  font-family: var(--spark-font);
+}

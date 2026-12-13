@@ -1,0 +1,102 @@
+---
+title: Quick start
+summary: Install Showdeck, add one example and run the site.
+order: 2
+---
+
+You need **Node 22.12** or newer and a project with your components in it. Showdeck works in a
+single package or a monorepo.
+
+## The fast way
+
+`create-showdeck` adds everything to an existing package: the config, a sample component with an
+example and a docs page, and the scripts.
+
+<Tabs>
+  <Tab label="npm">
+
+```sh
+npm create showdeck
+npm install
+npm run docs:dev
+```
+
+  </Tab>
+  <Tab label="pnpm">
+
+```sh
+pnpm create showdeck
+pnpm install
+pnpm docs:dev
+```
+
+  </Tab>
+</Tabs>
+
+It detects React (or not) and monorepos, and never overwrites a file.
+
+## By hand
+
+<Steps>
+  <Step title="Install">
+
+Install Showdeck and a plugin for each kind of example you will write.
+
+```sh
+npm install -D showdeck @showdeck/react-plugin   # React examples
+npm install -D @showdeck/html-plugin              # HTML and TypeScript examples, Web Components
+```
+
+  </Step>
+  <Step title="Add a config">
+
+Create `showdeck.config.ts` next to your `package.json`:
+
+```ts
+import react from '@showdeck/react-plugin';
+import { defineConfig } from 'showdeck';
+
+export default defineConfig({
+  title: 'Spark UI',
+  plugins: [react()],
+  products: [{ id: 'spark', name: 'Spark UI', content: 'src/components/**' }],
+});
+```
+
+  </Step>
+  <Step title="Write an example">
+
+Put a deck in your component's folder. Any folder below `content` works; `decks/` keeps them tidy.
+
+```tsx
+// src/components/Button/decks/Basic.decks.tsx
+import { Button } from '../Button';
+
+export default function Basic() {
+  return <Button>Save changes</Button>;
+}
+```
+
+  </Step>
+  <Step title="Run it">
+
+```sh
+npx showdeck dev
+```
+
+Open the address it prints. Your component has a page already, with the example and its API.
+Edit the example and the page updates without a reload.
+
+  </Step>
+</Steps>
+
+## Next
+
+- Add a [docs page](docs-pages) to write about the component.
+- Add [controls](controls) to turn an example into a playground.
+- [Build and deploy](deploying) the site when you're ready.
+
+<Callout type="note" title="Your React is not the site's React">
+  The site ships with its own React, so your project can use React 18 or 19, or no React at all.
+  Examples run on yours.
+</Callout>

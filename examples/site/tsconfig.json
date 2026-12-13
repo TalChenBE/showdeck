@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src", "showdeck", "showdeck.config.ts"],
+  // TypeScript skips `X.tsx` while expanding `include` when `X.ts` sits next to it (a deck's
+  // React and TypeScript variants). `pnpm typecheck` lists every deck itself; ESLint needs them here.
+  "files": ["src/components/Counter/decks/Basic.decks.tsx"]
+}

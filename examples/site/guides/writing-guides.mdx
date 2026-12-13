@@ -1,0 +1,53 @@
+---
+title: Guide pages
+summary: Pages that belong to no component, like this one.
+section: Write docs
+order: 14
+---
+
+Getting started, theming, migration notes: pages like these are MDX files matched by the `pages`
+glob in the config.
+
+```ts
+// showdeck.config.ts
+export default defineConfig({
+  pages: 'guides/**/*.mdx',
+  // …
+});
+```
+
+## Addresses
+
+Each file is served at `/pages/` plus its path below the glob's folder, without `.mdx`:
+
+- `guides/index.mdx` → `/pages/index`
+- `guides/decks.mdx` → `/pages/decks`
+- `guides/advanced/theming.mdx` → `/pages/advanced/theming`
+- `guides/plugins/index.mdx` → `/pages/plugins`
+
+Link between guides with relative links: `[Decks](decks)` from a page in the same folder.
+
+## Frontmatter
+
+```mdx
+---
+title: Guide pages
+summary: Pages that belong to no component, like this one.
+section: Write docs
+order: 14
+---
+```
+
+- `title` defaults to the file name, written out.
+- `section` groups pages in the sidebar. Pages without one come first.
+- `order` sorts the pages; then the title does.
+
+## What guides get
+
+The same as component pages: an **On this page** list, previous and next links, an edit link,
+search, **Copy page as Markdown**, and a section in `llms.txt`. Every MDX block works, examples
+included:
+
+<Example id="variants" product="spark" component="button" />
+
+The header shows a **Guides** link as soon as there is one guide.

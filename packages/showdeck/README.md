@@ -23,7 +23,10 @@ React only for React decks, and any version the React plugin supports works.
 The order of `plugins` is the order of the framework tabs, and the first tab is the default.
 `defaultKind` overrides the default (`'html'`, `'dom'` or `'react'`); `<Example variant="…">`
 overrides it for one example. Deck files no plugin handles are reported in the terminal.
-Writing a plugin for another framework: see [`@showdeck/core`](../core/README.md#framework-plugins).
+Writing a plugin for another framework: see [`@showdeck/core`](../core/README.md#framework-plugins),
+and the step-by-step guide in `examples/site/guides/plugins.mdx`. Plugins import their types from
+`showdeck/plugin` (the Node side) and `showdeck/runtime` (renderers and live transforms, which run
+in previews).
 
 ## Config
 

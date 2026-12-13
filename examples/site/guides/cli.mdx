@@ -1,0 +1,47 @@
+---
+title: The CLI
+summary: dev, build, preview, test and tsconfig.
+section: Ship
+order: 40
+---
+
+- `showdeck dev`: The site with hot reload. `--port` (5173), `--host`, `--open`, `--strictPort`.
+- `showdeck build`: A static site in `dist/` (`--outDir`, `--base`).
+- `showdeck preview`: Serves the built site. `--port` (4173), `--outDir`, `--host`.
+- `showdeck test`: Renders every example and checks it with axe. See [Testing](testing).
+- `showdeck tsconfig`: Writes a tsconfig that lists every deck, for type checking.
+
+Every command takes `--config <file>`, `--root <dir>` and `--base <path>`.
+
+A typical `package.json`:
+
+```json
+{
+  "scripts": {
+    "docs:dev": "showdeck dev",
+    "docs:build": "showdeck build",
+    "docs:test": "showdeck test",
+    "typecheck": "showdeck tsconfig && tsc -p .showdeck/tsconfig.decks.json"
+  }
+}
+```
+
+## Dev mode
+
+In dev, every change shows at once: decks and components update in place, docs and guides
+re-render, and the API tables follow your props. Changing `plugins` needs a restart; other config
+changes restart the server for you.
+
+`/dev/<product>/<component>/<deck>` shows one example at full size, with menus for theme,
+direction, background and viewport. Each example's **Open in dev mode** link goes there.
+
+## Type checking decks
+
+TypeScript quietly skips `Basic.decks.tsx` when `Basic.decks.ts` sits next to it, so same-named
+tabs aren't type checked. `showdeck tsconfig` writes `.showdeck/tsconfig.decks.json`, which extends
+your `tsconfig.json` and lists every deck. Add `.showdeck` to `.gitignore`.
+
+## Keyboard
+
+<Kbd>/</Kbd> or <Kbd>Ctrl</Kbd> <Kbd>K</Kbd> searches, <Kbd>[</Kbd> and <Kbd>]</Kbd> go to the
+previous and next page, <Kbd>t</Kbd> switches light and dark, and <Kbd>?</Kbd> lists the keys.

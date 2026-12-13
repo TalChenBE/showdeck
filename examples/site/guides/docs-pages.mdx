@@ -1,0 +1,90 @@
+---
+title: Docs pages
+summary: Write a page per component in MDX, with examples, playgrounds and API tables.
+section: Write docs
+order: 11
+---
+
+A component's page is `<Name>.docs.mdx` next to the component. Without one, Showdeck generates a
+page that lists the decks, then the API.
+
+```mdx
+---
+title: Button
+category: Actions
+status: stable
+summary: A button that starts an action.
+tags: [action, cta]
+---
+
+<Hero id="variants" />
+
+## When to use
+
+Use a button for an action. For going somewhere, use a link.
+
+<Example id="sizes" />
+<Playground id="playground" />
+<PropsTable />
+```
+
+## Frontmatter
+
+- `title`: The page title. Default: the folder name.
+- `summary`: One line under the title, in cards and in search.
+- `status`: `stable`, `beta`, `experimental` or `deprecated`: a badge.
+- `category`: Groups components on the product page.
+- `tags`: Extra words for search.
+- `order`: Position in the sidebar.
+- `package`: The package to install, for `<Usage />` (or set it on the product).
+- `import`: The import line `<Usage />` shows, when the generated one is wrong.
+
+## Component blocks
+
+- `<Hero id="basic" />`: A large preview without code, for the top of the page.
+- `<Example id="sizes" />`: Preview, title, description, framework tabs, code and an Edit button.
+- `<Playground id="playground" />`: Preview with controls, generated code and an events panel.
+- `<PropsTable />`: The API: props or attributes, events, slots, CSS parts.
+- `<Usage />`: Install and import, with a tab per package manager.
+- `<StatusBadge />`: The page's status.
+- `<DoDont>`: Guidance side by side, with an example.
+- `<UseCase title="…">`: A titled card: when to use it.
+- `<FeatureGrid>`: A grid of feature cards.
+
+`<Example>` also takes `component="card"` to show another component's deck, `variant="react"` to
+start on a tab, and `hideCode`.
+
+## Content blocks
+
+These work on any page. This guide uses them.
+
+<Callout type="tip" title="A callout">
+  `type` is `note`, `info`, `tip`, `warning` or `danger`.
+</Callout>
+
+<Tabs>
+  <Tab label="First tab">Tabs hold any content: text, code, examples.</Tab>
+  <Tab label="Second tab">The reader's choice stays while they read.</Tab>
+</Tabs>
+
+<Steps>
+  <Step title="Steps">Number a sequence of things to do.</Step>
+  <Step title="Key caps">
+    Press <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd> to search.
+  </Step>
+</Steps>
+
+<ColorPalette
+  title="Spark brand"
+  colors={{ brand: '#6d28d9', soft: '#ede9fe', ink: '#1e1b4b', danger: '#be123c' }}
+/>
+
+<TokenTable kind="radius" tokens={{ '--spark-radius': '10px' }} />
+
+## Headings, search and navigation
+
+`##` and `###` headings get ids, so you can link to them, and they appear in search and in the
+**On this page** list. Long code folds after 16 lines. Every page ends with previous and next
+links, and with **Edit this page** when the config has an `editUrl`.
+
+Want different blocks? Replace any of them with `mdxComponents` in the config.

@@ -1,0 +1,52 @@
+---
+title: Live editing
+summary: Edit any example in the browser, and share it with a link.
+section: Write docs
+order: 13
+---
+
+Every example whose framework supports it has an **Edit** button. It opens the deck's source in an
+editor and re-renders the example as you type.
+
+<Steps>
+  <Step title="Press Edit">The deck's source opens in an editor under the preview.</Step>
+  <Step title="Change the code">
+    The preview updates 300 ms after you stop typing. Errors are marked in the editor, and the last
+    good render stays on screen.
+  </Step>
+  <Step title="Share it">
+    **Share** puts the code in the address and copies the link. **Reset** goes back to the file.
+  </Step>
+</Steps>
+
+## What edited code may import
+
+- The packages in `live.modules` in the config.
+- The framework's own packages (`react` and `react/jsx-runtime` for React examples).
+- The relative imports the deck already has.
+
+```ts
+// showdeck.config.ts
+live: {
+  modules: ['react', '@spark/ui'],
+},
+```
+
+When the browser should load a different file than the name in the code, use a map:
+
+```ts
+live: { modules: { '@spark/ui': '@spark/ui/dist/index.js' } },
+```
+
+Anything else is reported, with the list of what is available.
+
+<Callout type="warning" title="Shared code waits for a click">
+  Someone who opens a shared link sees the code first. It only runs when they press **Run shared
+  code**: the preview runs on the site's origin.
+</Callout>
+
+## For plugin authors
+
+A framework gets live editing when its plugin has a `live` module: a function from the edited
+text to the module its renderer expects. The SVG plugin of this site has a one-line one; see
+[Writing a plugin](plugins).

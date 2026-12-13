@@ -1,0 +1,39 @@
+---
+title: Testing every example
+summary: One command renders every deck and checks it for errors and accessibility.
+section: Ship
+order: 41
+---
+
+Your examples are already a test suite: each one renders a component in a real situation.
+`showdeck test` opens every deck, in every framework tab and every preview theme, in a headless
+browser.
+
+```sh
+npm install -D playwright axe-core
+npx playwright install chromium
+npx showdeck test
+```
+
+A deck fails when it:
+
+- throws, or logs an error;
+- doesn't render within `--timeout` (15000 ms);
+- has accessibility issues of the `--a11y` level or worse, found by [axe](https://github.com/dequelabs/axe-core).
+
+- `--a11y`: the lowest impact that fails: `minor`, `moderate`, `serious` (the default), `critical`, or `off`.
+- `--concurrency`: decks checked at the same time. Default `4`.
+- `--timeout`: milliseconds a deck may take to render. Default `15000`.
+
+It exits with 1 when anything fails, so it fits CI:
+
+```yaml
+# .github/workflows/docs.yml
+- run: npx playwright install --with-deps chromium
+- run: npx showdeck test
+```
+
+<Callout type="tip">
+  This site runs `showdeck test` in the Showdeck repository's CI. The SVG icons, rendered by this
+  site's own plugin, are tested like every other deck.
+</Callout>

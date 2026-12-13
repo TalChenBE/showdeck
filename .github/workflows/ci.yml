@@ -42,6 +42,8 @@ jobs:
       - run: pnpm e2e
       - name: showdeck test (every deck renders and passes axe)
         run: pnpm --filter @demo/library exec showdeck test
+      - name: showdeck test on Showdeck's own site (examples/site)
+        run: pnpm --filter @spark/ui exec showdeck test
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

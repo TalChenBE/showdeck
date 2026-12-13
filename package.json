@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "e2e": "pnpm build:shell && pnpm --filter @showdeck/e2e e2e",
     "build:shell": "pnpm --filter @showdeck/app build",
-    "play": "pnpm build:shell && pnpm --filter @acme/ui dev"
+    "play": "pnpm build:shell && pnpm --filter @acme/ui dev",
+    "site": "pnpm build:shell && pnpm --filter @spark/ui dev"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
