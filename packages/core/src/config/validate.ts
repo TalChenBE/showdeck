@@ -10,7 +10,7 @@ import {
   previewSchema,
   productSchema,
 } from './schema.ts';
-import type { ResolvedConfig, ResolvedProductConfig } from './types.ts';
+import type { ResolvedBrand, ResolvedConfig, ResolvedProductConfig } from './types.ts';
 
 export const DEFAULT_THEMES: readonly string[] = ['light'];
 export const DEFAULT_DIRECTIONS: readonly Direction[] = ['ltr', 'rtl'];
@@ -180,6 +180,18 @@ function resolveConfig(
   };
   if (configFile !== undefined) resolved.configFile = toPosix(configFile);
   if (config.description) resolved.description = config.description;
+  if (config.brand) {
+    const b = config.brand;
+    const brand: ResolvedBrand = { showTitle: b.showTitle ?? true };
+    if (b.logo) brand.logo = resolvePath(absRoot, b.logo);
+    if (b.logoDark ?? b.logo)
+      brand.logoDark = resolvePath(absRoot, (b.logoDark ?? b.logo) as string);
+    if (b.favicon) brand.favicon = resolvePath(absRoot, b.favicon);
+    if (b.font) brand.font = b.font;
+    if (b.accent)
+      brand.accent = typeof b.accent === 'string' ? { light: b.accent, dark: b.accent } : b.accent;
+    resolved.brand = brand;
+  }
   if (preview.setup) resolved.preview.setup = resolveModuleRef(absRoot, preview.setup);
   for (const [kind, ref] of Object.entries(preview.wrappers ?? {}))
     resolved.preview.wrappers[kind] = resolveModuleRef(absRoot, ref);

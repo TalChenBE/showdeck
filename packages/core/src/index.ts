@@ -10,11 +10,14 @@ export {
 export type { ValidateOptions } from './config/validate.ts';
 export { RESERVED_PRODUCT_IDS } from './config/schema.ts';
 export { ShowdeckConfigError } from './config/errors.ts';
+export { brandCss } from './config/brand.ts';
 export type {
   ShowdeckConfig,
   ProductConfig,
   ProductMetadataConfig,
   PreviewConfig,
+  BrandConfig,
+  ResolvedBrand,
   LiveConfig,
   ResolvedConfig,
   ResolvedProductConfig,

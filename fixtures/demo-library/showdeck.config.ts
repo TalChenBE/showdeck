@@ -5,6 +5,8 @@ import { defineConfig } from 'showdeck';
 export default defineConfig({
   title: 'Demo Library',
   description: 'The components Showdeck is tested against, documented the way a team would.',
+  // A teal the default palette doesn't have, so tests can see the brand applied.
+  brand: { logo: './showdeck/logo.svg', favicon: './showdeck/logo.svg', accent: '#0f766e' },
   products: [
     {
       id: 'demo',

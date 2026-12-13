@@ -124,10 +124,28 @@ export const liveSchema = z.strictObject({
     .optional(),
 });
 
+const hexColor = z
+  .string({ error: 'must be a hex color string' })
+  .regex(/^#(?:[\da-f]{3}|[\da-f]{6})$/i, 'must be a hex color like "#6d28d9"');
+
+export const brandSchema = z.strictObject({
+  logo: nonEmpty('brand.logo').optional(),
+  logoDark: nonEmpty('brand.logoDark').optional(),
+  showTitle: z.boolean().optional(),
+  accent: z
+    .union([hexColor, z.strictObject({ light: hexColor, dark: hexColor })], {
+      error: 'accent must be a hex color like "#6d28d9", or { light, dark }',
+    })
+    .optional(),
+  font: nonEmpty('brand.font').optional(),
+  favicon: nonEmpty('brand.favicon').optional(),
+});
+
 export const configSchema = z
   .strictObject({
     title: nonEmpty('title'),
     description: z.string().optional(),
+    brand: brandSchema.optional(),
     dir: z.enum(['ltr', 'rtl'], { error: 'dir must be "ltr" or "rtl"' }).optional(),
     lang: nonEmpty('lang').optional(),
     base: z

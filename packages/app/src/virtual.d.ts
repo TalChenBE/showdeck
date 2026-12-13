@@ -31,6 +31,8 @@ declare module 'virtual:showdeck/api' {
 declare module 'virtual:showdeck/ui' {
   const ui: import('@showdeck/core').ShowdeckUI;
   export default ui;
+  /** brand config: image URLs resolved by Vite. */
+  export const brand: { showTitle: boolean; logo?: string; logoDark?: string; favicon?: string };
 }
 declare module 'virtual:showdeck/mdx-components' {
   const components: Record<string, import('react').ComponentType<never>>;

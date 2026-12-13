@@ -46,7 +46,7 @@ The site switches light and dark with `data-sd-theme` on `<html>`, so define bot
 the dark one fall back to your own dark-mode variables). The tokens:
 
 - **Colors:** `bg`, `surface`, `surface-raised`, `text`, `muted`, `border`, `accent`,
-  `accent-text`, `focus`, `code-bg`, and `info`, `success`, `warning`, `danger`, `neutral` with a
+  `accent-text`, `accent-bg` (a tint, behind the selected page), `focus`, `code-bg`, and `info`, `success`, `warning`, `danger`, `neutral` with a
   `-bg` variant each (all as `--sd-color-…`).
 - **Type:** `--sd-font-sans`, `--sd-font-mono`, `--sd-font-size-xs` … `-2xl`, `--sd-line-height`.
 - **Space and shape:** `--sd-space-1` … `-8`, `--sd-radius-sm|md|lg`, `--sd-shadow-sm|md`,

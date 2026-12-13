@@ -268,6 +268,27 @@ name (`['light', 'dark']`); otherwise they use the first theme. `/dev` pages add
 the preview: theme (`preview.themes`), direction (`preview.directions`) and viewport width
 (`preview.viewports`). Theme and direction change in place, without reloading the preview.
 
+## Brand
+
+A logo, an accent color, a font and a favicon are usually all a site needs to look like yours:
+
+```ts
+export default defineConfig({
+  title: 'Acme UI',
+  brand: {
+    logo: './showdeck/logo.svg', // logoDark for the dark theme; showTitle: false if it has the name
+    favicon: './showdeck/logo.svg',
+    accent: '#6d28d9', // or { light: '#6d28d9', dark: '#a78bfa' }
+    font: "'Inter', system-ui, sans-serif", // load it in your tokens CSS, or use an installed one
+  },
+  // …
+});
+```
+
+The accent colors buttons, links, tabs, focus rings and the selected page. A single color is
+adjusted per site theme, darker or lighter, until text in it reads at 4.5:1, so any brand color
+stays accessible. For more than these, map the tokens below.
+
 ## Your design system in the site
 
 Map the site's `--sd-*` tokens to yours with `tokens`, and replace any of its components (button,

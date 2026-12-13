@@ -6,6 +6,7 @@ export type {
   ShowdeckConfig,
   ProductConfig,
   PreviewConfig,
+  BrandConfig,
   LiveConfig,
   ExampleMeta,
   DecksMeta,

@@ -11,6 +11,8 @@
   --sd-color-muted: #5c6470;
   --sd-color-accent: #2f5fd0;
   --sd-color-accent-text: #ffffff;
+  /* A tint of the accent: the selected page in the sidebar. */
+  --sd-color-accent-bg: #e8f0fc;
   --sd-color-border: #d8dce2;
   --sd-color-focus: #2f5fd0;
   --sd-color-code-bg: #f3f4f6;
@@ -72,6 +74,7 @@
   --sd-color-muted: #a0a7b1;
   --sd-color-accent: #7aa2ff;
   --sd-color-accent-text: #0d1117;
+  --sd-color-accent-bg: #1a2a44;
   --sd-color-border: #343a42;
   --sd-color-focus: #7aa2ff;
   --sd-color-code-bg: #1a1e24;

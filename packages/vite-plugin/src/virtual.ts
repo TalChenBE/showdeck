@@ -165,6 +165,19 @@ export function generate(name: VirtualName, ctx: CodegenContext): string {
       const lines = [`import defaultUI from ${str(paths.uiDefault)};`];
       if (config.ui) lines.push(`import customUI from ${str(config.ui)};`);
       if (config.tokens) lines.push(`import ${str(config.tokens)};`);
+      // Brand images go through Vite as assets: served in dev, hashed and copied in the build.
+      const brand = config.brand;
+      const images = { logo: brand?.logo, logoDark: brand?.logoDark, favicon: brand?.favicon };
+      for (const [name, file] of Object.entries(images))
+        if (file) lines.push(`import ${name} from ${str(`${file}?url`)};`);
+      lines.push(
+        `export const brand = { showTitle: ${String(brand?.showTitle ?? true)}${Object.entries(
+          images,
+        )
+          .filter(([, file]) => file)
+          .map(([name]) => `, ${name}`)
+          .join('')} };`,
+      );
       lines.push(
         config.ui ? 'export default { ...defaultUI, ...customUI };' : 'export default defaultUI;',
       );

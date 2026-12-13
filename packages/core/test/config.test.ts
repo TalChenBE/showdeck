@@ -116,6 +116,26 @@ describe('validateConfig: valid configs', () => {
     );
     expect(c.live.modules).toEqual({ '@org/ds': '@org/ds/dist/index.js' });
   });
+
+  it('resolves brand: image paths, one accent for both themes, the dark logo falls back', () => {
+    const c = validateConfig(
+      { ...minimal, brand: { logo: './logo.svg', accent: '#6d28d9', favicon: 'icon.png' } },
+      { root },
+    );
+    expect(c.brand).toEqual({
+      showTitle: true,
+      logo: '/repo/site/logo.svg',
+      logoDark: '/repo/site/logo.svg',
+      favicon: '/repo/site/icon.png',
+      accent: { light: '#6d28d9', dark: '#6d28d9' },
+    });
+  });
+
+  it('rejects an accent that is not a hex color', () => {
+    expect(errorOf({ ...minimal, brand: { accent: 'purple' } }).issues).toEqual([
+      'brand.accent: must be a hex color like "#6d28d9"',
+    ]);
+  });
 });
 
 describe('validateConfig: readable errors', () => {

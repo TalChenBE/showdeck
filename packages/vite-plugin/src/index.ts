@@ -22,6 +22,7 @@ import {
 } from 'vite';
 import {
   isDeckFile,
+  brandCss,
   isDocsFile,
   toPosix,
   type ApiResult,
@@ -155,6 +156,14 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
       html = html.replace(
         '<html lang="en">',
         `<html lang="${config.lang.replace(/[^\w-]/g, '')}" dir="${config.dir}">`,
+      );
+    // brand.accent and brand.font: :root[…] selectors win over the default tokens wherever the
+    // build puts their stylesheet.
+    const brandStyle = name === 'index' ? brandCss(config.brand) : '';
+    if (brandStyle)
+      html = html.replace(
+        '</head>',
+        `    <style data-showdeck-brand>\n${brandStyle}\n</style>\n  </head>`,
       );
     return html.replaceAll(
       '%SHOWDECK_TITLE%',

@@ -161,3 +161,20 @@ test('the hero centers its example; other examples keep the default padding', as
   await expect(example).not.toHaveAttribute('src', /layout=/);
   expect(consoleErrors).toEqual([]);
 });
+
+test('brand: logo, favicon and accent color', async ({ page, consoleErrors }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/demo/button');
+  const home = page.getByRole('link', { name: 'Demo Library' }).first();
+  // Small images are inlined by Vite as data URLs; bigger ones get a hashed file.
+  await expect(home.locator('img')).toHaveAttribute('src', /^data:image\/svg|logo/);
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /^data:image\/svg|logo/);
+  const accent = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--sd-color-accent').trim(),
+  );
+  expect(accent).toBe('#0f766e');
+  // The selected page in the sidebar uses the brand color.
+  const selected = page.locator('[role="treeitem"][aria-selected="true"] > div');
+  await expect(selected).toHaveCSS('color', 'rgb(15, 118, 110)');
+  expect(consoleErrors).toEqual([]);
+});

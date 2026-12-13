@@ -3,11 +3,19 @@
   display: contents;
 }
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sd-space-2);
   white-space: nowrap;
   font-weight: 700;
   font-size: var(--sd-font-size-md);
   color: var(--sd-color-text);
   text-decoration: none;
+}
+.logo {
+  display: block;
+  block-size: 1.75rem;
+  inline-size: auto;
 }
 .headerNav {
   display: flex;

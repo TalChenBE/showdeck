@@ -9,6 +9,11 @@ import { defineConfig } from 'showdeck';
 export default defineConfig({
   title: 'Acme UI',
   description: 'A make-believe component library to try Showdeck on.',
+  brand: {
+    logo: './showdeck/logo.svg',
+    favicon: './showdeck/logo.svg',
+    accent: '#6d28d9',
+  },
   products: [
     {
       id: 'acme',

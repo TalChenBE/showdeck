@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useLocation } from 'react-router';
+import { brand } from 'virtual:showdeck/ui';
 import { config, href } from './data.ts';
 import { LinkInterceptor } from './links.tsx';
 import { Search } from './Search.tsx';
@@ -12,10 +13,15 @@ export function ShellFrame({ sidebar, children }: { sidebar?: ReactNode; childre
   const ui = useUI();
   const [theme, setTheme] = useShellThemeState();
   const { pathname } = useLocation();
+  const logo = theme === 'dark' ? brand.logoDark : brand.logo;
   const header = (
     <>
       <a className={s.brand} href={href('/')}>
-        {config.title}
+        {logo ? (
+          // The title next to it names the link; alone, the logo does.
+          <img className={s.logo} src={logo} alt={brand.showTitle ? '' : config.title} />
+        ) : null}
+        {brand.showTitle || !logo ? config.title : null}
       </a>
       <div className={s.headerNav}>
         {/* Hidden on narrow screens: the menu and the home page list the products. */}

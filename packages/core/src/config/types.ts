@@ -46,6 +46,38 @@ export interface PreviewConfig {
   layout?: PreviewLayout;
 }
 
+/** The site's look in a few values. For anything more, map the `--sd-*` tokens with `tokens`. */
+export interface BrandConfig {
+  /** Image shown in the header (SVG or PNG), relative to the config file. */
+  logo?: string;
+  /** Logo for the dark site theme. Default: `logo`. */
+  logoDark?: string;
+  /** Show the title next to the logo. Default `true`; turn off when the logo includes the name. */
+  showTitle?: boolean;
+  /**
+   * Accent color as hex: buttons, links, the selected page, focus rings. One color is adjusted
+   * per site theme for readable contrast; `{ light, dark }` sets each.
+   */
+  accent?: string | { light: string; dark: string };
+  /**
+   * `font-family` of the site's text, e.g. `"'Inter', system-ui, sans-serif"`. Load the font in
+   * your `tokens` CSS (`@import` or `@font-face`), or rely on an installed one.
+   */
+  font?: string;
+  /** Tab icon (SVG, PNG or ICO), relative to the config file. */
+  favicon?: string;
+}
+
+export interface ResolvedBrand {
+  /** Absolute paths. */
+  logo?: string;
+  logoDark?: string;
+  showTitle: boolean;
+  accent?: { light: string; dark: string };
+  font?: string;
+  favicon?: string;
+}
+
 export interface LiveConfig {
   /**
    * Bare imports available in the live editor. Either a list of module names, or a map from the
@@ -60,6 +92,8 @@ export interface ShowdeckConfig {
   title: string;
   /** One-line pitch under the title on the home page. */
   description?: string;
+  /** Logo, accent color, font and favicon. */
+  brand?: BrandConfig;
   /** Direction of the site itself (navigation, docs pages). Default `ltr`. Previews: `preview.directions`. */
   dir?: Direction;
   /** Language of the site, for `<html lang>`. Default `en`. */
@@ -111,6 +145,7 @@ export interface ResolvedConfig {
   configFile?: string;
   title: string;
   description?: string;
+  brand?: ResolvedBrand;
   dir: Direction;
   lang: string;
   /** Always starts and ends with `/`. */
