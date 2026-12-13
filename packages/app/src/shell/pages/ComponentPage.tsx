@@ -12,6 +12,7 @@ import { Usage } from '../mdx/blocks.tsx';
 import { ComponentScope } from '../scope.ts';
 import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
+import { CopyPage } from '../CopyPage.tsx';
 import { OnThisPage } from '../OnThisPage.tsx';
 import { PageFooter } from '../PageFooter.tsx';
 import { NotFound } from './NotFound.tsx';
@@ -91,6 +92,7 @@ export function ComponentPage() {
               <div className={s.titleRow}>
                 <h1 className={s.title}>{entry.title}</h1>
                 <StatusBadge status={fm.status} />
+                <CopyPage product={product} component={component} />
               </div>
               {fm.summary ? <p className={s.summary}>{fm.summary}</p> : null}
             </header>

@@ -144,6 +144,12 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sd-space-2);
 }
+.copyPage {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sd-space-2);
+  margin-inline-start: auto;
+}
 .titleRow {
   display: flex;
   align-items: center;

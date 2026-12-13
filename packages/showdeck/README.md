@@ -218,6 +218,10 @@ file times are used). In CI, check out the full history (`fetch-depth: 0` with
 summary, tags, category, headings, deck titles) and docs headings. The index is built at build
 time with minisearch; in dev it is rebuilt when docs change.
 
+**For AI tools:** the site serves `llms.txt` (a link per component page), `llms-full.txt` (every
+page in one file) and `<product>/<component>.md` for each page: its summary, install command,
+docs and every deck file byte for byte. **Copy page as Markdown** on each page copies that file.
+
 **Keyboard:** `/` or Ctrl+K searches, `[` and `]` go to the previous and next component, `t`
 switches light and dark, and `?` lists these keys.
 

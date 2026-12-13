@@ -28,6 +28,7 @@ export const strings = {
   examples: 'Examples',
   noDecks: 'This component has no examples yet.',
   onThisPage: 'On this page',
+  copyPage: 'Copy page as Markdown',
   shortcuts: 'Keyboard shortcuts',
   shortcutSearch: 'Search',
   shortcutPrevNext: 'Previous or next component',

@@ -45,6 +45,14 @@ export function Shortcuts({ onToggleTheme }: { onToggleTheme: () => void }) {
         setOpen(false);
       }}
     >
+      {open ? <ShortcutList /> : null}
+    </ui.Dialog>
+  );
+}
+
+function ShortcutList() {
+  return (
+    <>
       <h2 className={s.shortcutsTitle}>{strings.shortcuts}</h2>
       <dl className={s.shortcuts} data-showdeck-shortcuts>
         {LIST.map(([keys, what]) => (
@@ -61,6 +69,6 @@ export function Shortcuts({ onToggleTheme }: { onToggleTheme: () => void }) {
           </div>
         ))}
       </dl>
-    </ui.Dialog>
+    </>
   );
 }

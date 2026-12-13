@@ -6,7 +6,7 @@
  * Showdeck plugins (`config.plugins`). The shell is prebuilt with its own React (see
  * shell-side.ts); previews use the project's.
  */
-import { copyFileSync, existsSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { dirname } from 'node:path';
 import mdx from '@mdx-js/rollup';
@@ -38,6 +38,7 @@ import {
   type PreviewReloadPayload,
 } from './hmr.ts';
 import { loadShowdeckConfig } from './load-config.ts';
+import { llmsFiles } from './llms.ts';
 import { liveModule } from './live.ts';
 import { siteData } from './site.ts';
 import { dateSource } from './git-dates.ts';
@@ -372,12 +373,19 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
       return undefined;
     },
 
-    writeBundle(output) {
+    async writeBundle(output) {
       // Static hosts (GitHub Pages, GitLab Pages) answer unknown paths with 404.html: a copy of
       // the shell lets deep links like /docs/ds/button load and route on the client.
-      if (dev || !output.dir) return;
+      if (dev || !output.dir || !state) return;
       const index = join(output.dir, 'index.html');
-      if (existsSync(index)) copyFileSync(index, join(output.dir, '404.html'));
+      if (!existsSync(index)) return;
+      copyFileSync(index, join(output.dir, '404.html'));
+      // Markdown for AI tools: llms.txt, llms-full.txt and one .md per component page.
+      for (const [path, text] of await llmsFiles(state.manifest, state.files, config)) {
+        const file = join(output.dir, path);
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, text);
+      }
     },
 
     configureServer(s) {
@@ -389,6 +397,29 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
             return;
           }
           const url = new URL(req.url ?? '/', 'http://localhost');
+          if (
+            state &&
+            (url.pathname.endsWith('.md') || /^\/llms(-full)?\.txt$/.test(url.pathname))
+          ) {
+            const path = decodeURIComponent(url.pathname.slice(1));
+            const { manifest, files } = state;
+            llmsFiles(manifest, files, config)
+              .then((all) => {
+                const text = all.get(path);
+                if (text === undefined) {
+                  next();
+                  return;
+                }
+                res.statusCode = 200;
+                res.setHeader(
+                  'Content-Type',
+                  `${path.endsWith('.md') ? 'text/markdown' : 'text/plain'}; charset=utf-8`,
+                );
+                res.end(text);
+              })
+              .catch(next);
+            return;
+          }
           const alias = PREVIEW_ALIAS.exec(url.pathname);
           if (alias) {
             // Dev-only convenience alias: /preview/:product/:component/:deck → preview.html?p&c&d
