@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { SidebarEntry } from '@showdeck/core';
 import { buildPages, globBase, pageSlug } from '../src/discovery/pages.ts';
 
 describe('guide pages', () => {
@@ -55,6 +56,50 @@ describe('guide pages', () => {
     );
     expect(errors).toEqual([
       'Two pages have the address /pages/a: "g/a/index.mdx" and "g/a.mdx". Rename one.',
+    ]);
+  });
+
+  const files: Record<string, string> = {
+    '/r/g/index.mdx': '---\ntitle: Introduction\n---\n',
+    '/r/g/theming.mdx': '---\ntitle: Theming\nsection: Old section\norder: 1\n---\n',
+    '/r/g/decks.mdx': '---\ntitle: Decks\n---\n',
+    '/r/g/faq.mdx': '---\ntitle: FAQ\n---\n',
+    '/r/g/extra.mdx': '---\ntitle: Extra\nsection: More\n---\n',
+  };
+  const build = (sidebar: SidebarEntry[], errors: string[] = []) =>
+    buildPages(
+      { root: '/r', pages: '/r/g/**/*.mdx', sidebar },
+      Object.keys(files),
+      (f) => files[f] ?? '',
+      errors,
+    ).pages.map((p) => `${p.section ?? '-'}/${p.title}`);
+
+  it('follows the sidebar list: its order and its sections; pages it leaves out follow', () => {
+    const errors: string[] = [];
+    expect(
+      build(['index', { section: 'Basics', pages: ['decks', 'theming'] }, 'faq'], errors),
+    ).toEqual(['-/Introduction', 'Basics/Decks', 'Basics/Theming', '-/FAQ', 'More/Extra']);
+    expect(errors).toEqual([]);
+  });
+
+  it("puts the pages the sidebar leaves out where '...' is", () => {
+    const errors: string[] = [];
+    expect(build(['index', '...', 'faq'], errors)).toEqual([
+      '-/Introduction',
+      '-/Decks',
+      'Old section/Theming',
+      'More/Extra',
+      '-/FAQ',
+    ]);
+    expect(errors).toEqual([]);
+  });
+
+  it('reports sidebar entries that name no page, or a page twice', () => {
+    const errors: string[] = [];
+    build(['index', 'themeing', 'decks', { section: 'Again', pages: ['decks'] }], errors);
+    expect(errors).toEqual([
+      'sidebar: no guide page "themeing". Did you mean "theming"? Pages: index, theming, decks, faq, extra.',
+      'sidebar: "decks" is listed twice. List each page once.',
     ]);
   });
 });

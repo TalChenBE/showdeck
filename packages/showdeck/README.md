@@ -41,6 +41,7 @@ export default defineConfig({
   description: 'Components and patterns for every product team.', // home page pitch
   editUrl: 'https://github.com/acme/ui/edit/main/{path}', // "Edit this page"; {path} = docs file
   pages: 'guides/**/*.mdx', // guide pages, served at /pages/<slug>
+  sidebar: ['index', { section: 'Customize', pages: ['theming'] }], // their order
   dir: 'ltr', // or 'rtl': direction of the site itself; previews use preview.directions
   lang: 'en',
   plugins: [react(), html()], // React tab first
@@ -219,10 +220,25 @@ takes its folder's address, and the top one is `/pages/index`).
 ---
 title: Theming # default: the file name, written out
 summary: Change colors with CSS custom properties.
-section: Advanced # sidebar group; pages without one come first
-order: 2 # sort within the list; then title
 ---
 ```
+
+`sidebar` sets their order and sections in one list, top to bottom: page slugs, and
+`{ section, pages }` groups. Pages it leaves out follow the listed ones, or go where `'...'` is in
+the list. A slug that names no page is an error with a suggestion.
+
+```ts
+sidebar: [
+  'index',
+  'getting-started',
+  { section: 'Customize', pages: ['theming', 'advanced/tokens'] },
+  '...',
+  'faq',
+],
+```
+
+Without `sidebar`, pages sort by title; frontmatter `section` (a sidebar group, after the pages
+without one) and `order` (a number, smaller first) adjust that.
 
 The sidebar lists the guides above the products, the header gets a **Guides** link, and guides
 have the same on-this-page list, previous/next links, edit link, search entries, Markdown copy

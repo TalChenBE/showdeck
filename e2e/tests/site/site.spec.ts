@@ -51,9 +51,25 @@ test('every guide renders, in sidebar sections, with no errors', async ({
   await expect(table.getByRole('columnheader', { name: 'Option' })).toBeVisible();
   await expect(table.getByRole('cell', { name: 'editUrl' })).toBeVisible();
   const tree = page.getByRole('tree', { name: 'Site' });
-  for (const section of ['Write docs', 'Make it yours', 'Extend', 'Ship']) {
-    await expect(tree.getByRole('treeitem', { name: section })).toBeVisible();
-  }
+  // The order comes from the `sidebar` list in the config.
+  const labels = await tree
+    .getByRole('treeitem')
+    .evaluateAll((items) =>
+      items
+        .filter((el) => el.getAttribute('aria-level') === '1')
+        .map((el) => el.firstChild?.textContent?.trim() ?? ''),
+    );
+  expect(labels.slice(0, 9)).toEqual([
+    'Introduction',
+    'Quick start',
+    'Why Showdeck',
+    'Write docs',
+    'Make it yours',
+    'Extend',
+    'Ship',
+    'FAQ',
+    'Spark UI',
+  ]);
   expect(real(consoleErrors)).toEqual([]);
 });
 

@@ -5,6 +5,7 @@ export { defineConfig } from '@showdeck/core';
 export type {
   ShowdeckConfig,
   ProductConfig,
+  SidebarEntry,
   PreviewConfig,
   BrandConfig,
   LiveConfig,

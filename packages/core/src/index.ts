@@ -9,7 +9,7 @@ export {
 } from './config/validate.ts';
 export type { ValidateOptions } from './config/validate.ts';
 export { RESERVED_PRODUCT_IDS } from './config/schema.ts';
-export { ShowdeckConfigError } from './config/errors.ts';
+export { ShowdeckConfigError, suggest } from './config/errors.ts';
 export { brandCss, PRESETS } from './config/brand.ts';
 export type { BrandPreset } from './config/brand.ts';
 export type {
@@ -22,6 +22,7 @@ export type {
   LiveConfig,
   ResolvedConfig,
   ResolvedProductConfig,
+  SidebarEntry,
 } from './config/types.ts';
 export type { ClientConfig } from './config/client.ts';
 

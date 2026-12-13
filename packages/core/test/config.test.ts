@@ -145,6 +145,13 @@ describe('validateConfig: valid configs', () => {
       'editUrl: editUrl must contain {path}, e.g. "https://github.com/acme/ui/edit/main/{path}"',
     ]);
   });
+  it('keeps the sidebar list, and rejects an empty section', () => {
+    const sidebar = ['index', { section: 'Customize', pages: ['theming'] }, '...'];
+    expect(validateConfig({ ...minimal, sidebar }, { root }).sidebar).toEqual(sidebar);
+    expect(
+      errorOf({ ...minimal, sidebar: [{ section: 'Empty', pages: [] }] }).issues.join('\n'),
+    ).toContain('a section needs at least one page');
+  });
 });
 
 describe('validateConfig: readable errors', () => {

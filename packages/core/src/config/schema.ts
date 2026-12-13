@@ -179,6 +179,21 @@ export const configSchema = z
     ui: nonEmpty('ui').optional(),
     tokens: nonEmpty('tokens').optional(),
     pages: nonEmpty('pages').optional(),
+    sidebar: z
+      .array(
+        z.union([
+          nonEmpty('sidebar entry'),
+          z.strictObject({
+            section: nonEmpty('section'),
+            pages: z.array(nonEmpty('page')).min(1, 'a section needs at least one page'),
+          }),
+        ]),
+        {
+          error:
+            "sidebar must be a list of page slugs and sections, e.g. ['index', { section: 'Guides', pages: ['theming'] }]",
+        },
+      )
+      .optional(),
     mdxComponents: nonEmpty('mdxComponents').optional(),
     devRoutesInProd: z.boolean().optional(),
   })

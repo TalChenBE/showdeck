@@ -1,6 +1,9 @@
 import type { Direction, PreviewLayout } from '../content/types.ts';
 import type { KindRegistry, ShowdeckPlugin } from '../plugin/types.ts';
 
+/** One line of `sidebar`: a guide page's slug, or a titled section with its pages' slugs. */
+export type SidebarEntry = string | { section: string; pages: string[] };
+
 export interface ProductMetadataConfig {
   /** Path to the product's `custom-elements.json`. */
   cem?: string;
@@ -132,8 +135,17 @@ export interface ShowdeckConfig {
   ui?: string;
   /** CSS file that overrides `--sd-*` tokens. */
   tokens?: string;
-  /** Glob of extra MDX pages (home, guides). */
+  /** Glob of guide pages (MDX), served at `/pages/<slug>`. */
   pages?: string;
+  /**
+   * The order of the guide pages in the sidebar, top to bottom: page slugs, and sections with
+   * their pages. Pages left out follow, by their frontmatter `order` and title.
+   *
+   * ```ts
+   * sidebar: ['index', 'getting-started', { section: 'Customize', pages: ['theming', 'ui'] }]
+   * ```
+   */
+  sidebar?: SidebarEntry[];
   /** Module whose default export maps MDX component names to overrides. */
   mdxComponents?: string;
   /** Keep the `/dev` routes in production builds. Default `false`. */
@@ -191,6 +203,7 @@ export interface ResolvedConfig {
   ui?: string;
   tokens?: string;
   pages?: string;
+  sidebar?: SidebarEntry[];
   mdxComponents?: string;
   devRoutesInProd: boolean;
 }
