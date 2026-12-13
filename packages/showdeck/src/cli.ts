@@ -7,6 +7,7 @@ import {
   showdeck,
   writeDecksTsconfig,
 } from '@showdeck/vite-plugin';
+import { IMPACTS, report, runTests, testTargets, type Impact } from './test-command.ts';
 
 interface CommonOptions {
   config?: string;
@@ -116,6 +117,56 @@ cli
     const out = writeDecksTsconfig(config.root, files.variants.values());
     console.log(`Wrote ${out}. Typecheck with: tsc -p ${out}`);
   });
+
+cli
+  .command('test', 'Render every deck in a headless browser and check it with axe')
+  .option('--a11y <level>', 'Fail on axe issues at this impact or worse, or "off"', {
+    default: 'serious',
+  })
+  .option('--concurrency <n>', 'Previews checked at the same time', { default: 4 })
+  .option('--timeout <ms>', 'How long a preview may take to render', { default: 15000 })
+  .action(
+    async (
+      options: CommonOptions & {
+        a11y: string;
+        concurrency: number | string;
+        timeout: number | string;
+      },
+    ) => {
+      const a11y = options.a11y === 'off' ? false : (options.a11y as Impact);
+      if (a11y !== false && !IMPACTS.includes(a11y))
+        fail(`--a11y must be one of ${IMPACTS.join(', ')} or off`);
+      const root = resolve(options.root ?? process.cwd());
+      const { config } = await loadShowdeckConfig(root, options.config);
+      const { manifest } = await buildManifest(config, { includeDrafts: false });
+      const targets = testTargets(manifest, config);
+      if (targets.length === 0) {
+        console.log('No decks to test.');
+        return;
+      }
+      const server = await createServer(
+        viteConfig(options, { logLevel: 'silent', server: { port: 0, hmr: false } }),
+      );
+      await server.listen();
+      const address = server.httpServer?.address();
+      const port = typeof address === 'object' && address ? address.port : 0;
+      try {
+        console.log(`Checking ${String(targets.length)} previews…`);
+        const results = await runTests({
+          origin: `http://localhost:${String(port)}`,
+          targets,
+          a11y,
+          concurrency: Number(options.concurrency),
+          timeout: Number(options.timeout),
+        });
+        const { text, failed } = report(results);
+        console.log(text);
+        process.exitCode = failed > 0 ? 1 : 0;
+      } finally {
+        await server.close();
+      }
+    },
+  );
 
 cli.help();
 cli.version('0.0.0');

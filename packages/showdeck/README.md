@@ -350,8 +350,21 @@ Changes to `plugins` need a restart of `showdeck dev`; other config changes rest
 | `showdeck build`    | Static site in `dist/` (`--outDir`, `--base`). Drafts and `/dev` routes are left out. |
 | `showdeck preview`  | Serves the built site. `--port` (4173), `--outDir`, `--host`, `--strictPort`.         |
 | `showdeck tsconfig` | Writes `.showdeck/tsconfig.decks.json`, which lists every deck (see below).           |
+| `showdeck test`     | Renders every deck in a headless browser and checks it with axe (see below).          |
 
 Every command accepts `--config <file>`, `--root <dir>` and `--base <path>` (overrides `base`).
+
+### Testing every deck
+
+`showdeck test` opens each deck variant, in each preview theme, in headless Chromium. A deck
+fails when it throws, logs an error, does not render within `--timeout` (15000 ms), or has axe
+issues of `--a11y` impact or worse (`minor`, `moderate`, `serious` (default), `critical`, or
+`off`). It exits with 1 on any failure, so it fits CI. It needs two dev dependencies:
+
+```sh
+npm install -D playwright axe-core
+npx playwright install chromium
+```
 
 ### Typechecking decks
 

@@ -40,6 +40,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @showdeck/e2e exec playwright install --with-deps chromium
       - run: pnpm e2e
+      - name: showdeck test (every deck renders and passes axe)
+        run: pnpm --filter @demo/library exec showdeck test
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

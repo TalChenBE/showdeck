@@ -316,6 +316,13 @@ importers:
       vite:
         specifier: ^8.4.1
         version: 8.4.1(@types/node@24.19.4)(yaml@2.9.1)
+    devDependencies:
+      axe-core:
+        specifier: ^4.14.1
+        version: 4.14.1
+      playwright:
+        specifier: 1.63.0
+        version: 1.63.0
 
   packages/ui-default:
     dependencies:
