@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { useLocation, useParams } from 'react-router';
 import { docs, type DocsModule } from 'virtual:showdeck/docs';
 import { ProductNav } from '../ProductNav.tsx';
@@ -12,6 +12,7 @@ import { Usage } from '../mdx/blocks.tsx';
 import { ComponentScope } from '../scope.ts';
 import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
+import { OnThisPage } from '../OnThisPage.tsx';
 import { NotFound } from './NotFound.tsx';
 import s from '../shell.module.css';
 
@@ -44,6 +45,7 @@ export function ComponentPage() {
   const entry = getComponent(product, component);
   const loaded = useDocs(entry?.key ?? '');
   const { hash } = useLocation();
+  const article = useRef<HTMLElement>(null);
   // A link to a heading (search results): scroll once the page's content is there.
   useEffect(() => {
     if (!hash || (entry?.docsFile && !loaded.Content)) return;
@@ -82,16 +84,19 @@ export function ComponentPage() {
   return (
     <ShellFrame sidebar={<ProductNav activeId={`/${product}/${component}`} />}>
       <ComponentScope.Provider value={{ product, component }}>
-        <article className={s.page}>
-          <header className={s.pageHeader}>
-            <div className={s.titleRow}>
-              <h1 className={s.title}>{entry.title}</h1>
-              <StatusBadge status={fm.status} />
-            </div>
-            {fm.summary ? <p className={s.summary}>{fm.summary}</p> : null}
-          </header>
-          <div className={s.prose}>{body}</div>
-        </article>
+        <div className={s.pageWithToc}>
+          <article className={s.page} ref={article}>
+            <header className={s.pageHeader}>
+              <div className={s.titleRow}>
+                <h1 className={s.title}>{entry.title}</h1>
+                <StatusBadge status={fm.status} />
+              </div>
+              {fm.summary ? <p className={s.summary}>{fm.summary}</p> : null}
+            </header>
+            <div className={s.prose}>{body}</div>
+          </article>
+          <OnThisPage key={entry.key} content={article} />
+        </div>
       </ComponentScope.Provider>
     </ShellFrame>
   );

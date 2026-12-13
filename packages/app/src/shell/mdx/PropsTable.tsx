@@ -114,7 +114,7 @@ export function PropsTable(props: PropsTableProps) {
   }
   return (
     <section aria-label={strings.apiOf(component)}>
-      <h2>{strings.api}</h2>
+      <h2 id="api">{strings.api}</h2>
       <ApiTables api={api} />
     </section>
   );

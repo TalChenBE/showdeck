@@ -134,5 +134,5 @@ export type {
 } from './bridge/types.ts';
 export { SEARCH_OPTIONS, slugify, docsHeadings } from './site/types.ts';
 export type { SearchEntry, SiteData } from './site/types.ts';
-export { usageOf } from './content/usage.ts';
-export type { Usage } from './content/usage.ts';
+export { usageOf, installCommand, PACKAGE_MANAGERS } from './content/usage.ts';
+export type { Usage, PackageManager } from './content/usage.ts';

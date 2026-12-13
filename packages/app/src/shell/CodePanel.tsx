@@ -25,13 +25,17 @@ export async function copyText(text: string): Promise<void> {
   if (!ok) throw new Error('copy failed');
 }
 
-/** A code block with a Copy button. */
+/** Longer code than this folds, with a button to show all of it. */
+export const FOLD_LINES = 16;
+
+/** A code block with a Copy button; long code folds (Copy still copies all of it). */
 export function CodeView({
   code,
   language,
   label,
   title,
   id,
+  fold = true,
 }: {
   code: string;
   language?: string;
@@ -41,8 +45,14 @@ export function CodeView({
   title?: string;
   /** `data-showdeck-code`, for tests. */
   id?: string;
+  /** Fold code longer than `FOLD_LINES` lines. */
+  fold?: boolean;
 }) {
   const ui = useUI();
+  const [expanded, setExpanded] = useState(false);
+  const lines = code.split('\n').length;
+  const foldable = fold && lines > FOLD_LINES;
+  const folded = foldable && !expanded;
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const highlighted = useHighlighted(code, language);
 
@@ -75,15 +85,29 @@ export function CodeView({
 
   return (
     <div className={s.code} data-showdeck-code={id}>
-      <ui.CodeBlock
-        code={code}
-        label={label}
-        title={title ?? label}
-        actions={copy}
-        {...(language ? { language } : {})}
-      >
-        {highlighted}
-      </ui.CodeBlock>
+      <div className={s.codeFold} data-folded={folded ? '' : undefined}>
+        <ui.CodeBlock
+          code={code}
+          label={label}
+          title={title ?? label}
+          actions={copy}
+          {...(language ? { language } : {})}
+        >
+          {highlighted}
+        </ui.CodeBlock>
+      </div>
+      {foldable ? (
+        <div className={s.codeFoldToggle}>
+          <ui.Button
+            variant="ghost"
+            onClick={() => {
+              setExpanded(!expanded);
+            }}
+          >
+            {expanded ? strings.showLess : strings.showAllLines(lines)}
+          </ui.Button>
+        </div>
+      ) : null}
       <span className={s.visuallyHidden} role="status">
         {status === 'copied' ? strings.copied : status === 'failed' ? strings.copyFailed : ''}
       </span>

@@ -175,8 +175,14 @@ import: |
 
 A component without a docs page shows it above its API table.
 
+The install snippet has a tab per package manager (npm, pnpm, yarn, bun); the reader's choice is
+remembered.
+
 `##` and `###` headings get ids (`## When to use` → `#when-to-use`), which search results link
-to. Any block can be replaced through `mdxComponents`.
+to. On wide screens an **On this page** list beside the page links to them (examples, the
+playground and the API section too) and marks the one being read. Code longer than 16 lines folds,
+with a "Show all" button; Copy always copies the whole file. Any block can be replaced through
+`mdxComponents`.
 
 A component without a docs page gets a generated one that lists its decks, then its API.
 

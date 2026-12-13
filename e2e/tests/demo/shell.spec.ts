@@ -78,6 +78,15 @@ test('docs pages show install and import snippets', async ({ page, consoleErrors
   await expect(button.locator('[data-showdeck-code="install"]')).toContainText(
     'npm install @demo/library',
   );
+  // A tab per package manager; the choice is remembered on the next page.
+  await button.getByRole('tab', { name: 'pnpm' }).click();
+  await expect(button.locator('[data-showdeck-code="install"]')).toContainText(
+    'pnpm add @demo/library',
+  );
+  await page.reload();
+  await expect(button.locator('[data-showdeck-code="install"]')).toContainText(
+    'pnpm add @demo/library',
+  );
   await expect(button.locator('[data-showdeck-code="import"]')).toContainText(
     "import { Button } from '@demo/library';",
   );
@@ -176,5 +185,39 @@ test('brand: logo, favicon and accent color', async ({ page, consoleErrors }) =>
   // The selected page in the sidebar uses the brand color.
   const selected = page.locator('[role="treeitem"][aria-selected="true"] > div');
   await expect(selected).toHaveCSS('color', 'rgb(15, 118, 110)');
+  expect(consoleErrors).toEqual([]);
+});
+
+test('"On this page" lists the headings, follows the scroll and hides on small screens', async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/demo/button');
+  const toc = page.getByRole('navigation', { name: 'On this page' });
+  await expect(toc.getByRole('link', { name: 'API' })).toBeVisible();
+  expect(await toc.getByRole('link').count()).toBeGreaterThan(2);
+  await toc.getByRole('link', { name: 'API' }).click();
+  await expect(page).toHaveURL(/#api$/);
+  await expect(page.locator('h2#api')).toBeInViewport();
+  await expect(toc.getByRole('link', { name: 'API' })).toHaveAttribute('aria-current', 'location');
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await expect(toc).toBeHidden();
+  expect(consoleErrors).toEqual([]);
+});
+
+test('long code folds behind a "Show all" button', async ({ page, consoleErrors }) => {
+  await page.goto('/demo/toggle');
+  await page.getByRole('tab', { name: 'React' }).first().click();
+  const code = page.locator('[data-showdeck-code]').filter({ hasText: 'useState' }).first();
+  const more = code.getByRole('button', { name: /^Show all \d+ lines$/ });
+  await expect(more).toBeVisible();
+  const folded = (await code.boundingBox())?.height ?? 0;
+  await more.click();
+  await expect(code.getByRole('button', { name: 'Show less' })).toBeVisible();
+  expect((await code.boundingBox())?.height ?? 0).toBeGreaterThan(folded);
+  // Short code has no button.
+  await page.goto('/demo/button');
+  await expect(page.getByRole('button', { name: /^Show all/ })).toHaveCount(0);
   expect(consoleErrors).toEqual([]);
 });

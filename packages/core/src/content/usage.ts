@@ -1,6 +1,16 @@
 import type { ComponentApi, ComponentEntry, ProductEntry } from './types.ts';
 
+export const PACKAGE_MANAGERS = ['npm', 'pnpm', 'yarn', 'bun'] as const;
+export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
+
+/** The command that adds `pkg` to a project with the given package manager. */
+export function installCommand(manager: PackageManager, pkg: string): string {
+  return manager === 'npm' ? `npm install ${pkg}` : `${manager} add ${pkg}`;
+}
+
 export interface Usage {
+  /** The package to install, e.g. `@acme/ui`. */
+  package?: string;
   /** e.g. `npm install @acme/ui` */
   install?: string;
   /** e.g. `import { Button } from '@acme/ui';` */
@@ -21,7 +31,10 @@ export function usageOf(
   const fm = component.frontmatter;
   const pkg = typeof fm.package === 'string' && fm.package ? fm.package : product?.package;
   const usage: Usage = {};
-  if (pkg) usage.install = `npm install ${pkg}`;
+  if (pkg) {
+    usage.package = pkg;
+    usage.install = installCommand('npm', pkg);
+  }
   if (typeof fm.import === 'string' && fm.import.trim()) usage.imports = fm.import.trim();
   else if (pkg && api?.exportName) usage.imports = `import { ${api.exportName} } from '${pkg}';`;
   else if (pkg) usage.imports = `import '${pkg}';`;

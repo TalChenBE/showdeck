@@ -41,6 +41,59 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sd-space-5);
 }
+/* The page and its "On this page" list, side by side on wide screens. */
+.pageWithToc {
+  display: grid;
+  grid-template-columns: minmax(0, 64rem) 13rem;
+  gap: var(--sd-space-6);
+  align-items: start;
+}
+@media (width < 80rem) {
+  .pageWithToc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .toc {
+    display: none;
+  }
+}
+.toc {
+  position: sticky;
+  inset-block-start: var(--sd-space-5);
+  max-block-size: calc(100vh - 2 * var(--sd-space-5));
+  overflow-y: auto;
+  font-size: var(--sd-font-size-sm);
+}
+.tocTitle {
+  margin: 0 0 var(--sd-space-2);
+  font-weight: 600;
+  color: var(--sd-color-text);
+}
+.tocList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-inline-start: 1px solid var(--sd-color-border);
+}
+.tocNested .tocLink {
+  padding-inline-start: var(--sd-space-5);
+}
+.tocLink {
+  display: block;
+  margin-inline-start: -1px;
+  padding-block: var(--sd-space-1);
+  padding-inline: var(--sd-space-3) var(--sd-space-2);
+  border-inline-start: 2px solid transparent;
+  color: var(--sd-color-muted);
+  text-decoration: none;
+}
+.tocLink:hover {
+  color: var(--sd-color-text);
+}
+.tocLink[aria-current='location'] {
+  border-inline-start-color: var(--sd-color-accent);
+  color: var(--sd-color-accent);
+  font-weight: 600;
+}
 .pageHeader {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -122,6 +175,17 @@
 }
 .code {
   position: relative;
+}
+/* Long code shows its top part; the rest fades out above the "Show all" button. */
+.codeFold[data-folded] {
+  max-block-size: 22rem;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+.codeFoldToggle {
+  display: flex;
+  justify-content: center;
+  margin-block-start: var(--sd-space-1);
 }
 .visuallyHidden {
   position: absolute;

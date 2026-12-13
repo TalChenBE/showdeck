@@ -1,6 +1,14 @@
 /** The product-layer MDX blocks: headings with ids, UseCase, DoDont, FeatureGrid, StatusBadge, Usage. */
-import { Children, isValidElement, type ReactNode } from 'react';
-import { deckKey, slugify, usageOf, type ComponentStatus } from '@showdeck/core';
+import { Children, isValidElement, useState, type ReactNode } from 'react';
+import {
+  deckKey,
+  installCommand,
+  PACKAGE_MANAGERS,
+  slugify,
+  usageOf,
+  type ComponentStatus,
+  type PackageManager,
+} from '@showdeck/core';
 import { CodeView } from '../CodePanel.tsx';
 import { PreviewFrame } from '../PreviewFrame.tsx';
 import { StatusBadge as Badge } from '../StatusBadge.tsx';
@@ -121,6 +129,47 @@ export function Feature({ title, children }: { title: string; children?: ReactNo
   );
 }
 
+const MANAGER_KEY = 'showdeck:package-manager';
+
+function storedManager(): PackageManager {
+  try {
+    const stored = localStorage.getItem(MANAGER_KEY);
+    return PACKAGE_MANAGERS.find((m) => m === stored) ?? 'npm';
+  } catch {
+    return 'npm';
+  }
+}
+
+/** The install command, with a tab per package manager; the choice is remembered. */
+function Install({ pkg }: { pkg: string }) {
+  const ui = useUI();
+  const [manager, setManager] = useState(storedManager);
+  return (
+    <div data-showdeck-install>
+      <ui.Tabs
+        label={strings.packageManager}
+        items={PACKAGE_MANAGERS.map((m) => ({ id: m, label: m }))}
+        value={manager}
+        onChange={(id) => {
+          const next = PACKAGE_MANAGERS.find((m) => m === id) ?? 'npm';
+          setManager(next);
+          try {
+            localStorage.setItem(MANAGER_KEY, next);
+          } catch {
+            // Storage can be off (private mode); the choice then lasts for this page only.
+          }
+        }}
+      />
+      <CodeView
+        code={installCommand(manager, pkg)}
+        language="sh"
+        label={strings.install}
+        id="install"
+      />
+    </div>
+  );
+}
+
 /** `<Usage />`: install and import snippets (package from frontmatter or product config). */
 export function Usage({ component: other }: { component?: string }) {
   const scope = useComponentScope();
@@ -134,12 +183,10 @@ export function Usage({ component: other }: { component?: string }) {
     manifest.products.find((p) => p.id === product),
     api,
   );
-  if (!usage.install && !usage.imports) return null;
+  if (!usage.package && !usage.imports) return null;
   return (
     <section className={s.usage} aria-label={strings.usage} data-showdeck-usage={entry.key}>
-      {usage.install ? (
-        <CodeView code={usage.install} language="sh" label={strings.install} id="install" />
-      ) : null}
+      {usage.package ? <Install pkg={usage.package} /> : null}
       {usage.imports ? (
         <CodeView code={usage.imports} language="ts" label={strings.import} id="import" />
       ) : null}
