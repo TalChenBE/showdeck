@@ -144,6 +144,11 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sd-space-2);
 }
+.footerSlot {
+  margin-block-start: var(--sd-space-8);
+  padding-block-start: var(--sd-space-4);
+  border-block-start: 1px solid var(--sd-color-border);
+}
 .copyPage {
   display: inline-flex;
   align-items: center;

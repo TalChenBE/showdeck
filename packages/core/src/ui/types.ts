@@ -119,6 +119,13 @@ export interface ShowdeckUI {
   }>;
   /** Modal dialog (search). */
   Dialog: FC<{ open: boolean; onClose: () => void; label: string; children: ReactNode }>;
+  // layout slots: optional parts of the page frame; the default adapter has none
+  /** Extra header items, before search: a GitHub link, a version menu. */
+  HeaderActions?: FC;
+  /** Below the content of every page. */
+  Footer?: FC;
+  /** Replaces the home page's content; the header and the rest of the frame stay. */
+  HomePage?: FC;
 }
 
 /** What a consumer's `ui` module default-exports. */

@@ -131,6 +131,23 @@ axe checks in your CI will catch most regressions.
 
 Use logical CSS (`margin-inline-start`, `inset-inline-end`) so the site works right to left.
 
+### Layout slots
+
+Three optional members add to or replace parts of the page frame. The default adapter has none.
+
+| Slot            | Where it goes                                                    |
+| --------------- | ---------------------------------------------------------------- |
+| `HeaderActions` | In the header, before search: a GitHub link, a version menu.     |
+| `Footer`        | Below the content of every page.                                 |
+| `HomePage`      | Replaces the home page's content; the header and the frame stay. |
+
+```tsx
+const ui: ShowdeckUIAdapter = {
+  HeaderActions: () => <a href="https://github.com/acme/ui">GitHub</a>,
+  Footer: () => <p>© Acme. Released under the MIT license.</p>,
+};
+```
+
 ## 3. Replace MDX blocks (optional)
 
 Docs pages use blocks built on the adapter: `Hero`, `Example`, `Playground`, `PropsTable`,

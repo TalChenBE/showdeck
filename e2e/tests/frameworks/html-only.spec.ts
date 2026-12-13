@@ -52,3 +52,19 @@ test('a custom UI adapter replaces Button and Tabs in the shell, and nothing els
   );
   expect(consoleErrors).toEqual([]);
 });
+
+test('layout slots: header action, footer and a custom home page', async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('[data-acme-home] h1')).toHaveText('Acme Web Components');
+  await expect(page.getByRole('banner').locator('[data-acme-header-action]')).toHaveText(
+    'Changelog',
+  );
+  await expect(page.locator('[data-showdeck-footer] [data-acme-footer]')).toBeVisible();
+  await page.locator('[data-acme-home]').getByRole('link', { name: 'component list' }).click();
+  await expect(page).toHaveURL(/\/wc$/);
+  await expect(page.locator('[data-acme-footer]')).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});

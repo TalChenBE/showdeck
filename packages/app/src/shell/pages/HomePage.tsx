@@ -27,6 +27,12 @@ export function HomePage() {
   const only = manifest.products.length === 1 ? manifest.products[0] : undefined;
   const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
+  if (ui.HomePage)
+    return (
+      <ShellFrame>
+        <ui.HomePage />
+      </ShellFrame>
+    );
   return (
     <ShellFrame>
       <div className={s.page}>
