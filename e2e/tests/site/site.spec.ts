@@ -79,3 +79,14 @@ for (const theme of ['light', 'dark']) {
     }
   });
 }
+
+test('the live preview on the landing page follows the site theme', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('showdeck:shell-theme', 'dark');
+  });
+  await page.goto('./');
+  const frame = page.locator('iframe[title^="Live preview"]').contentFrame();
+  await expect(frame.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.keyboard.press('t');
+  await expect(frame.locator('html')).toHaveAttribute('data-theme', 'light');
+});

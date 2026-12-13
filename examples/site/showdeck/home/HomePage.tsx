@@ -253,7 +253,9 @@ export function HomePage() {
 
         <div className="sdh-demo">
           <div className="sdh-demo-preview">
+            {/* A new iframe per theme: the preview reads its theme from the URL once. */}
             <iframe
+              key={theme}
               title="Live preview: Spark UI button variants"
               src={preview}
               loading="lazy"
