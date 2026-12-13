@@ -23,6 +23,8 @@ test('guide pages: header link, sidebar sections, prev/next, search and Markdown
     .click();
   await expect(page).toHaveURL(/\/pages\/advanced\/theming$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Theming' })).toBeVisible();
+  // GitHub-flavored Markdown: a table.
+  await expect(page.getByRole('cell', { name: '--demo-brand' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Edit this page' })).toHaveAttribute(
     'href',
     'https://example.com/demo-library/edit/guides/advanced/theming.mdx',

@@ -11,6 +11,7 @@ import { join, resolve } from 'node:path';
 import { dirname } from 'node:path';
 import mdx from '@mdx-js/rollup';
 import remarkFrontmatter from 'remark-frontmatter';
+import remarkGfm from 'remark-gfm';
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter';
 import {
   createIdResolver,
@@ -514,7 +515,7 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
       enforce: 'pre',
       // No providerImportSource: the shell passes MDX components through the `components` prop.
       // The JSX runtime import resolves to the shell's React (MDX pages are shell-side).
-      ...mdx({ remarkPlugins: [remarkFrontmatter, remarkMdxFrontmatter] }),
+      ...mdx({ remarkPlugins: [remarkFrontmatter, remarkMdxFrontmatter, remarkGfm] }),
     },
     ...config.plugins.map((p) => p.vite?.()),
   ];

@@ -4,6 +4,7 @@ import userComponents from 'virtual:showdeck/mdx-components';
 import { CodeView } from '../CodePanel.tsx';
 import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
+import s from '../shell.module.css';
 import { Example, Hero } from './Example.tsx';
 import { Playground } from './Playground.tsx';
 import { PropsTable } from './PropsTable.tsx';
@@ -49,9 +50,45 @@ function MdxPre({ children }: { children?: ReactNode }) {
   );
 }
 
+/** Code from a prop, e.g. a file imported with `?raw`: `<Code code={src} title="Button.tsx" />`. */
+export function Code({
+  code,
+  language,
+  title,
+  fold = true,
+}: {
+  code: string;
+  language?: string;
+  title?: string;
+  fold?: boolean;
+}) {
+  return (
+    <CodeView
+      code={code.replace(/\n$/, '')}
+      label={title ?? strings.codeIn(language ?? 'text')}
+      title={title ?? strings.code}
+      fold={fold}
+      {...(language ? { language } : {})}
+    />
+  );
+}
+
+/** A Markdown table: scrolls on its own when wider than the page, and keyboard users can scroll it. */
+function MdxTable({ children }: { children?: ReactNode }) {
+  return (
+    // Scrollable regions must be keyboard-focusable (axe: scrollable-region-focusable).
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+    <div className={s.mdxTable} role="region" aria-label={strings.table} tabIndex={0}>
+      <table>{children}</table>
+    </div>
+  );
+}
+
 export const mdxComponents = {
   a: MdxLink,
   pre: MdxPre,
+  table: MdxTable,
+  Code,
   Example,
   Hero,
   Playground,

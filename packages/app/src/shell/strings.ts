@@ -29,6 +29,7 @@ export const strings = {
   noDecks: 'This component has no examples yet.',
   onThisPage: 'On this page',
   siteNavigation: 'Site',
+  table: 'Table',
   guides: 'Guides',
   copyPage: 'Copy page as Markdown',
   shortcuts: 'Keyboard shortcuts',

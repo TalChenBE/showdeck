@@ -169,16 +169,20 @@ Product-layer blocks:
 
 Content blocks, for guides and token pages:
 
-| Tag                                                           | Renders                                                                   |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `<Callout type="tip" title="…">…</Callout>`                   | A note box; `type` is `note`, `info`, `tip`, `warning` or `danger`.       |
-| `<Tabs><Tab label="npm">…</Tab><Tab label="…">…</Tab></Tabs>` | Tabbed content.                                                           |
-| `<Steps><Step title="Install">…</Step></Steps>`               | Numbered steps.                                                           |
-| `<Kbd>Ctrl+K</Kbd>`                                           | Key caps.                                                                 |
-| `<ColorPalette colors={{ brand: '#0b6bcb' }} title="…" />`    | Color swatches with names and values.                                     |
-| `<TokenTable tokens={{ '--space-1': '4px' }} kind="space" />` | Name, value and a preview (`color`, `space`, `radius`, `shadow`, `font`). |
+| Tag                                                           | Renders                                                                    |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `<Callout type="tip" title="…">…</Callout>`                   | A note box; `type` is `note`, `info`, `tip`, `warning` or `danger`.        |
+| `<Tabs><Tab label="npm">…</Tab><Tab label="…">…</Tab></Tabs>` | Tabbed content.                                                            |
+| `<Steps><Step title="Install">…</Step></Steps>`               | Numbered steps.                                                            |
+| `<Kbd>Ctrl+K</Kbd>`                                           | Key caps.                                                                  |
+| `<ColorPalette colors={{ brand: '#0b6bcb' }} title="…" />`    | Color swatches with names and values.                                      |
+| `<TokenTable tokens={{ '--space-1': '4px' }} kind="space" />` | Name, value and a preview (`color`, `space`, `radius`, `shadow`, `font`).  |
+| `<Code code={source} language="tsx" title="Button.tsx" />`    | Code from a variable, e.g. a file imported with `?raw`, styled like decks. |
 
 `tokens` and `colors` also take a list: `[{ name, value, description }]`.
+
+Markdown is GitHub-flavored: tables, task lists, strikethrough and autolinks work. Wide tables
+scroll on their own.
 
 `<Usage />` needs a package: set `package` on the product in the config (`package: '@acme/ui'`),
 or per component in the docs frontmatter. The import is generated (`import { Button } from

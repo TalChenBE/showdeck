@@ -188,6 +188,34 @@
 .prose > :where(p, ul, ol) {
   margin: 0;
 }
+.mdxTable {
+  overflow-x: auto;
+  border: 1px solid var(--sd-color-border);
+  border-radius: var(--sd-radius-md);
+}
+.mdxTable:focus-visible {
+  outline: 2px solid var(--sd-color-focus);
+  outline-offset: 2px;
+}
+.mdxTable table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--sd-font-size-sm);
+}
+.mdxTable :where(th, td) {
+  text-align: start;
+  vertical-align: top;
+  padding-block: var(--sd-space-2);
+  padding-inline: var(--sd-space-3);
+  border-block-end: 1px solid var(--sd-color-border);
+}
+.mdxTable th {
+  background: var(--sd-color-surface);
+  font-weight: 600;
+}
+.mdxTable tr:last-child td {
+  border-block-end: none;
+}
 .example {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
