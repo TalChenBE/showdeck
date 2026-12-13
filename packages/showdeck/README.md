@@ -163,6 +163,19 @@ Product-layer blocks:
 | `<DoDont><Do example="basic">…</Do><Dont>…</Dont></DoDont>` | Guidance side by side; `example` shows a deck of this component. Short form: `<DoDont do="…" dont="…" />`. |
 | `<FeatureGrid><Feature title="…">…</Feature></FeatureGrid>` | A grid of feature cards (or `items={[{ title, description }]}`).                                           |
 
+Content blocks, for guides and token pages:
+
+| Tag                                                           | Renders                                                                   |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `<Callout type="tip" title="…">…</Callout>`                   | A note box; `type` is `note`, `info`, `tip`, `warning` or `danger`.       |
+| `<Tabs><Tab label="npm">…</Tab><Tab label="…">…</Tab></Tabs>` | Tabbed content.                                                           |
+| `<Steps><Step title="Install">…</Step></Steps>`               | Numbered steps.                                                           |
+| `<Kbd>Ctrl+K</Kbd>`                                           | Key caps.                                                                 |
+| `<ColorPalette colors={{ brand: '#0b6bcb' }} title="…" />`    | Color swatches with names and values.                                     |
+| `<TokenTable tokens={{ '--space-1': '4px' }} kind="space" />` | Name, value and a preview (`color`, `space`, `radius`, `shadow`, `font`). |
+
+`tokens` and `colors` also take a list: `[{ name, value, description }]`.
+
 `<Usage />` needs a package: set `package` on the product in the config (`package: '@acme/ui'`),
 or per component in the docs frontmatter. The import is generated (`import { Button } from
 '@acme/ui';` for a React component, `import '@acme/ui';` for Web Components) unless the

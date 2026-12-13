@@ -298,3 +298,20 @@ test('the example toolbar sets theme, direction, background and width for one pr
   await expect(tab.locator('demo-button, button').first()).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
+
+test('content blocks: callout, palette, token table, steps, tabs and keys', async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto('/demo/card');
+  await expect(page.locator('[data-showdeck-callout="tip"]')).toContainText('One file');
+  await expect(page.locator('[data-showdeck-palette] li')).toHaveCount(4);
+  await expect(page.locator('[data-showdeck-token-table]')).toContainText('--demo-radius');
+  await expect(page.locator('[data-showdeck-steps] > li')).toHaveCount(2);
+  const tabs = page.locator('[data-showdeck-tabs]');
+  await expect(tabs.getByRole('tabpanel')).toContainText('Import @demo/library/theme.css');
+  await tabs.getByRole('tab', { name: 'Sass' }).click();
+  await expect(tabs.getByRole('tabpanel')).toContainText("@use '@demo/library/theme.css';");
+  await expect(page.locator('kbd kbd')).toHaveText(['Ctrl', 'K']);
+  expect(consoleErrors).toEqual([]);
+});

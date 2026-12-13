@@ -8,6 +8,16 @@ import { Example, Hero } from './Example.tsx';
 import { Playground } from './Playground.tsx';
 import { PropsTable } from './PropsTable.tsx';
 import {
+  Callout,
+  ColorPalette,
+  Kbd,
+  Step,
+  Steps,
+  Tab,
+  Tabs,
+  TokenTable,
+} from './content-blocks.tsx';
+import {
   Do,
   DoDont,
   Dont,
@@ -56,5 +66,13 @@ export const mdxComponents = {
   FeatureGrid,
   Feature,
   Usage,
+  Callout,
+  Tabs,
+  Tab,
+  Steps,
+  Step,
+  Kbd,
+  ColorPalette,
+  TokenTable,
   ...userComponents,
 };

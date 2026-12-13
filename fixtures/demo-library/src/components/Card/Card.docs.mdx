@@ -12,4 +12,39 @@ tags: [layout, container]
 
 Use a card to group a short piece of content with its actions, such as a report summary.
 
+## Theming
+
+<Callout type="tip" title="One file">
+  Every color and the radius come from `src/theme.css`, so a theme is one set of variables.
+</Callout>
+
+<ColorPalette
+  title="Light theme"
+  colors={{
+    surface: '#f6f8fa',
+    border: '#d0d7de',
+    text: '#1b1f24',
+    brand: '#0b6bcb',
+  }}
+/>
+
+<TokenTable
+  kind="radius"
+  tokens={[
+    { name: '--demo-radius', value: '6px', description: 'Corner radius of cards and buttons.' },
+  ]}
+/>
+
+<Steps>
+  <Step title="Copy the variables">Copy the `:root` block of `src/theme.css` into your app.</Step>
+  <Step title="Change the values">Pick your colors; keep text and surface at 4.5:1 contrast.</Step>
+</Steps>
+
+<Tabs label="Stylesheet">
+  <Tab label="CSS">Import `@demo/library/theme.css` once, before your own styles.</Tab>
+  <Tab label="Sass">Use `@use '@demo/library/theme.css';` at the top of your entry file.</Tab>
+</Tabs>
+
+Press <Kbd>Ctrl+K</Kbd> to search these docs.
+
 <PropsTable />
