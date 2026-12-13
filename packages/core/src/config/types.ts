@@ -61,6 +61,12 @@ export interface BrandConfig {
   /** Show the title next to the logo. Default `true`; turn off when the logo includes the name. */
   showTitle?: boolean;
   /**
+   * A whole look in one word: `neutral` (zinc grays, near-black accent), `soft` (round corners,
+   * soft shadows) or `sharp` (square corners, firm borders). Default `default`. `accent` and
+   * `font` apply on top.
+   */
+  preset?: 'default' | 'neutral' | 'soft' | 'sharp';
+  /**
    * Accent color as hex: buttons, links, the selected page, focus rings. One color is adjusted
    * per site theme for readable contrast; `{ light, dark }` sets each.
    */
@@ -79,6 +85,7 @@ export interface ResolvedBrand {
   logo?: string;
   logoDark?: string;
   showTitle: boolean;
+  preset?: 'default' | 'neutral' | 'soft' | 'sharp';
   accent?: { light: string; dark: string };
   font?: string;
   favicon?: string;

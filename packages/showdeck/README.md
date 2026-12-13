@@ -333,6 +333,7 @@ export default defineConfig({
     favicon: './showdeck/logo.svg',
     accent: '#6d28d9', // or { light: '#6d28d9', dark: '#a78bfa' }
     font: "'Inter', system-ui, sans-serif", // load it in your tokens CSS, or use an installed one
+    preset: 'neutral', // or 'soft', 'sharp'
   },
   // …
 });
@@ -340,7 +341,19 @@ export default defineConfig({
 
 The accent colors buttons, links, tabs, focus rings and the selected page. A single color is
 adjusted per site theme, darker or lighter, until text in it reads at 4.5:1, so any brand color
-stays accessible. For more than these, map the tokens below.
+stays accessible.
+
+A **preset** changes the whole look in one word; `accent` and `font` apply on top:
+
+| Preset    | Look                                                    |
+| --------- | ------------------------------------------------------- |
+| `default` | Cool grays, blue accent, medium corners.                |
+| `neutral` | Zinc grays, near-black accent, tight corners: quiet.    |
+| `soft`    | Round corners, soft shadows, tinted surfaces: friendly. |
+| `sharp`   | Square corners, firm borders: technical.                |
+
+Brand values win over the `tokens` file's plain `:root` rules; to change one of them there, use
+`:root[data-sd-theme='light']` (and `'dark'`). For more than these, map the tokens below.
 
 ## Your design system in the site
 

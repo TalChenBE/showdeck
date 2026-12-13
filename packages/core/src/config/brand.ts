@@ -57,17 +57,86 @@ function themeColors(accent: Rgb, bg: Rgb, toward: Rgb, tintAmount: number) {
   return { text: toHex(text), tint: toHex(tint(text)), onFill: toHex(onFill) };
 }
 
+type Tokens = Record<string, string>;
+
+interface Preset {
+  /** Tokens for both site themes. */
+  both: Tokens;
+  light: Tokens;
+  dark: Tokens;
+  /** The preset's accent when `brand.accent` is not set. */
+  accent?: { light: string; dark: string };
+}
+
+/** A whole look in one word: `brand.preset`. Colors stay at 4.5:1 for text. */
+export const PRESETS = {
+  /** The default tokens. */
+  default: { both: {}, light: {}, dark: {} },
+  /** Zinc grays, a near-black accent, tight corners: quiet and product-like. */
+  neutral: {
+    both: { '--sd-radius-sm': '4px', '--sd-radius-md': '6px', '--sd-radius-lg': '8px' },
+    light: {
+      '--sd-color-bg': '#ffffff',
+      '--sd-color-surface': '#fafafa',
+      '--sd-color-surface-raised': '#ffffff',
+      '--sd-color-text': '#09090b',
+      '--sd-color-muted': '#71717a',
+      '--sd-color-border': '#e4e4e7',
+      '--sd-color-code-bg': '#f4f4f5',
+      '--sd-color-neutral-bg': '#f4f4f5',
+    },
+    dark: {
+      '--sd-color-bg': '#09090b',
+      '--sd-color-surface': '#111113',
+      '--sd-color-surface-raised': '#18181b',
+      '--sd-color-text': '#fafafa',
+      '--sd-color-muted': '#a1a1aa',
+      '--sd-color-border': '#27272a',
+      '--sd-color-code-bg': '#18181b',
+      '--sd-color-neutral-bg': '#27272a',
+    },
+    accent: { light: '#18181b', dark: '#fafafa' },
+  },
+  /** Round corners, soft shadows and lightly tinted surfaces: friendly. */
+  soft: {
+    both: {
+      '--sd-radius-sm': '8px',
+      '--sd-radius-md': '12px',
+      '--sd-radius-lg': '18px',
+      '--sd-shadow-sm': '0 1px 3px rgb(16 24 40 / 0.05)',
+      '--sd-shadow-md': '0 8px 24px rgb(16 24 40 / 0.08)',
+    },
+    light: { '--sd-color-surface': '#f7f7fb', '--sd-color-border': '#e6e6ef' },
+    dark: { '--sd-color-surface': '#17171f', '--sd-color-border': '#2c2c38' },
+  },
+  /** Square corners and firm borders: technical. */
+  sharp: {
+    both: { '--sd-radius-sm': '0', '--sd-radius-md': '2px', '--sd-radius-lg': '2px' },
+    light: { '--sd-color-border': '#c4c9d1' },
+    dark: { '--sd-color-border': '#4a515b' },
+  },
+} satisfies Record<string, Preset>;
+
+export type BrandPreset = keyof typeof PRESETS;
+
 /** CSS for `<style>` in the site's `<head>`; empty when the brand sets no colors or font. */
 export function brandCss(brand: ResolvedBrand | undefined): string {
   if (!brand) return '';
   const blocks: string[] = [];
+  const preset: Preset = PRESETS[brand.preset ?? 'default'];
   const font = brand.font ? `  --sd-font-sans: ${brand.font};\n` : '';
+  const accents = brand.accent ?? preset.accent;
   const theme = (selector: string, accent: string | undefined, dark: boolean) => {
-    let vars = font;
+    const tokens = { ...preset.both, ...(dark ? preset.dark : preset.light) };
+    let vars = Object.entries(tokens)
+      .map(([name, value]) => `  ${name}: ${value};\n`)
+      .join('');
+    vars += font;
     if (accent) {
+      const bg = tokens['--sd-color-bg'];
       const c = dark
-        ? themeColors(parseHex(accent), DARK_BG, WHITE, 0.22)
-        : themeColors(parseHex(accent), LIGHT_BG, [0, 0, 0], 0.1);
+        ? themeColors(parseHex(accent), bg ? parseHex(bg) : DARK_BG, WHITE, 0.22)
+        : themeColors(parseHex(accent), bg ? parseHex(bg) : LIGHT_BG, [0, 0, 0], 0.1);
       vars +=
         `  --sd-color-accent: ${c.text};\n  --sd-color-accent-text: ${c.onFill};\n` +
         `  --sd-color-accent-bg: ${c.tint};\n  --sd-color-focus: ${c.text};\n` +
@@ -75,7 +144,7 @@ export function brandCss(brand: ResolvedBrand | undefined): string {
     }
     if (vars) blocks.push(`${selector} {\n${vars}}`);
   };
-  theme(`:root[data-sd-theme='light']`, brand.accent?.light, false);
-  theme(`:root[data-sd-theme='dark']`, brand.accent?.dark, true);
+  theme(`:root[data-sd-theme='light']`, accents?.light, false);
+  theme(`:root[data-sd-theme='dark']`, accents?.dark, true);
   return blocks.join('\n');
 }

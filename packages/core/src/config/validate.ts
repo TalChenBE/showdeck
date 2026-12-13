@@ -190,6 +190,7 @@ function resolveConfig(
       brand.logoDark = resolvePath(absRoot, (b.logoDark ?? b.logo) as string);
     if (b.favicon) brand.favicon = resolvePath(absRoot, b.favicon);
     if (b.font) brand.font = b.font;
+    if (b.preset) brand.preset = b.preset;
     if (b.accent)
       brand.accent = typeof b.accent === 'string' ? { light: b.accent, dark: b.accent } : b.accent;
     resolved.brand = brand;

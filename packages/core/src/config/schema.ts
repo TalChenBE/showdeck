@@ -133,6 +133,11 @@ export const brandSchema = z.strictObject({
   logo: nonEmpty('brand.logo').optional(),
   logoDark: nonEmpty('brand.logoDark').optional(),
   showTitle: z.boolean().optional(),
+  preset: z
+    .enum(['default', 'neutral', 'soft', 'sharp'], {
+      error: 'preset must be "default", "neutral", "soft" or "sharp"',
+    })
+    .optional(),
   accent: z
     .union([hexColor, z.strictObject({ light: hexColor, dark: hexColor })], {
       error: 'accent must be a hex color like "#6d28d9", or { light, dark }',
