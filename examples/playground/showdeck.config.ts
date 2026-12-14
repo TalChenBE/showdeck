@@ -8,9 +8,9 @@ import { defineConfig } from 'showdeck';
  *
  * - The landing page is the `HomePage` slot of showdeck/ui.tsx.
  * - The guides (what atomic design is, tokens, contributing) are MDX files in guides/.
- * - The components live in src/, one folder per stage: foundations, atoms, molecules, organisms,
- *   templates, pages. Each docs page's `category` puts it in its stage; `categories` below sets
- *   the order in the sidebar.
+ * - The components live in src/components/, one flat folder each. The docs-only pages (the
+ *   foundations and the example pages) live in docs/. Each docs page's `category` puts it in its
+ *   stage; `categories` below sets the order in the sidebar.
  */
 export default defineConfig({
   title: 'Valence',
@@ -31,7 +31,8 @@ export default defineConfig({
       name: 'Valence',
       summary: 'Foundations, 9 atoms, 5 molecules, 5 organisms, 2 templates and 3 example pages.',
       package: '@valence/ui',
-      content: 'src/**',
+      // The components, plus the docs-only parts: foundations (tokens) and example pages.
+      content: ['src/components/**', 'docs/**'],
       metadata: { cem: 'custom-elements.json', tsconfig: 'tsconfig.json' },
       categories: ['Foundations', 'Atoms', 'Molecules', 'Organisms', 'Templates', 'Pages'],
     },

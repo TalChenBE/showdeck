@@ -1,0 +1,31 @@
+---
+title: Typography
+category: Foundations
+status: stable
+summary: One font, a modular scale and four weights.
+tags: [tokens, type, font, scale]
+---
+
+import { pick, typography } from '../../../src/tokens/tokens.ts';
+
+<Hero id="scale" />
+
+## A modular scale
+
+Each size is 1.2 times the one below it, starting from 1rem. A fixed ratio keeps headings and body
+text in proportion, so pages look ordered without anyone measuring.
+
+<TokenTable tokens={pick(typography, '--vl-text-')} label="Type sizes" />
+
+## Font and weights
+
+<TokenTable tokens={pick(typography, '--vl-font-')} kind="font" label="Font families" />
+
+<TokenTable tokens={pick(typography, '--vl-weight-')} label="Font weights" />
+
+## Do and don't
+
+<DoDont>
+  <Do>Use weight and size together for hierarchy: big and bold for titles, regular for text.</Do>
+  <Dont>Don't make a size between two steps. If nothing fits, the scale needs a new step.</Dont>
+</DoDont>

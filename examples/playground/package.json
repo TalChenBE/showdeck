@@ -12,7 +12,7 @@
     "build": "showdeck build",
     "preview": "showdeck preview",
     "typecheck": "showdeck tsconfig && tsc -p .showdeck/tsconfig.decks.json",
-    "cem": "cem analyze --globs \"src/atoms/**/*.ts\" --exclude \"**/*.decks.ts\" --exclude \"**/*.meta.ts\""
+    "cem": "cem analyze --globs \"src/components/**/*.ts\" --exclude \"**/*.decks.ts\" --exclude \"**/*.meta.ts\""
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -11,10 +11,11 @@ it should **use** those parts instead of copying their styles.
 
 ## 2. Make the folder
 
-Each stage has a folder in `src/`. A part gets one folder with everything it needs:
+Every component gets one folder in `src/components/`, whatever its stage. The folder holds
+everything the component needs:
 
 ```text
-src/molecules/Stat/
+src/components/Stat/
   Stat.tsx           the component
   Stat.css           its styles, only semantic tokens
   Stat.docs.mdx      its page on this site
@@ -25,7 +26,8 @@ src/molecules/Stat/
     decks.meta.ts        titles, descriptions and controls
 ```
 
-Export it from `src/index.ts`, under its stage.
+Export it from `src/index.ts`, under its stage. The stage isn't a folder: it's the `category` in
+the next step. That way a molecule that grows into an organism changes one word, not every import.
 
 ## 3. Give it a category
 
@@ -47,7 +49,7 @@ products: [
   {
     id: 'valence',
     name: 'Valence',
-    content: 'src/**',
+    content: ['src/components/**', 'docs/**'],
     categories: ['Foundations', 'Atoms', 'Molecules', 'Organisms', 'Templates', 'Pages'],
   },
 ],

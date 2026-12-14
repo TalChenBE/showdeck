@@ -1,6 +1,6 @@
 /** Lets React code use Valence's custom elements with type checking. Ships with the library. */
 import type { DetailedHTMLProps, HTMLAttributes, Ref } from 'react';
-import type { VlRating } from './atoms/Rating/vl-rating';
+import type { VlRating } from './components/Rating/vl-rating';
 
 type ElementProps<Attrs> = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & Attrs;
 

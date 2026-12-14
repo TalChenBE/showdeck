@@ -39,14 +39,14 @@ and every part that uses it changes together.
 
 ## One source of truth
 
-Every token is in `src/tokens.ts`. Two things read that file:
+Every token is in `src/tokens/tokens.ts`. Two things read that file:
 
-- `src/theme.ts` turns it into CSS custom properties when the library loads.
+- `src/tokens/theme.ts` turns it into CSS custom properties when the library loads.
 - The Foundations pages import it to draw their tables. The table on [Color](../valence/color) can't
   drift from the colors on screen, because it's the same object.
 
 ```mdx
-import { light, pick } from '../../tokens.ts';
+import { light, pick } from '../../../src/tokens/tokens.ts';
 
 <TokenTable tokens={pick(light, '--vl-color-')} kind="color" />
 ```

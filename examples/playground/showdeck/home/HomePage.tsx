@@ -5,7 +5,7 @@
  */
 import { useRef, useState, type KeyboardEvent } from 'react';
 import type { SlotProps } from 'showdeck';
-import { palette } from '../../src/tokens.ts';
+import { palette } from '../../src/tokens/tokens.ts';
 
 interface Stage {
   id: string;

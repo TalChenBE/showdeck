@@ -4,7 +4,7 @@
   "modules": [
     {
       "kind": "javascript-module",
-      "path": "src/atoms/Rating/vl-rating.ts",
+      "path": "src/components/Rating/vl-rating.ts",
       "declarations": [
         {
           "kind": "class",
@@ -126,7 +126,7 @@
           "name": "VlRating",
           "declaration": {
             "name": "VlRating",
-            "module": "src/atoms/Rating/vl-rating.ts"
+            "module": "src/components/Rating/vl-rating.ts"
           }
         },
         {
@@ -134,7 +134,7 @@
           "name": "vl-rating",
           "declaration": {
             "name": "VlRating",
-            "module": "src/atoms/Rating/vl-rating.ts"
+            "module": "src/components/Rating/vl-rating.ts"
           }
         }
       ]
