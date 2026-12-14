@@ -6,6 +6,7 @@
 }
 .vl-header__inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--vl-space-6);
   min-block-size: 4rem;
@@ -67,9 +68,24 @@
   border-radius: 50%;
   background: var(--vl-color-accent);
 }
+.vl-header .vl-header__menu {
+  display: none;
+}
 @container (inline-size < 52rem) {
+  /* The links fold into a menu: the button shows them as a row under the bar. */
+  .vl-header .vl-header__menu {
+    display: inline-flex;
+    order: -1;
+  }
   .vl-header__nav {
     display: none;
+  }
+  .vl-header__nav--open {
+    display: flex;
+    flex-direction: column;
+    order: 1;
+    flex-basis: 100%;
+    padding-block-end: var(--vl-space-3);
   }
 }
 @container (inline-size < 32rem) {

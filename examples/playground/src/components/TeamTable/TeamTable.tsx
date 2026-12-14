@@ -29,7 +29,13 @@ const ROLE_TONES: Record<Member['role'], Tone> = {
 
 /** Persona + Badge + Switch, row by row: who is on the team, and what they can do. */
 export function TeamTable({ members, onToggle, caption = 'Team members' }: TeamTableProps) {
-  const [active, setActive] = useState(() => new Map(members.map((m) => [m.email, m.active])));
+  // What the user switched here, and the prop value it was switched from. When the prop changes
+  // (the parent saved, or reloaded the list), the prop wins again.
+  const [switched, setSwitched] = useState(() => new Map<string, { from: boolean; on: boolean }>());
+  const isActive = (m: Member) => {
+    const s = switched.get(m.email);
+    return s && s.from === m.active ? s.on : m.active;
+  };
   return (
     <div className="vl-team-table">
       <table>
@@ -59,9 +65,9 @@ export function TeamTable({ members, onToggle, caption = 'Team members' }: TeamT
                   label={`Access for ${m.name}`}
                   hideLabel
                   disabled={m.role === 'Owner'}
-                  checked={active.get(m.email) ?? false}
+                  checked={isActive(m)}
                   onChange={(on) => {
-                    setActive((prev) => new Map(prev).set(m.email, on));
+                    setSwitched((prev) => new Map(prev).set(m.email, { from: m.active, on }));
                     onToggle?.(m, on);
                   }}
                 />

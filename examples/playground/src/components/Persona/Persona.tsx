@@ -28,7 +28,13 @@ export function Persona({
 }: PersonaProps) {
   return (
     <div className={`vl-persona vl-persona--${size}`}>
-      <Avatar name={name} size={size} {...(src ? { src } : {})} {...(status ? { status } : {})} />
+      <Avatar
+        decorative
+        name={name}
+        size={size}
+        {...(src ? { src } : {})}
+        {...(status ? { status } : {})}
+      />
       <div className="vl-persona__text">
         <span className="vl-persona__name">
           {name}

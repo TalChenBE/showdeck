@@ -1,3 +1,4 @@
+import { useId, useState } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import { Button } from '../Button/Button';
 import { SearchField } from '../SearchField/SearchField';
@@ -32,6 +33,8 @@ export function Header({
   notifications = 0,
   onSearch,
 }: HeaderProps) {
+  const navId = useId();
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header className="vl-header">
       <div className="vl-header__inner">
@@ -40,7 +43,24 @@ export function Header({
           <span>{product}</span>
         </a>
         {links.length > 0 && (
-          <nav className="vl-header__nav" aria-label="Main">
+          <Button
+            className="vl-header__menu"
+            variant="ghost"
+            icon={menuOpen ? 'x' : 'menu'}
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+            aria-controls={navId}
+            onClick={() => {
+              setMenuOpen((open) => !open);
+            }}
+          />
+        )}
+        {links.length > 0 && (
+          <nav
+            id={navId}
+            className={`vl-header__nav${menuOpen ? ' vl-header__nav--open' : ''}`}
+            aria-label="Main"
+          >
             {links.map((link) => (
               <a
                 key={link.href}

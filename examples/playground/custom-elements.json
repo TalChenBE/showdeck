@@ -67,6 +67,16 @@
               "attribute": "readonly"
             },
             {
+              "kind": "field",
+              "name": "#builtFor",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "What the stars were built for. A new value only updates them, so focus stays on the star."
+            },
+            {
               "kind": "method",
               "name": "#render",
               "privacy": "private",
@@ -75,6 +85,30 @@
                   "text": "void"
                 }
               }
+            },
+            {
+              "kind": "method",
+              "name": "#build",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "max",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "readonly",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
             }
           ],
           "events": [

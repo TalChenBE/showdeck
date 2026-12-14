@@ -31,7 +31,14 @@ export function Stat({ label, value, change, upIsBad = false, icon }: StatProps)
         <span className="vl-stat__value">{value}</span>
         {change !== undefined && (
           <Badge tone={good === undefined ? 'neutral' : good ? 'success' : 'danger'}>
-            {change > 0 ? '↑' : change < 0 ? '↓' : '→'} {Math.abs(change)}%
+            <span aria-hidden="true">{change > 0 ? '↑' : change < 0 ? '↓' : '→'}</span>{' '}
+            <span className="vl-visually-hidden">
+              {change > 0 ? 'Up' : change < 0 ? 'Down' : 'No change,'}
+            </span>{' '}
+            {Math.abs(change)}%
+            {good !== undefined && (
+              <span className="vl-visually-hidden">, {good ? 'good' : 'bad'}</span>
+            )}
           </Badge>
         )}
       </div>

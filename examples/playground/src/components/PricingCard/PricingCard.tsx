@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Badge } from '../Badge/Badge';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
@@ -29,7 +30,7 @@ export function PricingCard({
   cta = 'Choose plan',
   onSelect,
 }: PricingCardProps) {
-  const id = `plan-${plan.toLowerCase().replace(/\W+/g, '-')}`;
+  const id = useId();
   return (
     <section
       className={`vl-pricing${featured ? ' vl-pricing--featured' : ''}`}

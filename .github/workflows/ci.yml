@@ -44,6 +44,8 @@ jobs:
         run: pnpm --filter @demo/library exec showdeck test
       - name: showdeck test on Showdeck's own site (examples/site)
         run: pnpm --filter @spark/ui exec showdeck test
+      - name: showdeck test on the playground (Valence)
+        run: pnpm --filter @valence/ui exec showdeck test
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

@@ -1,4 +1,5 @@
 import { useState, type ComponentProps } from 'react';
+import { flushSync } from 'react-dom';
 import { Button } from '../Button/Button';
 import { Switch } from '../Switch/Switch';
 import { Alert } from '../Alert/Alert';
@@ -35,7 +36,8 @@ export function SignInForm({
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const submit: ComponentProps<'form'>['onSubmit'] = (event) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     const text = (name: string) => {
       const value = data.get(name);
       return typeof value === 'string' ? value : '';
@@ -48,9 +50,18 @@ export function SignInForm({
         : { email: 'Enter an email like name@company.com.' }),
       ...(password.length >= 8 ? {} : { password: 'Use at least 8 characters.' }),
     };
-    setErrors(next);
-    if (Object.keys(next).length === 0)
-      onSubmit?.({ email, password, remember: data.get('remember') === 'on' });
+    // Render the messages first, so the focused field already says what's wrong.
+    flushSync(() => {
+      setErrors(next);
+    });
+    const firstInvalid = Object.keys(next)[0];
+    if (firstInvalid) {
+      // Take keyboard and screen reader users straight to what needs fixing.
+      const field = form.elements.namedItem(firstInvalid);
+      if (field instanceof HTMLInputElement) field.focus();
+      return;
+    }
+    onSubmit?.({ email, password, remember: data.get('remember') === 'on' });
   };
   return (
     <form className="vl-sign-in" noValidate onSubmit={submit}>

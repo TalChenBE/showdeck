@@ -8,6 +8,8 @@ export interface AvatarProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   /** A presence dot. */
   status?: 'online' | 'away' | 'offline';
+  /** Hides the picture from screen readers, for when the name is already written next to it. */
+  decorative?: boolean;
 }
 
 const HUES = ['indigo', 'rose', 'sky', 'green', 'amber'] as const;
@@ -28,13 +30,16 @@ function hueOf(name: string): (typeof HUES)[number] {
 }
 
 /** A person, as a photo or initials. */
-export function Avatar({ name, src, size = 'md', status }: AvatarProps) {
+export function Avatar({ name, src, size = 'md', status, decorative = false }: AvatarProps) {
   return (
     <span className={`vl-avatar vl-avatar--${size} vl-avatar--${hueOf(name)}`}>
       {src ? (
-        <img className="vl-avatar__img" src={src} alt={name} />
+        <img className="vl-avatar__img" src={src} alt={decorative ? '' : name} />
       ) : (
-        <span className="vl-avatar__initials" role="img" aria-label={name}>
+        <span
+          className="vl-avatar__initials"
+          {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': name })}
+        >
           {initials(name)}
         </span>
       )}

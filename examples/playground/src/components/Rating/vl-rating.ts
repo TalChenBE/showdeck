@@ -87,24 +87,41 @@ export class VlRating extends HTMLElement {
     this.#render();
   }
 
+  /** What the stars were built for. A new value only updates them, so focus stays on the star. */
+  #builtFor = '';
+
   #render(): void {
-    const { value, max } = this;
-    this.#stars.replaceChildren();
-    if (this.readonly) {
-      this.#stars.setAttribute('role', 'img');
+    const { value, max, readonly } = this;
+    const shape = `${String(max)}:${String(readonly)}`;
+    if (shape !== this.#builtFor) {
+      this.#builtFor = shape;
+      this.#build(max, readonly);
+    }
+    if (readonly) {
       this.#stars.setAttribute('aria-label', `Rated ${String(value)} out of ${String(max)}`);
+    }
+    this.#stars.querySelectorAll('.star').forEach((star, i) => {
+      star.classList.toggle('on', i + 1 <= value);
+      if (star instanceof HTMLButtonElement)
+        star.setAttribute('aria-pressed', String(i + 1 === value));
+    });
+  }
+
+  #build(max: number, readonly: boolean): void {
+    this.#stars.replaceChildren();
+    if (readonly) {
+      this.#stars.setAttribute('role', 'img');
     } else {
       this.#stars.removeAttribute('role');
       this.#stars.removeAttribute('aria-label');
     }
     for (let n = 1; n <= max; n++) {
-      const star = document.createElement(this.readonly ? 'span' : 'button');
+      const star = document.createElement(readonly ? 'span' : 'button');
       star.innerHTML = STAR;
-      star.className = n <= value ? 'star on' : 'star';
+      star.className = 'star';
       if (star instanceof HTMLButtonElement) {
         star.type = 'button';
         star.setAttribute('aria-label', `${String(n)} out of ${String(max)}`);
-        star.setAttribute('aria-pressed', String(n === value));
         star.addEventListener('click', () => {
           this.value = n;
           this.dispatchEvent(
