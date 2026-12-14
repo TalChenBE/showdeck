@@ -7,7 +7,7 @@ import { defineConfig } from 'showdeck';
  * Showdeck. Change anything here. Run it from the repo root with `pnpm play`.
  *
  * - The landing page is the `HomePage` slot of showdeck/ui.tsx.
- * - The guides (what atomic design is, tokens, contributing) are MDX files in guides/.
+ * - The guides (what atomic design is, tokens, contributing, AI) are MDX files in guides/.
  * - The components live in src/components/, one flat folder each. The docs-only pages (the
  *   foundations and the example pages) live in docs/. Each docs page's `category` puts it in its
  *   stage; `categories` below sets the order in the sidebar.
@@ -17,7 +17,7 @@ export default defineConfig({
   description:
     'A design system built the atomic way: tokens, atoms, molecules, organisms, templates and pages.',
   pages: 'guides/**/*.mdx',
-  sidebar: ['index', 'atomic-design', 'design-tokens', 'accessibility', 'contributing'],
+  sidebar: ['index', 'atomic-design', 'design-tokens', 'accessibility', 'contributing', 'ai'],
   ui: './showdeck/ui.tsx',
   brand: {
     logo: './showdeck/logo.svg',

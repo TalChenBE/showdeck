@@ -108,7 +108,28 @@ const GUIDES = [
     title: 'Contributing',
     text: 'Add a part: pick its stage, write it, show it.',
   },
+  {
+    href: 'pages/ai',
+    title: 'Build with AI',
+    text: 'The docs and the rules your AI coding tool needs to build with Valence.',
+  },
 ];
+
+/** What an AI tool reads on /llms.txt: the parts, smallest to biggest. */
+const LLMS_PREVIEW = `## Valence
+
+### Atoms
+
+- [Button](valence/button.md): Starts an action. Four variants, three sizes, icons and a loading state.
+- [Input](valence/input.md): A one-line text box.
+
+### Molecules
+
+- [Form field](valence/form-field.md): Label + Input + a hint or an error, wired up for screen readers.
+
+### Organisms
+
+- [Sign-in form](valence/sign-in-form.md): Form fields + Switch + Button + Alert. A complete sign-in.`;
 
 /** Valence's mark, with orbits that turn. Decorative. */
 function Atom() {
@@ -320,6 +341,22 @@ export function HomePage({ blocks }: SlotProps) {
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="vlh-section vlh-ai" aria-labelledby="vlh-ai">
+        <div className="vlh-section-head">
+          <p className="vlh-eyebrow">Works with your AI tools</p>
+          <h2 id="vlh-ai">Docs an AI can read</h2>
+          <p>
+            Every page here is also plain Markdown, with the props and the tokens written out as
+            tables. Point your coding assistant at <code>llms.txt</code> and it builds with Valence
+            parts, in the right order, instead of inventing its own.
+          </p>
+          <a className="vlh-link" href="pages/ai">
+            Set up your AI tool →
+          </a>
+        </div>
+        <blocks.Code code={LLMS_PREVIEW} language="md" title="llms.txt" />
       </section>
 
       <section className="vlh-section" aria-labelledby="vlh-guides">

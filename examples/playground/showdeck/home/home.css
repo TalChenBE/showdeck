@@ -438,6 +438,13 @@
   block-size: 3.25rem;
 }
 
+/* AI */
+
+.vlh-ai {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+}
+
 /* Guides */
 
 .vlh-guides {
@@ -504,7 +511,8 @@
 @media (max-width: 60rem) {
   .vlh-hero,
   .vlh-stage,
-  .vlh-tokens {
+  .vlh-tokens,
+  .vlh-ai {
     grid-template-columns: minmax(0, 1fr);
   }
   .vlh-hero-art {
