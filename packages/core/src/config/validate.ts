@@ -201,6 +201,7 @@ function resolveConfig(
   if (config.ui) resolved.ui = resolveModuleRef(absRoot, config.ui);
   if (config.tokens) resolved.tokens = resolveModuleRef(absRoot, config.tokens);
   if (config.pages) resolved.pages = resolvePath(absRoot, config.pages);
+  if (config.sidebar) resolved.sidebar = config.sidebar;
   if (config.mdxComponents)
     resolved.mdxComponents = resolveModuleRef(absRoot, config.mdxComponents);
   return resolved;

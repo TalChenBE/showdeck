@@ -17,6 +17,20 @@ export default defineConfig({
     'Turn the example files you already write into a fast docs site: live previews, playgrounds, guides and search.',
   editUrl: 'https://github.com/TalChenBE/showdeck/edit/main/examples/site/{path}',
   pages: 'guides/**/*.mdx',
+  // The guides in the sidebar, top to bottom. A name is the file name without .mdx.
+  sidebar: [
+    'index',
+    'getting-started',
+    'why',
+    {
+      section: 'Write docs',
+      pages: ['decks', 'docs-pages', 'controls', 'live-editing', 'writing-guides'],
+    },
+    { section: 'Make it yours', pages: ['theming', 'ui-adapters', 'configuration'] },
+    { section: 'Extend', pages: ['plugins'] },
+    { section: 'Ship', pages: ['cli', 'testing', 'deploying', 'ai'] },
+    'faq',
+  ],
   ui: './showdeck/ui.tsx',
   brand: {
     logo: './showdeck/logo.svg',

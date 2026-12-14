@@ -1,8 +1,6 @@
 ---
 title: Guide pages
 summary: Pages that belong to no component, like this one.
-section: Write docs
-order: 14
 ---
 
 Getting started, theming, migration notes: pages like these are MDX files matched by the `pages`
@@ -35,14 +33,41 @@ Link between guides with relative links: `[Decks](decks)` from a page in the sam
 ---
 title: Guide pages
 summary: Pages that belong to no component, like this one.
-section: Write docs
-order: 14
 ---
 ```
 
-- `title` defaults to the file name, written out.
-- `section` groups pages in the sidebar. Pages without one come first.
-- `order` sorts the pages; then the title does.
+`title` defaults to the file name, written out. `summary` shows under the title and in search.
+
+## The sidebar
+
+List the guides in `sidebar`, top to bottom, the way you want readers to see them. Each name is
+the page's address without `/pages/` (its file name without `.mdx`). A section is a title with its
+pages:
+
+```ts
+// showdeck.config.ts
+export default defineConfig({
+  pages: 'guides/**/*.mdx',
+  sidebar: [
+    'index',
+    'getting-started',
+    { section: 'Write docs', pages: ['decks', 'docs-pages', 'controls'] },
+    { section: 'Ship', pages: ['cli', 'deploying'] },
+    'faq',
+  ],
+});
+```
+
+- To move a page, move its name in the list. No numbers to renumber.
+- A new page you haven't listed yet still shows up, after the listed ones. Put `'...'` in the list
+  to choose where those go instead.
+- A name that matches no page is an error that suggests the closest one, so typos don't go
+  unnoticed.
+
+<Callout type="note" title="Without a sidebar list">
+  Pages are sorted by title, and frontmatter can set `section` (a sidebar group) and `order` (a
+  number, smaller first). Handy for a few pages; the list is easier once there are many.
+</Callout>
 
 ## What guides get
 
