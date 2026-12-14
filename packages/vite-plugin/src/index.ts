@@ -39,6 +39,7 @@ import {
   type PreviewReloadPayload,
 } from './hmr.ts';
 import { loadShowdeckConfig } from './load-config.ts';
+import { createEvaluator } from './llms-eval.ts';
 import { llmsFiles } from './llms.ts';
 import { liveModule } from './live.ts';
 import { siteData } from './site.ts';
@@ -117,6 +118,7 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
   let apis: Promise<ApiResult> | undefined;
   let apiJson = '';
   let apiTimer: ReturnType<typeof setTimeout> | undefined;
+  let llmsEvaluatorCache: ReturnType<typeof createEvaluator> | undefined;
 
   const warn = (msg: string) => {
     if (server) server.config.logger.warn(msg, { timestamp: true });
@@ -382,7 +384,14 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
       if (!existsSync(index)) return;
       copyFileSync(index, join(output.dir, '404.html'));
       // Markdown for AI tools: llms.txt, llms-full.txt and one .md per component page.
-      for (const [path, text] of await llmsFiles(state.manifest, state.files, config)) {
+      const extras = { apis: await getApis(), evaluator: createEvaluator(config.root, warn) };
+      for (const [path, text] of await llmsFiles(
+        state.manifest,
+        state.files,
+        config,
+        undefined,
+        extras,
+      )) {
         const file = join(output.dir, path);
         mkdirSync(dirname(file), { recursive: true });
         writeFileSync(file, text);
@@ -404,7 +413,13 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
           ) {
             const path = decodeURIComponent(url.pathname.slice(1));
             const { manifest, files } = state;
-            llmsFiles(manifest, files, config)
+            getApis()
+              .then((apis) =>
+                llmsFiles(manifest, files, config, undefined, {
+                  apis,
+                  evaluator: (llmsEvaluatorCache ??= createEvaluator(config.root, warn)),
+                }),
+              )
               .then((all) => {
                 const text = all.get(path);
                 if (text === undefined) {

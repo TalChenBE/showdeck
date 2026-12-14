@@ -15,6 +15,22 @@ with no setup:
 
 The deck files are included byte for byte, so a tool sees the same examples your readers copy.
 
+## What the Markdown holds
+
+A tool can't run a React block, so the Markdown writes out what the block shows:
+
+| In the docs page                | In the Markdown                                                      |
+| ------------------------------- | -------------------------------------------------------------------- |
+| `<PropsTable />`                | The API as tables: props, or attributes, events, slots and CSS parts |
+| `<TokenTable tokens={...} />`   | A table of every token and its value                                 |
+| `<ColorPalette colors={...} />` | The same, for the colors                                             |
+| `<Example />`, `<Playground />` | A pointer to the deck's code, which is further down the page         |
+| `import` lines and `<Usage />`  | Left out: the page starts with how to import the component           |
+
+A component page without a `PropsTable` still gets its API tables at the end. When the product has
+[`categories`](configuration#grouping-components), `llms.txt` lists its components under them, in
+the same order as the sidebar.
+
 Each page also has a **Copy page as Markdown** button: paste the page into a chat with an AI tool
 and ask about it.
 
