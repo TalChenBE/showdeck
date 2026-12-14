@@ -152,6 +152,17 @@ describe('validateConfig: valid configs', () => {
       errorOf({ ...minimal, sidebar: [{ section: 'Empty', pages: [] }] }).issues.join('\n'),
     ).toContain('a section needs at least one page');
   });
+  it("keeps a product's categories, and rejects an empty name", () => {
+    const categories = ['Atoms', 'Molecules'];
+    const products = [{ ...minimal.products[0], categories }];
+    expect(validateConfig({ ...minimal, products }, { root }).products[0]?.categories).toEqual(
+      categories,
+    );
+    const bad = [{ ...minimal.products[0], categories: [''] }];
+    expect(errorOf({ ...minimal, products: bad }).issues.join('\n')).toContain(
+      'products[0].categories[0]: category',
+    );
+  });
 });
 
 describe('validateConfig: readable errors', () => {

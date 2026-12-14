@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router';
-import type { NavItem } from '@showdeck/core';
-import { componentsOf, href, manifest } from './data.ts';
+import type { ComponentEntry, NavItem, ProductEntry } from '@showdeck/core';
+import { componentsByCategory, componentsOf, href, manifest } from './data.ts';
 import { strings } from './strings.ts';
 import { useUI } from './ui-context.tsx';
 
@@ -29,6 +29,30 @@ function guideItems(): NavItem[] {
   return items;
 }
 
+/**
+ * A product's components as tree items. With `categories` in its config, a group per category in
+ * that order, then the components without one.
+ */
+function componentItems(product: ProductEntry): NavItem[] {
+  const item = (c: ComponentEntry): NavItem => ({
+    id: `/${product.id}/${c.id}`,
+    label: c.title,
+    href: href(`/${product.id}/${c.id}`),
+  });
+  if (!product.categories) return componentsOf(product.id).map(item);
+  return componentsByCategory(product.id).flatMap(([category, components]) =>
+    category === undefined
+      ? components.map(item)
+      : [
+          {
+            id: `category:${product.id}:${category}`,
+            label: category,
+            children: components.map(item),
+          },
+        ],
+  );
+}
+
 /** The sidebar: guide pages, then products and their components. */
 export function ProductNav({ activeId }: { activeId?: string }) {
   const ui = useUI();
@@ -39,11 +63,7 @@ export function ProductNav({ activeId }: { activeId?: string }) {
       id: `/${p.id}`,
       label: p.name,
       href: href(`/${p.id}`),
-      children: componentsOf(p.id).map((c) => ({
-        id: `/${p.id}/${c.id}`,
-        label: c.title,
-        href: href(`/${p.id}/${c.id}`),
-      })),
+      children: componentItems(p),
     })),
   ];
   return (

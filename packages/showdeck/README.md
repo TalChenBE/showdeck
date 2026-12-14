@@ -45,7 +45,14 @@ export default defineConfig({
   dir: 'ltr', // or 'rtl': direction of the site itself; previews use preview.directions
   lang: 'en',
   plugins: [react(), html()], // React tab first
-  products: [{ id: 'ds', name: 'Design System', content: 'src/components/**' }],
+  products: [
+    {
+      id: 'ds',
+      name: 'Design System',
+      content: 'src/components/**',
+      categories: ['Atoms', 'Molecules', 'Organisms'], // sidebar groups, by docs `category`
+    },
+  ],
   preview: {
     setup: './showdeck/preview-setup.ts', // runs once in every preview, e.g. registers elements
     wrappers: { react: './showdeck/ReactWrapper.tsx' }, // per deck kind: wraps every React deck

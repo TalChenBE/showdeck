@@ -149,6 +149,7 @@ function resolveConfig(
     };
     if (p.summary !== undefined) product.summary = p.summary;
     if (p.package !== undefined) product.package = p.package;
+    if (p.categories) product.categories = p.categories;
     if (p.metadata?.cem) product.metadata.cem = resolvePath(absRoot, p.metadata.cem);
     if (p.metadata?.tsconfig) product.metadata.tsconfig = resolvePath(absRoot, p.metadata.tsconfig);
     return product;

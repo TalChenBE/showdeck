@@ -29,6 +29,12 @@ export interface ProductConfig {
    */
   content: string | string[];
   metadata?: ProductMetadataConfig;
+  /**
+   * Groups the components in the sidebar by their docs page's `category`, in this order, e.g.
+   * `['Atoms', 'Molecules', 'Organisms']`. Categories not listed follow, A to Z; components
+   * without one come last. Without it, the sidebar lists components A to Z.
+   */
+  categories?: string[];
 }
 
 export interface PreviewConfig {
@@ -160,6 +166,7 @@ export interface ResolvedProductConfig {
   package?: string;
   /** Absolute globs, forward slashes. */
   content: string[];
+  categories?: string[];
   metadata: {
     cem?: string;
     cemAnalyze: false | { globs: string[] };
