@@ -1,0 +1,13 @@
+.vl-form-field {
+  display: grid;
+  gap: var(--vl-space-2);
+}
+.vl-form-field__message {
+  margin: 0;
+  color: var(--vl-color-text-muted);
+  font-size: var(--vl-text-xs);
+}
+.vl-form-field__message--error {
+  color: var(--vl-color-danger);
+  font-weight: var(--vl-weight-medium);
+}

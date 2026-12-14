@@ -1,0 +1,42 @@
+---
+title: Icon
+category: Atoms
+status: stable
+summary: A small outline picture that stands for an idea.
+tags: [glyph, svg, symbol]
+---
+
+<Hero id="basic" />
+
+## Why it is an atom
+
+An icon can't be split into anything smaller that still means something. Buttons, alerts, the
+search field and the side navigation all reuse this one component, so every icon in Valence has
+the same stroke, size and color rules.
+
+<FeatureGrid>
+  <Feature title="Follows the text">
+    Icons draw in `currentColor`, so they match the text next to them.
+  </Feature>
+  <Feature title="Mirrors in RTL">
+    Arrows flip in right-to-left pages. Symbols like the bell don't.
+  </Feature>
+  <Feature title="Quiet by default">With no `label`, screen readers skip the icon.</Feature>
+</FeatureGrid>
+
+<Example id="gallery" />
+
+## Do and don't
+
+<DoDont>
+  <Do example="basic">Give a `label` when the icon is alone and carries meaning.</Do>
+  <Dont>Don't label an icon that sits next to text saying the same thing. It gets read twice.</Dont>
+</DoDont>
+
+<Playground id="playground" />
+
+## Developers
+
+<Usage />
+
+<PropsTable />

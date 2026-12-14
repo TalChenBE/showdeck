@@ -1,0 +1,59 @@
+---
+title: Design tokens
+summary: The named values under every atom, in three tiers, from one TypeScript file.
+---
+
+A design token is a named design decision: `--vl-color-brand` instead of `#4f46e5`,
+`--vl-space-4` instead of `16px`. Components use the names, never the raw values. Change a token
+and every part that uses it changes together.
+
+## Three tiers
+
+<Steps>
+  <Step title="Palette: what colors exist">
+    `--vl-indigo-600`, `--vl-slate-200`. Named by hue and lightness. Only the next tier uses them.
+  </Step>
+  <Step title="Semantic: what a value is for">
+    `--vl-color-brand`, `--vl-color-danger`, `--vl-color-surface`. Named by job. Each theme points
+    them at different palette colors, so components work in light and dark without knowing which is
+    on.
+  </Step>
+  <Step title="Component: one part's own knobs">
+    `--vl-button-radius`, `--vl-badge-bg`. Set inside one component's CSS from semantic tokens, so
+    you can restyle one part without touching the rest.
+  </Step>
+</Steps>
+
+```css
+/* Button.css: a component token, set from a semantic one */
+.vl-button {
+  --vl-button-radius: var(--vl-radius-md);
+  border-radius: var(--vl-button-radius);
+}
+
+/* Your app: square buttons, nothing else changes */
+.vl-button {
+  --vl-button-radius: 0;
+}
+```
+
+## One source of truth
+
+Every token is in `src/tokens.ts`. Two things read that file:
+
+- `src/theme.ts` turns it into CSS custom properties when the library loads.
+- The Foundations pages import it to draw their tables. The table on [Color](../valence/color) can't
+  drift from the colors on screen, because it's the same object.
+
+```mdx
+import { light, pick } from '../../tokens.ts';
+
+<TokenTable tokens={pick(light, '--vl-color-')} kind="color" />
+```
+
+## Adding a token
+
+1. Check that no existing token does the job. Two tokens with the same value and the same
+   meaning will drift apart.
+2. Add it to the right tier in `tokens.ts`, and to both themes if it's a color.
+3. Name it by what it's for, not by what it looks like: `--vl-color-warning`, not `--vl-color-orange`.

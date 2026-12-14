@@ -1,0 +1,27 @@
+---
+title: Sign-in page
+category: Pages
+status: stable
+summary: The Auth template, filled with the Sign-in form and a real quote.
+tags: [page, login, example, auth]
+import: "import { AuthTemplate, SignInForm } from '@valence/ui';"
+---
+
+<Hero id="basic" />
+
+## Template + real content = page
+
+Compare it with the [Auth template](auth-template): same structure, but the gray boxes are gone.
+The brand panel has a real quote, and the form is the real [Sign-in form](sign-in-form).
+
+Pages are the most concrete stage of atomic design, and the one that tests all the others. Here
+you find out if the quote is too long for the panel, or if the form needs more room. When it
+doesn't fit, fix the template or the organism, not the page.
+
+Pages aren't components you import. They're examples of how to put Valence together, and the
+starting point for your own screens: press **Edit** and change the copy live.
+
+<Callout type="note" title="One atom, two places">
+  The stars in the quote are the same [Rating](rating) Web Component you can click on its own page,
+  here in read-only mode.
+</Callout>

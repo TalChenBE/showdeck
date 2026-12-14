@@ -1,0 +1,45 @@
+---
+title: Button
+category: Atoms
+status: stable
+summary: Starts an action. Four variants, three sizes, icons and a loading state.
+tags: [action, cta, submit]
+---
+
+<Hero id="basic" />
+
+## When to use
+
+Use a button for an action: save, send, delete. To go to another page, use a link. The two look
+different on purpose: people expect a button to _do_ something.
+
+<FeatureGrid>
+  <Feature title="Built from atoms">The icons are the `Icon` atom, so they always match.</Feature>
+  <Feature title="Token driven">
+    Colors, radius and motion all come from tokens. Dark mode just works.
+  </Feature>
+  <Feature title="Honest loading">
+    `loading` keeps the width, blocks double clicks and sets `aria-busy`.
+  </Feature>
+</FeatureGrid>
+
+<Example id="variants" />
+
+## Do and don't
+
+<DoDont>
+  <Do example="basic">Start with a verb: "Save changes", "Invite member".</Do>
+  <Dont>Don't put two primary buttons side by side. Pick the one that matters most.</Dont>
+</DoDont>
+
+<Example id="sizes" />
+
+<Example id="loading" />
+
+<Playground id="playground" />
+
+## Developers
+
+<Usage />
+
+<PropsTable />

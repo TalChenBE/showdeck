@@ -1,0 +1,30 @@
+.vl-persona {
+  display: flex;
+  align-items: center;
+  gap: var(--vl-space-3);
+  min-inline-size: 0;
+}
+.vl-persona__text {
+  display: grid;
+  min-inline-size: 0;
+}
+.vl-persona__name {
+  display: flex;
+  align-items: center;
+  gap: var(--vl-space-2);
+  font-size: var(--vl-text-sm);
+  font-weight: var(--vl-weight-semibold);
+}
+.vl-persona__detail {
+  overflow: hidden;
+  color: var(--vl-color-text-muted);
+  font-size: var(--vl-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vl-persona--lg .vl-persona__name {
+  font-size: var(--vl-text-md);
+}
+.vl-persona--lg .vl-persona__detail {
+  font-size: var(--vl-text-sm);
+}

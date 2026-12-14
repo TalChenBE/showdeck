@@ -1,0 +1,31 @@
+---
+title: Dashboard template
+category: Templates
+status: stable
+summary: Header across the top, navigation down the side, the page in the middle.
+tags: [layout, app shell, dashboard, page]
+---
+
+<Hero id="basic" />
+
+## Where things go
+
+<FeatureGrid>
+  <Feature title="header">Usually the [Header](header) organism.</Feature>
+  <Feature title="nav">Usually [Side navigation](side-nav). Hidden on narrow screens.</Feature>
+  <Feature title="title + actions">The page's name and its own buttons.</Feature>
+</FeatureGrid>
+
+The template knows nothing about stats or teams. It only says: the header goes here, the
+navigation there, and the page fills the rest. The [Dashboard page](dashboard-page) fills it in.
+
+<Callout type="tip" title="Stress-test it">
+  Switch the toolbar to the mobile viewport. A template is the right place to fix layout problems,
+  once, for every page that uses it.
+</Callout>
+
+## Developers
+
+<Usage />
+
+<PropsTable />

@@ -1,0 +1,68 @@
+.vl-avatar {
+  --vl-avatar-size: 2.5rem;
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--vl-avatar-size);
+  block-size: var(--vl-avatar-size);
+  border-radius: 50%;
+  font-size: calc(var(--vl-avatar-size) * 0.38);
+  font-weight: var(--vl-weight-semibold);
+}
+.vl-avatar--sm {
+  --vl-avatar-size: 2rem;
+}
+.vl-avatar--lg {
+  --vl-avatar-size: 3.25rem;
+}
+.vl-avatar--xl {
+  --vl-avatar-size: 4.5rem;
+}
+.vl-avatar__img,
+.vl-avatar__initials {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.vl-avatar--indigo .vl-avatar__initials {
+  background: var(--vl-indigo-100);
+  color: var(--vl-indigo-800);
+}
+.vl-avatar--rose .vl-avatar__initials {
+  background: var(--vl-rose-100);
+  color: var(--vl-rose-800);
+}
+.vl-avatar--sky .vl-avatar__initials {
+  background: var(--vl-sky-100);
+  color: var(--vl-sky-900);
+}
+.vl-avatar--green .vl-avatar__initials {
+  background: var(--vl-green-100);
+  color: var(--vl-green-900);
+}
+.vl-avatar--amber .vl-avatar__initials {
+  background: var(--vl-amber-100);
+  color: var(--vl-amber-900);
+}
+.vl-avatar__status {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  inline-size: 28%;
+  block-size: 28%;
+  border: 2px solid var(--vl-color-bg);
+  border-radius: 50%;
+}
+.vl-avatar__status--online {
+  background: var(--vl-color-success);
+}
+.vl-avatar__status--away {
+  background: var(--vl-color-warning);
+}
+.vl-avatar__status--offline {
+  background: var(--vl-color-text-subtle);
+}

@@ -1,0 +1,59 @@
+.vl-dashboard {
+  display: grid;
+  grid-template-areas:
+    'header'
+    'main';
+  grid-template-rows: auto 1fr;
+  min-block-size: 100vb;
+  background: var(--vl-color-surface);
+}
+.vl-dashboard__header {
+  grid-area: header;
+  background: var(--vl-color-bg);
+}
+.vl-dashboard__nav {
+  display: none;
+  grid-area: nav;
+  padding: var(--vl-space-4);
+  border-inline-end: 1px solid var(--vl-color-border);
+  background: var(--vl-color-bg);
+}
+.vl-dashboard__main {
+  display: grid;
+  grid-area: main;
+  align-content: start;
+  gap: var(--vl-space-6);
+  min-inline-size: 0;
+  padding: var(--vl-space-6);
+}
+.vl-dashboard__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vl-space-3);
+}
+.vl-dashboard__title {
+  margin: 0;
+  font-size: var(--vl-text-2xl);
+  font-weight: var(--vl-weight-bold);
+  letter-spacing: -0.02em;
+}
+.vl-dashboard__actions {
+  display: flex;
+  gap: var(--vl-space-2);
+}
+@media (min-width: 44rem) {
+  .vl-dashboard {
+    grid-template-areas:
+      'header header'
+      'nav main';
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+  .vl-dashboard__nav {
+    display: block;
+  }
+  .vl-dashboard__main {
+    padding: var(--vl-space-8);
+  }
+}

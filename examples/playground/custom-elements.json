@@ -4,16 +4,16 @@
   "modules": [
     {
       "kind": "javascript-module",
-      "path": "src/components/Rating/acme-rating.ts",
+      "path": "src/atoms/Rating/vl-rating.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "A star rating that people can set, or a read-only score.",
-          "name": "AcmeRating",
+          "description": "A star rating that people can set, or a read-only score. A Web Component, so it works in any\nframework, or with none.",
+          "name": "VlRating",
           "cssProperties": [
             {
-              "description": "Color of a filled star.",
-              "name": "--acme-star"
+              "description": "Color of a filled star. Default: `--vl-color-star`.",
+              "name": "--vl-rating-color"
             }
           ],
           "cssParts": [
@@ -115,7 +115,7 @@
           "superclass": {
             "name": "HTMLElement"
           },
-          "tagName": "acme-rating",
+          "tagName": "vl-rating",
           "customElement": true,
           "summary": "Shows or sets a rating out of a number of stars."
         }
@@ -123,18 +123,18 @@
       "exports": [
         {
           "kind": "js",
-          "name": "AcmeRating",
+          "name": "VlRating",
           "declaration": {
-            "name": "AcmeRating",
-            "module": "src/components/Rating/acme-rating.ts"
+            "name": "VlRating",
+            "module": "src/atoms/Rating/vl-rating.ts"
           }
         },
         {
           "kind": "custom-element-definition",
-          "name": "acme-rating",
+          "name": "vl-rating",
           "declaration": {
-            "name": "AcmeRating",
-            "module": "src/components/Rating/acme-rating.ts"
+            "name": "VlRating",
+            "module": "src/atoms/Rating/vl-rating.ts"
           }
         }
       ]

@@ -1,0 +1,38 @@
+---
+title: Header
+category: Organisms
+status: stable
+summary: Logo + navigation + Search field + Button + Avatar. The top bar of every Valence app.
+tags: [navigation, top bar, app bar, navbar]
+---
+
+<Hero id="basic" />
+
+## An organism
+
+Organisms are where an interface starts to look like a product. This one is built from two
+molecules and four atoms:
+
+<FeatureGrid>
+  <Feature title="Search field (molecule)">In the middle, for finding anything.</Feature>
+  <Feature title="Button + Avatar (atoms)">Notifications, and who is signed in.</Feature>
+  <Feature title="Links">Each section of the app; `current` marks where you are.</Feature>
+</FeatureGrid>
+
+It reflows by its **own** width with a container query, not the window's: try the mobile and
+tablet viewports in the toolbar. Navigation hides first, then search.
+
+<Example id="signed-out" />
+
+## Do and don't
+
+<DoDont>
+  <Do example="basic">Keep the links to the four or five main sections.</Do>
+  <Dont>Don't put page actions ("New project") in the header. They belong to the page.</Dont>
+</DoDont>
+
+## Developers
+
+<Usage />
+
+<PropsTable />

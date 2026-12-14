@@ -1,0 +1,89 @@
+---
+title: Atomic design
+summary: Brad Frost's method for building design systems from small parts up, and how Valence uses it.
+---
+
+In 2013, Brad Frost proposed a way to think about interfaces borrowed from chemistry. Matter is
+made of atoms, atoms bond into molecules, molecules form organisms. Interfaces work the same way:
+small, reusable parts combine into bigger ones, all the way up to whole pages. He later wrote it
+up in the book _Atomic Design_.
+
+The idea isn't the five names. It's that you design **the parts and the whole at the same time**:
+a button only makes sense in a form, and a form only makes sense made of good buttons.
+
+## The five stages
+
+<Steps>
+  <Step title="Atoms">
+    The basic building blocks: a label, an input, a button, an icon. Split one further and it stops
+    being useful. On their own they're abstract, but they set the ground rules: every color, size
+    and corner that follows starts here.
+  </Step>
+  <Step title="Molecules">
+    A few atoms that do one job together. A label, an input and a message become a [Form
+    field](../valence/form-field) that asks for one thing. Molecules follow the *single
+    responsibility* rule: do one thing, and do it well.
+  </Step>
+  <Step title="Organisms">
+    Molecules and atoms grouped into a distinct section of an interface: a
+    [Header](../valence/header), a [Sign-in form](../valence/sign-in-form), a [Team
+    table](../valence/team-table). This is where the design starts to look like a product.
+  </Step>
+  <Step title="Templates">
+    Organisms placed on a page layout. A template shows the **content structure**: where things go
+    and how big they are, with placeholders instead of real content. See the [Dashboard
+    template](../valence/dashboard-template).
+  </Step>
+  <Step title="Pages">
+    A template with real content in it. Pages show what people will actually see, and they test the
+    system: if the real name is too long for the header, the page finds out. See the [Dashboard
+    page](../valence/dashboard-page).
+  </Step>
+</Steps>
+
+<Callout type="tip" title="Under the atoms: tokens">
+  Atomic design stops at atoms, but most systems today add a layer underneath: **design tokens**,
+  the named values atoms are made of. Valence calls them [Foundations](../valence/color). See
+  [Design tokens](design-tokens).
+</Callout>
+
+## The same idea, zoomed out
+
+Follow one thread through Valence, from the smallest part to the biggest:
+
+| Stage    | Part                                                | Made of                               |
+| -------- | --------------------------------------------------- | ------------------------------------- |
+| Token    | `--vl-color-brand`                                  | A palette color, per theme            |
+| Atom     | [Button](../valence/button)                         | Tokens, and the Icon atom             |
+| Molecule | [Search field](../valence/search-field)             | Icon + Input + Button                 |
+| Organism | [Header](../valence/header)                         | Logo + links + Search field + Avatar  |
+| Template | [Dashboard template](../valence/dashboard-template) | Slots for Header, navigation, content |
+| Page     | [Dashboard page](../valence/dashboard-page)         | The template, filled with real things |
+
+Change `--vl-color-brand` and every row changes with it. That's the point.
+
+## How to decide a part's stage
+
+There's no exact rule, and the labels matter less than the habit of thinking in parts. These
+questions settle most cases:
+
+| Question                                                          | If yes      |
+| ----------------------------------------------------------------- | ----------- |
+| Can it be split into smaller parts that are still useful?         | Not an atom |
+| Is it a few atoms with one job, used in many places?              | Molecule    |
+| Is it a section someone could name ("the header", "the pricing")? | Organism    |
+| Does it only arrange other parts, with no content of its own?     | Template    |
+| Does it have real copy, data and names in it?                     | Page        |
+
+When two answers fit, pick the smaller stage. It's easier to promote a part later than to split one.
+
+## It's a mental model, not a process
+
+Atomic design isn't a waterfall where atoms are finished before molecules start. Teams move
+between stages all the time: a page shows that a button needs a loading state, so you go back and
+add one to the atom. Every page and template here helps you check the parts underneath.
+
+<Callout type="note" title="Sources">
+  Brad Frost, [*Atomic Design*, chapter 2](https://atomicdesign.bradfrost.com/chapter-2/) and the
+  original [blog post](https://bradfrost.com/blog/post/atomic-web-design/).
+</Callout>

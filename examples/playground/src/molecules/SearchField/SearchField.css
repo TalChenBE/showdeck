@@ -1,0 +1,29 @@
+.vl-search-field {
+  display: flex;
+  gap: var(--vl-space-2);
+  inline-size: 100%;
+}
+.vl-search-field__box {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+.vl-search-field__box > .vl-icon {
+  position: absolute;
+  inset-inline-start: var(--vl-space-3);
+  color: var(--vl-color-text-subtle);
+  pointer-events: none;
+}
+.vl-search-field__box > .vl-input {
+  padding-inline-start: var(--vl-space-10);
+  border-radius: var(--vl-radius-full);
+  background: var(--vl-color-surface-sunken);
+  border-color: transparent;
+}
+.vl-search-field__box > .vl-input:focus-visible {
+  background: var(--vl-color-surface-raised);
+}
+.vl-search-field .vl-button {
+  border-radius: var(--vl-radius-full);
+}

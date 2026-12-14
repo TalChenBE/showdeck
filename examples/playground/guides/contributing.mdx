@@ -1,0 +1,74 @@
+---
+title: Contributing
+summary: Add a part to Valence. Pick its stage, write it, show it.
+---
+
+## 1. Pick the stage
+
+Ask the questions in [How to decide a part's stage](atomic-design#how-to-decide-a-parts-stage). If
+your part is mostly existing parts arranged a new way, it's probably a molecule or an organism, and
+it should **use** those parts instead of copying their styles.
+
+## 2. Make the folder
+
+Each stage has a folder in `src/`. A part gets one folder with everything it needs:
+
+```text
+src/molecules/Stat/
+  Stat.tsx           the component
+  Stat.css           its styles, only semantic tokens
+  Stat.docs.mdx      its page on this site
+  decks/
+    Basic.decks.tsx      the example at the top of the page
+    Row.decks.tsx        more examples
+    Playground.decks.tsx with controls
+    decks.meta.ts        titles, descriptions and controls
+```
+
+Export it from `src/index.ts`, under its stage.
+
+## 3. Give it a category
+
+The docs page's `category` puts it on the right shelf in the sidebar:
+
+```mdx
+---
+title: Stat
+category: Molecules
+status: beta
+summary: One number that matters, and how it moved.
+---
+```
+
+The shelves' order comes from the config, so it reads smallest to biggest instead of A to Z:
+
+```ts
+products: [
+  {
+    id: 'valence',
+    name: 'Valence',
+    content: 'src/**',
+    categories: ['Foundations', 'Atoms', 'Molecules', 'Organisms', 'Templates', 'Pages'],
+  },
+],
+```
+
+A typo like `'Molecule'` stops the site with _Did you mean "Molecules"?_
+
+## 4. Check it
+
+<Steps>
+  <Step title="Look at it in both themes and both directions">
+    The toolbar above every example has the switches.
+  </Step>
+  <Step title="Use it in a page">If it doesn't fit anywhere yet, maybe it isn't needed yet.</Step>
+  <Step title="Run the checks">
+    `pnpm typecheck`, then `showdeck test`, which renders every example and runs axe.
+  </Step>
+</Steps>
+
+## Rules of thumb
+
+- **No raw values.** If you typed a hex color or a pixel size, there's probably a token for it.
+- **Logical CSS only.** `padding-inline`, not `padding-left`.
+- **Smaller wins.** If you're unsure between two stages, pick the smaller one.

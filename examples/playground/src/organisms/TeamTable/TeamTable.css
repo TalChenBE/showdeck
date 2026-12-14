@@ -1,0 +1,39 @@
+.vl-team-table {
+  overflow-x: auto;
+  border: 1px solid var(--vl-color-border);
+  border-radius: var(--vl-radius-lg);
+  background: var(--vl-color-surface-raised);
+}
+.vl-team-table table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--vl-text-sm);
+}
+.vl-team-table caption {
+  padding: var(--vl-space-4);
+  padding-block-end: var(--vl-space-2);
+  font-weight: var(--vl-weight-semibold);
+  text-align: start;
+}
+.vl-team-table th {
+  padding-block: var(--vl-space-2);
+  padding-inline: var(--vl-space-4);
+  border-block-end: 1px solid var(--vl-color-border);
+  color: var(--vl-color-text-subtle);
+  font-size: var(--vl-text-xs);
+  font-weight: var(--vl-weight-semibold);
+  letter-spacing: 0.04em;
+  text-align: start;
+  text-transform: uppercase;
+}
+.vl-team-table td {
+  padding-block: var(--vl-space-3);
+  padding-inline: var(--vl-space-4);
+  border-block-end: 1px solid var(--vl-color-border);
+}
+.vl-team-table tr:last-child td {
+  border-block-end: 0;
+}
+.vl-team-table tbody tr:hover {
+  background: var(--vl-color-surface);
+}

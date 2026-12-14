@@ -1,0 +1,50 @@
+.vl-alert {
+  --vl-alert-fg: var(--vl-color-info);
+  --vl-alert-bg: var(--vl-color-info-soft);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--vl-space-3);
+  padding: var(--vl-space-4);
+  border: 1px solid color-mix(in srgb, var(--vl-alert-fg) 25%, transparent);
+  border-radius: var(--vl-radius-lg);
+  background: var(--vl-alert-bg);
+  color: var(--vl-color-text);
+  font-size: var(--vl-text-sm);
+}
+.vl-alert--success {
+  --vl-alert-fg: var(--vl-color-success);
+  --vl-alert-bg: var(--vl-color-success-soft);
+}
+.vl-alert--warning {
+  --vl-alert-fg: var(--vl-color-warning);
+  --vl-alert-bg: var(--vl-color-warning-soft);
+}
+.vl-alert--danger {
+  --vl-alert-fg: var(--vl-color-danger);
+  --vl-alert-bg: var(--vl-color-danger-soft);
+}
+.vl-alert__icon {
+  display: grid;
+  padding-block-start: 0.0625rem;
+  color: var(--vl-alert-fg);
+}
+.vl-alert__body {
+  display: grid;
+  flex: 1;
+  gap: var(--vl-space-1);
+}
+.vl-alert__title {
+  margin: 0;
+  font-weight: var(--vl-weight-semibold);
+}
+.vl-alert__text {
+  color: var(--vl-color-text-muted);
+}
+.vl-alert__action {
+  margin-block-start: var(--vl-space-2);
+}
+.vl-alert > .vl-button {
+  margin-block: calc(var(--vl-space-1) * -1);
+  margin-inline-end: calc(var(--vl-space-2) * -1);
+  color: var(--vl-color-text-muted);
+}
