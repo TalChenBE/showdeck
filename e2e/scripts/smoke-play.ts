@@ -21,8 +21,13 @@ function start(command: string): Promise<{ url: string; stop: () => void }> {
   });
   const stop = () => {
     if (child.pid === undefined) return;
-    if (windows) execSync(`taskkill /pid ${String(child.pid)} /T /F`, { stdio: 'ignore' });
-    else process.kill(-child.pid, 'SIGTERM');
+    try {
+      if (windows) execSync(`taskkill /pid ${String(child.pid)} /T /F`, { stdio: 'ignore' });
+      else process.kill(-child.pid, 'SIGTERM');
+    } catch {
+      // Already gone, or part of the tree exited while taskkill walked it. Either way it's
+      // stopped: a failed cleanup must not fail a check that passed.
+    }
   };
   return new Promise((ok, fail) => {
     let output = '';
