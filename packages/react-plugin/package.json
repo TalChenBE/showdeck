@@ -1,6 +1,6 @@
 {
   "name": "@showdeck/react-plugin",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "description": "Showdeck framework plugin for React 18.2+ and 19 decks (.decks.tsx).",
   "repository": {
     "type": "git",

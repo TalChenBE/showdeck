@@ -1,0 +1,21 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
+  "baseBranch": "main",
+  "access": "public",
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "fixed": [
+    [
+      "@showdeck/app",
+      "@showdeck/core",
+      "create-showdeck",
+      "@showdeck/html-plugin",
+      "@showdeck/live",
+      "@showdeck/react-plugin",
+      "showdeck",
+      "@showdeck/vite-plugin"
+    ]
+  ],
+  "updateInternalDependencies": "patch",
+  "ignore": []
+}

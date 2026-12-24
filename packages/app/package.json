@@ -1,6 +1,6 @@
 {
   "name": "@showdeck/app",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "description": "The site shell (prebuilt, with its own React) and the preview document.",
   "repository": {
     "type": "git",

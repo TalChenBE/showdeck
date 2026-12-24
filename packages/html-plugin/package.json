@@ -1,6 +1,6 @@
 {
   "name": "@showdeck/html-plugin",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "description": "Showdeck framework plugin for framework-free decks: .decks.html (markup) and .decks.ts (plain TypeScript).",
   "repository": {
     "type": "git",
