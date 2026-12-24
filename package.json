@@ -17,7 +17,7 @@
     "build:shell": "pnpm --filter @showdeck/app build",
     "play": "pnpm build:shell && pnpm --filter @valence/ui dev",
     "site": "pnpm build:shell && pnpm --filter @spark/ui dev",
-    "build": "pnpm build:shell && pnpm -r --filter './packages/*' --filter '!@showdeck/app' build",
+    "build": "pnpm build:shell && pnpm -r --filter \"./packages/*\" --filter \"!@showdeck/app\" build",
     "changeset": "changeset",
     "release": "pnpm build && changeset publish"
   },

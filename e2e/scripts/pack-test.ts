@@ -11,7 +11,15 @@
  * Run `pnpm build` first. Usage: node scripts/pack-test.ts
  */
 import { execSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium, type Page } from '@playwright/test';
@@ -38,6 +46,11 @@ const writeJson = (file: string, value: unknown) => {
 const packages = readdirSync(join(repo, 'packages')).filter(
   (dir) => readJson(join(repo, 'packages', dir, 'package.json')).private !== true,
 );
+for (const dir of packages) {
+  const built = join(repo, 'packages', dir, 'dist');
+  if (!existsSync(built))
+    throw new Error(`packages/${dir} isn't built (no dist/). Run pnpm build.`);
+}
 for (const dir of packages)
   run(`pnpm pack --pack-destination "${tarballs}"`, join(repo, 'packages', dir));
 
