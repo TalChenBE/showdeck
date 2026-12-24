@@ -2,6 +2,7 @@
   "name": "showdeck",
   "version": "0.0.0",
   "description": "Showdeck: the package users install. CLI (dev, build, preview) and defineConfig.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/TalChenBE/showdeck.git",

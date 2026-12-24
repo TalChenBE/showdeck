@@ -2,6 +2,7 @@
   "name": "@showdeck/app",
   "version": "0.0.0",
   "description": "The site shell (prebuilt, with its own React) and the preview document.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/TalChenBE/showdeck.git",

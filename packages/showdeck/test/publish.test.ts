@@ -11,6 +11,7 @@ interface PackageJson {
   name: string;
   version: string;
   private?: boolean;
+  license?: string;
   exports?: Record<string, string>;
   files?: string[];
   bin?: Record<string, string>;
@@ -28,6 +29,13 @@ const compiled = published.filter(({ dir }) => existsSync(join(dir, 'tsconfig.bu
 describe('published packages', () => {
   it('share one version', () => {
     expect(new Set(published.map(({ pkg }) => pkg.version)).size).toBe(1);
+  });
+
+  it('are MIT licensed, with the license file next to them', () => {
+    for (const { dir, pkg } of published) {
+      expect(pkg.license, pkg.name).toBe('MIT');
+      expect(existsSync(join(dir, 'LICENSE')), pkg.name).toBe(true);
+    }
   });
 
   it('are public and list their files', () => {

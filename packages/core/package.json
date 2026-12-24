@@ -2,6 +2,7 @@
   "name": "@showdeck/core",
   "version": "0.0.0",
   "description": "Showdeck public types, config schema and pure helpers.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/TalChenBE/showdeck.git",

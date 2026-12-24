@@ -85,3 +85,7 @@ one version.
 The Pages workflow builds Showdeck's own site (`examples/site`) and the Valence playground
 (`examples/playground`, under `/playground/`) on every push to `main`, and publishes them to
 GitHub Pages.
+
+## License
+
+[MIT](LICENSE)

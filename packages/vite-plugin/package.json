@@ -2,6 +2,7 @@
   "name": "@showdeck/vite-plugin",
   "version": "0.0.0",
   "description": "Discovery, virtual modules, MDX and metadata extraction.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/TalChenBE/showdeck.git",
