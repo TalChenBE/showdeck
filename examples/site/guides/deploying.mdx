@@ -34,8 +34,10 @@ jobs:
       - uses: actions/deploy-pages@v4
 ```
 
-Deep links work: the build writes a `404.html` that GitHub Pages serves for unknown paths, and
-the site routes from there.
+Deep links work: the build writes an `index.html` for every page (`button/index.html` answers
+`/my-repo/ds/button/`), plus a `404.html` for any other path. Because every page has its own file,
+several Showdeck sites can share one Pages site: build the second with
+`--base /my-repo/playground/` and copy its `dist/` into the first one's `playground/` folder.
 
   </Tab>
   <Tab label="Netlify, Vercel, S3">

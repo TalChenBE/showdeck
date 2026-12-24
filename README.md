@@ -13,10 +13,11 @@ See `PLAN.md` for the implementation plan and the decisions taken on top of the 
 | 0     | Workspace, tooling, fixture library, config schema | done   |
 | 1     | Discovery, previews, dev mode, docs pages          | done   |
 | 1.5   | Framework plugins, prebuilt shell                  | done   |
-| 2     | Controls and API tables                            |        |
-| 3     | Live editing                                       |        |
-| 4     | Product layer, search, production build            |        |
-| 5     | `create-showdeck`, adapter guide                   |        |
+| 2     | Controls and API tables                            | done   |
+| 3     | Live editing                                       | done   |
+| 4     | Product layer, search, production build            | done   |
+| 5     | `create-showdeck`, adapter guide                   | done   |
+| 6     | npm packages, releases, docs on GitHub Pages       | done   |
 
 ## Layout
 
@@ -56,4 +57,31 @@ pnpm e2e         # builds the shell, then playwright
 Packages are consumed from source (`exports` point at `src/*.ts`), with one exception: the shell
 is prebuilt with its own React (`pnpm build:shell`, or `pnpm --filter @showdeck/app dev` to
 rebuild on change). `pnpm test` and `pnpm e2e` build it first; to run a fixture's `showdeck dev`
-by hand, run `pnpm build:shell` once. Publishable builds come with packaging in Phase 5.
+by hand, run `pnpm build:shell` once.
+
+## Publishing
+
+npm users get compiled packages. `pnpm build` builds the shell, then each published package into
+its `dist/` (JavaScript and `.d.ts`); `publishConfig.exports` points npm at `dist/`, while the
+repo keeps using `src/`. To check the packages the way users get them:
+
+```sh
+pnpm build
+cd e2e && node scripts/pack-test.ts   # packs, installs in a fresh project, opens every page
+```
+
+Releases use [Changesets](https://github.com/changesets/changesets). All published packages share
+one version.
+
+1. With your change, run `pnpm changeset`, pick the bump (patch, minor, major) and describe the
+   change for users. Commit the file it writes in `.changeset/`.
+2. When that reaches `main`, the Release workflow opens a "Version packages" pull request that
+   bumps the versions and writes the changelogs.
+3. Merging that pull request publishes to npm. The workflow needs an `NPM_TOKEN` repository
+   secret.
+
+## Docs site
+
+The Pages workflow builds Showdeck's own site (`examples/site`) and the Valence playground
+(`examples/playground`, under `/playground/`) on every push to `main`, and publishes them to
+GitHub Pages.
