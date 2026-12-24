@@ -76,3 +76,27 @@ jobs:
       - run: pnpm --filter @showdeck/e2e exec playwright install chromium
       - run: node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/smoke-play.ts
         working-directory: e2e
+      - run: pnpm build
+        if: matrix.node == '24'
+      - name: Pack test (install the tarballs in a fresh project, as npm users get them)
+        if: matrix.node == '24'
+        run: node scripts/pack-test.ts
+        working-directory: e2e
+
+  pack:
+    # The packages as npm users get them: packed, installed in a fresh project outside the repo,
+    # type-checked, and every page opened with showdeck dev and with the production build.
+    name: Pack test (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @showdeck/e2e exec playwright install --with-deps chromium
+      - run: pnpm build
+      - run: node scripts/pack-test.ts
+        working-directory: e2e

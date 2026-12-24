@@ -1,16 +1,26 @@
 {
   "name": "@showdeck/html-plugin",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Showdeck framework plugin for framework-free decks: .decks.html (markup) and .decks.ts (plain TypeScript).",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TalChenBE/showdeck.git",
+    "directory": "packages/html-plugin"
+  },
+  "homepage": "https://talchenbe.github.io/showdeck/",
+  "bugs": "https://github.com/TalChenBE/showdeck/issues",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./package.json": "./package.json",
     "./target": "./src/target.ts"
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "build": "node ../../scripts/build-package.ts"
   },
   "dependencies": {
     "@showdeck/core": "workspace:*"
@@ -22,5 +32,19 @@
     "@types/node": "^24.19.4",
     "happy-dom": "^21.0.4",
     "vite": "^8.4.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./package.json": "./package.json",
+      "./target": {
+        "types": "./dist/target.d.ts",
+        "default": "./dist/target.js"
+      }
+    }
   }
 }

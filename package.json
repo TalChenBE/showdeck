@@ -15,7 +15,8 @@
     "e2e": "pnpm build:shell && pnpm --filter @showdeck/e2e e2e",
     "build:shell": "pnpm --filter @showdeck/app build",
     "play": "pnpm build:shell && pnpm --filter @valence/ui dev",
-    "site": "pnpm build:shell && pnpm --filter @spark/ui dev"
+    "site": "pnpm build:shell && pnpm --filter @spark/ui dev",
+    "build": "pnpm build:shell && pnpm -r --filter './packages/*' --filter '!@showdeck/app' build"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

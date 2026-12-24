@@ -4,6 +4,7 @@
  *
  * This file runs in Node (the config). The renderer runs in the preview document.
  */
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import viteReact from '@vitejs/plugin-react';
 import { SHELL_QUERY, type ShowdeckPlugin } from '@showdeck/core';
@@ -12,6 +13,15 @@ import { extractReactApis } from './docgen.ts';
 
 export type { ReactDeckModule } from './types.ts';
 export { extractReactApis } from './docgen.ts';
+
+/**
+ * A module next to this one, for the preview document: the compiled `.js` in the published
+ * package (dist/), the TypeScript source in this repo (src/).
+ */
+function sibling(file: string): string {
+  const js = fileURLToPath(new URL(file.replace(/\.tsx?$/, '.js'), import.meta.url));
+  return existsSync(js) ? js : fileURLToPath(new URL(file, import.meta.url));
+}
 
 export function react(): ShowdeckPlugin {
   return {
@@ -23,8 +33,8 @@ export function react(): ShowdeckPlugin {
         label: 'React',
         language: 'tsx',
         snippet: 'jsx',
-        renderer: fileURLToPath(new URL('./renderer.tsx', import.meta.url)),
-        live: fileURLToPath(new URL('./live.ts', import.meta.url)),
+        renderer: sibling('./renderer.tsx'),
+        live: sibling('./live.ts'),
       },
     ],
     vite: () => [
