@@ -19,20 +19,32 @@ export interface JsxBlock {
 }
 
 /**
- * Self-closing JSX elements with one of the given names, outside code fences. Attribute values
+ * Self-closing JSX elements with one of the given names, outside code (fences and `inline`
+ * spans: a guide that quotes a block shows it, it doesn't use it). Attribute values
  * may be strings or `{expressions}` with nested braces and strings.
  */
 export function findBlocks(mdx: string, names: readonly string[]): JsxBlock[] {
   const blocks: JsxBlock[] = [];
-  const fences = fenceRanges(mdx);
+  const code = codeRanges(mdx);
   const pattern = new RegExp(`<(${names.join('|')})(?=[\\s/>])`, 'g');
   for (const match of mdx.matchAll(pattern)) {
     const start = match.index;
-    if (fences.some(([a, b]) => start >= a && start < b)) continue;
+    if (code.some(([a, b]) => start >= a && start < b)) continue;
     const parsed = parseAttrs(mdx, start + match[0].length);
     if (parsed) blocks.push({ name: match[1] ?? '', start, end: parsed.end, attrs: parsed.attrs });
   }
   return blocks;
+}
+
+/** Code fences, plus inline code spans outside them. */
+function codeRanges(text: string): [number, number][] {
+  const fences = fenceRanges(text);
+  const spans: [number, number][] = [];
+  for (const m of text.matchAll(/(`+)(?:(?!\1)[^\n])+?\1/g)) {
+    if (!fences.some(([a, b]) => m.index >= a && m.index < b))
+      spans.push([m.index, m.index + m[0].length]);
+  }
+  return [...fences, ...spans];
 }
 
 function fenceRanges(text: string): [number, number][] {

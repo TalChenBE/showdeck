@@ -43,6 +43,17 @@ describe('findBlocks', () => {
     });
   });
 
+  it('skips blocks quoted in inline code, like a table that documents them', () => {
+    const mdx = [
+      '| In the docs page              | In the Markdown |',
+      '| `<TokenTable tokens={...} />` | A table         |',
+      'Use ``<ColorPalette colors={x} />`` for colors.',
+      '<TokenTable tokens={real} />',
+    ].join('\n');
+    const blocks = findBlocks(mdx, ['TokenTable', 'ColorPalette']);
+    expect(blocks.map((b) => b.attrs.tokens?.value)).toEqual(['real']);
+  });
+
   it('finds top-level imports, not those in code fences', () => {
     const mdx = "import { a } from '../a.ts';\n\n```ts\nimport { b } from 'b';\n```\n";
     expect(mdxImports(mdx)).toEqual(["import { a } from '../a.ts';"]);
