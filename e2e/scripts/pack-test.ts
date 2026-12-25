@@ -26,6 +26,8 @@ import { chromium, type Page } from '@playwright/test';
 import { serve } from './serve.ts';
 
 const repo = resolve(import.meta.dirname, '../..');
+// Not realpath'd on purpose: on Windows runners tmpdir() is an 8.3 short path (RUNNER~1), which
+// Showdeck has to handle like any other path.
 const work = mkdtempSync(join(tmpdir(), 'showdeck-pack-'));
 const tarballs = join(work, 'tarballs');
 const project = join(work, 'acme-ui');

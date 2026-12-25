@@ -1,3 +1,4 @@
+import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { cac } from 'cac';
 import { build, createServer, preview, type InlineConfig } from 'vite';
@@ -15,8 +16,17 @@ interface CommonOptions {
   base?: string;
 }
 
+/**
+ * The project folder, by its real path. On Windows a folder can have a short 8.3 name too
+ * (`C:\Users\RUNNER~1`); Node resolves modules by the long one, so a root given by the short name
+ * would put Showdeck's own files "outside" the project for Vite.
+ */
+function projectRoot(dir: string | undefined): string {
+  return realpathSync.native(resolve(dir ?? process.cwd()));
+}
+
 function viteConfig(options: CommonOptions, extra: InlineConfig = {}): InlineConfig {
-  const root = resolve(options.root ?? process.cwd());
+  const root = projectRoot(options.root);
   return {
     root,
     configFile: false,
@@ -111,7 +121,7 @@ cli
 cli
   .command('tsconfig', 'Write .showdeck/tsconfig.decks.json, which typechecks every deck')
   .action(async (options: CommonOptions) => {
-    const root = resolve(options.root ?? process.cwd());
+    const root = projectRoot(options.root);
     const { config } = await loadShowdeckConfig(root, options.config);
     const { files } = await buildManifest(config, { includeDrafts: true });
     const out = writeDecksTsconfig(config.root, files.variants.values());
@@ -136,7 +146,7 @@ cli
       const a11y = options.a11y === 'off' ? false : (options.a11y as Impact);
       if (a11y !== false && !IMPACTS.includes(a11y))
         fail(`--a11y must be one of ${IMPACTS.join(', ')} or off`);
-      const root = resolve(options.root ?? process.cwd());
+      const root = projectRoot(options.root);
       const { config } = await loadShowdeckConfig(root, options.config);
       const { manifest } = await buildManifest(config, { includeDrafts: false });
       const targets = testTargets(manifest, config);
