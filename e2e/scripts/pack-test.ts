@@ -118,22 +118,46 @@ async function checkSite(page: Page, base: string): Promise<void> {
     if (m.type() === 'error') errors.push(m.text());
   });
   page.on('pageerror', (e) => errors.push(String(e)));
+  // What the browser saw, for when a page doesn't load: failed requests and error responses.
+  const network: string[] = [];
+  page.on('requestfailed', (r) =>
+    network.push(`failed ${r.url()}: ${r.failure()?.errorText ?? ''}`),
+  );
+  page.on('response', (r) => {
+    if (r.status() >= 400) network.push(`${String(r.status())} ${r.url()}`);
+  });
   // llms.txt lists every page: a quick way to find them all.
   const llms = await (await fetch(`${base}/llms.txt`)).text();
   const paths = ['/', ...[...llms.matchAll(/\]\(([^)]+)\.md\)/g)].map((m) => `/${m[1] ?? ''}`)];
   if (paths.length < 2) throw new Error(`llms.txt lists no pages:\n${llms}`);
   for (const path of paths) {
-    await page.goto(base + path);
-    const h1 = await page.getByRole('heading', { level: 1 }).innerText({ timeout: 60_000 });
-    // Component pages show their examples: wait for the first one before counting.
-    if (path !== '/') await page.locator('iframe').first().waitFor({ state: 'attached' });
-    const frames = await page.locator('iframe').count();
-    for (let i = 0; i < frames; i++) {
-      await page.locator('iframe').nth(i).contentFrame().locator('body *').first().waitFor({
-        timeout: 60_000,
-      });
+    try {
+      await page.goto(base + path);
+      const h1 = await page.getByRole('heading', { level: 1 }).innerText({ timeout: 60_000 });
+      // Component pages show their examples: wait for the first one before counting.
+      if (path !== '/') await page.locator('iframe').first().waitFor({ state: 'attached' });
+      const frames = await page.locator('iframe').count();
+      for (let i = 0; i < frames; i++) {
+        await page.locator('iframe').nth(i).contentFrame().locator('body *').first().waitFor({
+          timeout: 60_000,
+        });
+      }
+      console.log(`  ${path}: "${h1}", ${String(frames)} previews rendered`);
+    } catch (e) {
+      const body = await page
+        .locator('body')
+        .innerText()
+        .catch(() => '');
+      throw new Error(
+        [
+          `${path}: ${e instanceof Error ? e.message : String(e)}`,
+          `Console errors:\n${errors.join('\n') || '(none)'}`,
+          `Network:\n${network.join('\n') || '(nothing failed)'}`,
+          `Page text:\n${body.slice(0, 500) || '(empty)'}`,
+        ].join('\n\n'),
+        { cause: e },
+      );
     }
-    console.log(`  ${path}: "${h1}", ${String(frames)} previews rendered`);
   }
   if (errors.length > 0) throw new Error(`Console errors:\n${errors.join('\n')}`);
 }
