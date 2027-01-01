@@ -16,6 +16,7 @@ interface PackageJson {
   files?: string[];
   bin?: Record<string, string>;
   publishConfig?: { access?: string; exports?: Record<string, unknown> };
+  repository?: { type?: string; url?: string; directory?: string };
 }
 
 const root = resolve(import.meta.dirname, '../../..');
@@ -35,6 +36,16 @@ describe('published packages', () => {
     for (const { dir, pkg } of published) {
       expect(pkg.license, pkg.name).toBe('MIT');
       expect(existsSync(join(dir, 'LICENSE')), pkg.name).toBe(true);
+    }
+  });
+
+  it('name this repository, which trusted publishing and provenance check', () => {
+    for (const { dir, pkg } of published) {
+      expect(pkg.repository, pkg.name).toEqual({
+        type: 'git',
+        url: 'git+https://github.com/TalChenBE/showdeck.git',
+        directory: `packages/${dir.split(/[/\\]/).pop() ?? ''}`,
+      });
     }
   });
 
