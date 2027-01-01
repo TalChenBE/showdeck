@@ -89,6 +89,8 @@ function withBase(config: ResolvedConfig, base: string | undefined): ResolvedCon
   return { ...config, base: b };
 }
 
+/** kB. Above the shell's largest chunk, so only the user's own big chunks warn. */
+const SHELL_CHUNK_LIMIT_KB = 1024;
 const SHELL_URL = '/@showdeck/shell';
 const SHELL_CSS_URL = '/@showdeck/shell.css';
 /** Deck suffixes whose files are JavaScript, scanned by the dependency optimizer. */
@@ -308,6 +310,8 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
         },
         build: {
           rolldownOptions: { input: { index: htmlEntry('index'), preview: htmlEntry('preview') } },
+          // The prebuilt shell is one ~520 kB chunk by design: don't warn about it on every build.
+          chunkSizeWarningLimit: user.build?.chunkSizeWarningLimit ?? SHELL_CHUNK_LIMIT_KB,
         },
       };
     },

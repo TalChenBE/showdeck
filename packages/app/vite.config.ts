@@ -69,7 +69,8 @@ export default defineConfig({
   build: {
     outDir: 'dist/shell',
     emptyOutDir: true,
-    sourcemap: true,
+    // No source maps: they would be 4 MB of the package, and the shell is not user code.
+    sourcemap: false,
     minify: true,
     lib: {
       entry: {
