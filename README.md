@@ -14,14 +14,16 @@ live previews, playgrounds, framework tabs and guides. **No stories to maintain.
 [![License: MIT](https://img.shields.io/badge/license-MIT-7c3aed)](LICENSE)
 ![Vite 8](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
 
-[**Docs**](https://talchenbe.github.io/showdeck/) ·
+🌐 **[talchenbe.github.io/showdeck](https://talchenbe.github.io/showdeck/)**
+
+[**Website**](https://talchenbe.github.io/showdeck/) ·
 [**Quick start**](https://talchenbe.github.io/showdeck/pages/getting-started) ·
 [**Live demo**](https://talchenbe.github.io/showdeck/playground/) ·
 [**npm**](https://www.npmjs.com/package/showdeck)
 
 <br />
 
-<img src=".github/assets/site-home.png" alt="The Showdeck docs site: a hero with a live button preview above the example file that renders it" width="880" />
+<a href="https://talchenbe.github.io/showdeck/"><img src=".github/assets/site-home.png" alt="The Showdeck docs site: a hero with a live button preview above the example file that renders it" width="880" /></a>
 
 </div>
 
