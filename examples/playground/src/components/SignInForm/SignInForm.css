@@ -1,0 +1,41 @@
+.vl-sign-in {
+  display: grid;
+  gap: var(--vl-space-5);
+  inline-size: 100%;
+  max-inline-size: 24rem;
+}
+.vl-sign-in__head {
+  display: grid;
+  gap: var(--vl-space-1);
+}
+.vl-sign-in__title {
+  margin: 0;
+  font-size: var(--vl-text-2xl);
+  font-weight: var(--vl-weight-bold);
+  letter-spacing: -0.02em;
+}
+.vl-sign-in__lead,
+.vl-sign-in__foot {
+  margin: 0;
+  color: var(--vl-color-text-muted);
+  font-size: var(--vl-text-sm);
+}
+.vl-sign-in__foot {
+  text-align: center;
+}
+.vl-sign-in__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vl-space-3);
+}
+.vl-sign-in__link {
+  color: var(--vl-color-brand-text);
+  font-size: var(--vl-text-sm);
+  font-weight: var(--vl-weight-medium);
+  text-decoration: none;
+}
+.vl-sign-in__link:hover {
+  text-decoration: underline;
+}

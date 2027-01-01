@@ -1,0 +1,43 @@
+.vl-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vl-space-3);
+  font-size: var(--vl-text-sm);
+  cursor: pointer;
+}
+.vl-switch--disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.vl-switch__track {
+  position: relative;
+  flex: none;
+  inline-size: 2.5rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--vl-radius-full);
+  background: var(--vl-color-border-strong);
+  cursor: inherit;
+  transition: background var(--vl-duration-normal) var(--vl-ease-out);
+}
+.vl-switch__track[aria-checked='true'] {
+  background: var(--vl-color-brand);
+}
+.vl-switch__thumb {
+  position: absolute;
+  inset-block-start: 0.1875rem;
+  inset-inline-start: 0.1875rem;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--vl-shadow-sm);
+  transition: translate var(--vl-duration-normal) var(--vl-ease-spring);
+}
+.vl-switch__track[aria-checked='true'] .vl-switch__thumb {
+  translate: 1rem 0;
+}
+:where([dir='rtl']) .vl-switch__track[aria-checked='true'] .vl-switch__thumb {
+  translate: -1rem 0;
+}

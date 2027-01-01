@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Development: runs the TypeScript source directly. Node 22.18+ strips types by itself; Node
-// 22.12-22.17 can with --experimental-strip-types, so the CLI restarts itself with that flag.
-// A compiled entry replaces this when the package is published.
+// Published: runs the compiled dist/. In this repo (src/ is there): runs the TypeScript source.
+// Node 22.18+ strips types by itself; Node 22.12-22.17 can with --experimental-strip-types, so
+// the CLI restarts itself with that flag.
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const [major = 0, minor = 0] = process.versions.node.split('.').map(Number);
@@ -11,7 +12,9 @@ if (major < 22 || (major === 22 && minor < 12)) {
   process.exit(1);
 }
 
-if (process.features.typescript) {
+if (!existsSync(fileURLToPath(new URL('../src/cli.ts', import.meta.url)))) {
+  await import('../dist/cli.js');
+} else if (process.features.typescript) {
   await import('../src/cli.ts');
 } else {
   const flags = ['--experimental-strip-types', '--disable-warning=ExperimentalWarning'];

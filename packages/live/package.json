@@ -1,8 +1,15 @@
 {
   "name": "@showdeck/live",
   "version": "0.0.0",
-  "private": true,
   "description": "Live editing: the CodeMirror editor, the runner runtime (sucrase, es-module-lexer) and share links.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TalChenBE/showdeck.git",
+    "directory": "packages/live"
+  },
+  "homepage": "https://talchenbe.github.io/showdeck/",
+  "bugs": "https://github.com/TalChenBE/showdeck/issues",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -12,8 +19,12 @@
     "./highlight": "./src/highlight.ts",
     "./package.json": "./package.json"
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "build": "node ../../scripts/build-package.ts"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
@@ -31,5 +42,31 @@
   },
   "devDependencies": {
     "happy-dom": "^21.0.4"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./runtime": {
+        "types": "./dist/runtime.d.ts",
+        "default": "./dist/runtime.js"
+      },
+      "./editor": {
+        "types": "./dist/editor.d.ts",
+        "default": "./dist/editor.js"
+      },
+      "./share": {
+        "types": "./dist/share.d.ts",
+        "default": "./dist/share.js"
+      },
+      "./highlight": {
+        "types": "./dist/highlight.d.ts",
+        "default": "./dist/highlight.js"
+      },
+      "./package.json": "./package.json"
+    }
   }
 }

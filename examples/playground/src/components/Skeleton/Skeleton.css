@@ -1,0 +1,51 @@
+.vl-skeleton {
+  display: grid;
+  place-items: center;
+  border-radius: var(--vl-radius-md);
+  background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--vl-color-bg) 60%, transparent) 50%,
+      transparent 100%
+    )
+    0 0 / 200% 100% var(--vl-color-surface-sunken);
+  animation: vl-shimmer 1.6s linear infinite;
+}
+.vl-skeleton-lines {
+  display: grid;
+  gap: var(--vl-space-2);
+  inline-size: 100%;
+}
+.vl-skeleton--text {
+  block-size: 0.75rem;
+  border-radius: var(--vl-radius-sm);
+}
+.vl-skeleton--text:last-child:not(:first-child) {
+  inline-size: 60%;
+}
+.vl-skeleton--box {
+  inline-size: 100%;
+  block-size: 6rem;
+}
+.vl-skeleton--circle {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 50%;
+}
+.vl-skeleton__label {
+  color: var(--vl-color-text-subtle);
+  font-family: var(--vl-font-mono);
+  font-size: var(--vl-text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+@keyframes vl-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vl-skeleton {
+    animation: none;
+  }
+}

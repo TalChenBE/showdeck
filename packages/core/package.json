@@ -1,16 +1,27 @@
 {
   "name": "@showdeck/core",
   "version": "0.0.0",
-  "private": true,
   "description": "Showdeck public types, config schema and pure helpers.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TalChenBE/showdeck.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://talchenbe.github.io/showdeck/",
+  "bugs": "https://github.com/TalChenBE/showdeck/issues",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./runtime": "./src/runtime.ts",
     "./package.json": "./package.json"
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "build": "node ../../scripts/build-package.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"
@@ -31,5 +42,19 @@
     "@types/react": "^19.3.3",
     "happy-dom": "^21.0.4",
     "vite": "^8.4.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./runtime": {
+        "types": "./dist/runtime.d.ts",
+        "default": "./dist/runtime.js"
+      },
+      "./package.json": "./package.json"
+    }
   }
 }

@@ -1,35 +1,43 @@
 import type { ReactNode } from 'react';
+import { Button } from '../Button/Button';
+import { Icon, type IconName } from '../Icon/Icon';
 import './Alert.css';
 
 export interface AlertProps {
-  /** Color, by meaning. Danger and warning are announced right away by screen readers. */
+  /** Color and icon, by meaning. Danger and warning are announced right away. */
   tone?: 'info' | 'success' | 'warning' | 'danger';
-  /** Bold first line. */
+  /** What happened, in a few words. */
   title: string;
-  /** More detail under the title. */
+  /** What to do next. */
   children?: ReactNode;
+  /** An action, e.g. a Button. */
+  action?: ReactNode;
   /** Shows a close button and is called when it is pressed. */
   onDismiss?: () => void;
 }
 
-/** A message about the page or a task, shown inline. */
-export function Alert({ tone = 'info', title, children, onDismiss }: AlertProps) {
+const ICONS: Record<NonNullable<AlertProps['tone']>, IconName> = {
+  info: 'info',
+  success: 'check',
+  warning: 'warning',
+  danger: 'warning',
+};
+
+/** Icon + text + Button: a message about the page or a task, shown inline. */
+export function Alert({ tone = 'info', title, children, action, onDismiss }: AlertProps) {
   const urgent = tone === 'danger' || tone === 'warning';
   return (
-    <div className={`acme-alert acme-alert--${tone}`} role={urgent ? 'alert' : 'status'}>
-      <div className="acme-alert__body">
-        <p className="acme-alert__title">{title}</p>
-        {children !== undefined && <p className="acme-alert__text">{children}</p>}
+    <div className={`vl-alert vl-alert--${tone}`} role={urgent ? 'alert' : 'status'}>
+      <span className="vl-alert__icon">
+        <Icon name={ICONS[tone]} size={20} />
+      </span>
+      <div className="vl-alert__body">
+        <p className="vl-alert__title">{title}</p>
+        {children !== undefined && <div className="vl-alert__text">{children}</div>}
+        {action && <div className="vl-alert__action">{action}</div>}
       </div>
       {onDismiss && (
-        <button
-          type="button"
-          className="acme-alert__close"
-          aria-label="Dismiss"
-          onClick={onDismiss}
-        >
-          ×
-        </button>
+        <Button variant="ghost" size="sm" icon="x" aria-label="Dismiss" onClick={onDismiss} />
       )}
     </div>
   );

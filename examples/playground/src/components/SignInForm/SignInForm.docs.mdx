@@ -1,0 +1,38 @@
+---
+title: Sign-in form
+category: Organisms
+status: stable
+summary: Form fields + Switch + Button + Alert. A complete sign-in, with its own checks.
+tags: [form, login, auth, authentication]
+---
+
+<Hero id="basic" />
+
+## An organism
+
+<FeatureGrid>
+  <Feature title="2 × Form field">Email and password, each with its label, hint and error.</Feature>
+  <Feature title="Switch + Button">"Remember me", and the one primary action.</Feature>
+  <Feature title="Alert">Shows what the server said when sign-in fails.</Feature>
+</FeatureGrid>
+
+The organism owns its behavior: it checks the fields, shows the errors in the right
+[Form field](form-field), and calls `onSubmit` only with values that make sense. The page only
+has to talk to the server.
+
+<Example id="server-error" />
+
+## Do and don't
+
+<DoDont>
+  <Do example="server-error">Keep the server's message vague: "Wrong email or password".</Do>
+  <Dont>Don't say which one was wrong. It tells attackers which emails have accounts.</Dont>
+</DoDont>
+
+<Playground id="playground" />
+
+## Developers
+
+<Usage />
+
+<PropsTable />

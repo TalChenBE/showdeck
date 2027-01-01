@@ -1,15 +1,26 @@
 {
   "name": "@showdeck/react-plugin",
   "version": "0.0.0",
-  "private": true,
   "description": "Showdeck framework plugin for React 18.2+ and 19 decks (.decks.tsx).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TalChenBE/showdeck.git",
+    "directory": "packages/react-plugin"
+  },
+  "homepage": "https://talchenbe.github.io/showdeck/",
+  "bugs": "https://github.com/TalChenBE/showdeck/issues",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./package.json": "./package.json"
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "build": "node ../../scripts/build-package.ts"
   },
   "dependencies": {
     "@showdeck/core": "workspace:*",
@@ -30,5 +41,15 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "vite": "^8.4.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    }
   }
 }

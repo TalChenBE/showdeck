@@ -1,0 +1,30 @@
+---
+title: Team table
+category: Organisms
+status: beta
+summary: Persona + Badge + Switch, row by row. Who is on the team and what they can do.
+tags: [table, members, users, permissions]
+---
+
+<Hero id="basic" />
+
+## An organism
+
+Each row repeats the same three parts: a [Persona](persona) (molecule), a role [Badge](badge) and
+an access [Switch](switch) (atoms). The organism adds what the parts can't: a real `<table>` with
+a caption and column headers, so screen readers can move cell by cell.
+
+## Do and don't
+
+<DoDont>
+  <Do example="basic">
+    Disable what can't change, like the owner's access, rather than hiding it.
+  </Do>
+  <Dont>Don't put more than one action per row in a switch. Use a menu.</Dont>
+</DoDont>
+
+## Developers
+
+<Usage />
+
+<PropsTable />

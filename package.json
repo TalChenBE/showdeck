@@ -1,6 +1,7 @@
 {
   "name": "showdeck-monorepo",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.28.0",
   "engines": {
@@ -14,10 +15,14 @@
     "test:watch": "vitest",
     "e2e": "pnpm build:shell && pnpm --filter @showdeck/e2e e2e",
     "build:shell": "pnpm --filter @showdeck/app build",
-    "play": "pnpm build:shell && pnpm --filter @acme/ui dev",
-    "site": "pnpm build:shell && pnpm --filter @spark/ui dev"
+    "play": "pnpm build:shell && pnpm --filter @valence/ui dev",
+    "site": "pnpm build:shell && pnpm --filter @spark/ui dev",
+    "build": "pnpm build:shell && pnpm -r --filter \"./packages/*\" --filter \"!@showdeck/app\" build",
+    "changeset": "changeset",
+    "release": "pnpm build && changeset publish"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.2.0",
     "@eslint/js": "^9.39.5",
     "@types/node": "^24.0.0",
     "eslint": "^9.39.5",

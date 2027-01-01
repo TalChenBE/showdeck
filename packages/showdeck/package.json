@@ -1,28 +1,40 @@
 {
   "name": "showdeck",
   "version": "0.0.0",
-  "private": true,
   "description": "Showdeck: the package users install. CLI (dev, build, preview) and defineConfig.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TalChenBE/showdeck.git",
+    "directory": "packages/showdeck"
+  },
+  "homepage": "https://talchenbe.github.io/showdeck/",
+  "bugs": "https://github.com/TalChenBE/showdeck/issues",
   "type": "module",
+  "bin": {
+    "showdeck": "./bin/showdeck.js"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./plugin": "./src/plugin.ts",
     "./runtime": "./src/runtime.ts"
   },
+  "files": [
+    "dist",
+    "bin"
+  ],
   "scripts": {
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "build": "node ../../scripts/build-package.ts"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   },
   "dependencies": {
     "@showdeck/core": "workspace:*",
     "@showdeck/vite-plugin": "workspace:*",
     "cac": "^7.1.1",
     "vite": "^8.4.1"
-  },
-  "bin": {
-    "showdeck": "./bin/showdeck.js"
-  },
-  "engines": {
-    "node": ">=22.12.0"
   },
   "peerDependencies": {
     "axe-core": "^4.10.0",
@@ -39,5 +51,22 @@
   "devDependencies": {
     "axe-core": "^4.14.1",
     "playwright": "1.63.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./plugin": {
+        "types": "./dist/plugin.d.ts",
+        "default": "./dist/plugin.js"
+      },
+      "./runtime": {
+        "types": "./dist/runtime.d.ts",
+        "default": "./dist/runtime.js"
+      }
+    }
   }
 }

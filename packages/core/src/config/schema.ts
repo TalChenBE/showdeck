@@ -92,6 +92,11 @@ export const productSchema = z.strictObject({
     },
   ),
   metadata: metadataSchema.optional(),
+  categories: z
+    .array(nonEmpty('category'), {
+      error: "categories must be a list of names, e.g. ['Atoms', 'Molecules', 'Organisms']",
+    })
+    .optional(),
 });
 
 const moduleName = nonEmpty('module name');

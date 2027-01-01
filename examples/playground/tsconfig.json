@@ -3,13 +3,9 @@
   "compilerOptions": {
     "types": []
   },
-  "include": ["src", "showdeck", "showdeck.config.ts"],
+  "include": ["src", "docs", "showdeck", "showdeck.config.ts"],
   // TypeScript skips `X.tsx` while expanding `include` when `X.ts` sits next to it, which is what
   // an example's React and TS versions look like. `pnpm typecheck` lists every deck itself;
   // ESLint needs them listed here.
-  "files": [
-    "src/components/Rating/decks/Basic.decks.tsx",
-    "src/components/Rating/decks/ReadOnly.decks.tsx",
-    "src/components/Rating/decks/Playground.decks.tsx"
-  ]
+  "files": ["src/components/Rating/decks/Basic.decks.tsx"]
 }

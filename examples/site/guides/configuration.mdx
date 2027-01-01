@@ -63,13 +63,34 @@ name and a hint ("unknown option `plugin`. Did you mean `plugins`?").
 A **product** is a group of components with its own page: one per package in a monorepo, or just
 one. A product with `package` gets install and import snippets on its pages.
 
-| Option     | What it does                                                         |
-| ---------- | -------------------------------------------------------------------- |
-| `id`       | Used in addresses: `/spark/button`.                                  |
-| `name`     | Shown in the sidebar and on the home page.                           |
-| `content`  | Globs of folders to search for decks and docs pages.                 |
-| `package`  | The npm package, for `<Usage />`.                                    |
-| `metadata` | `tsconfig` (for React props) and `cem` (a Custom Elements Manifest). |
+| Option       | What it does                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------ |
+| `id`         | Used in addresses: `/spark/button`.                                                        |
+| `name`       | Shown in the sidebar and on the home page.                                                 |
+| `content`    | Globs of folders to search for decks and docs pages.                                       |
+| `package`    | The npm package, for `<Usage />`.                                                          |
+| `metadata`   | `tsconfig` (for React props) and `cem` (a Custom Elements Manifest).                       |
+| `categories` | Groups the components in the sidebar by the `category` of their docs pages, in this order. |
+
+### Grouping components
+
+Give each docs page a `category`, then list the categories in the order you want:
+
+```ts
+products: [
+  {
+    id: 'ds',
+    name: 'Design System',
+    content: 'src/**',
+    categories: ['Foundations', 'Atoms', 'Molecules', 'Organisms', 'Templates', 'Pages'],
+  },
+],
+```
+
+The sidebar then shows a group per category, in that order, and previous/next links follow it.
+Categories you don't list come after, A to Z; components without one come last. A listed category
+no component uses is an error that suggests the closest one. Without `categories`, the sidebar
+lists the components A to Z.
 
 ## Plugins
 

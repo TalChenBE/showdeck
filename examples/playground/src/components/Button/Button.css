@@ -1,0 +1,102 @@
+.vl-button {
+  --vl-button-radius: var(--vl-radius-md);
+  --vl-button-bg: var(--vl-color-brand);
+  --vl-button-bg-hover: var(--vl-color-brand-hover);
+  --vl-button-fg: var(--vl-color-on-brand);
+  --vl-button-border: transparent;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-block-size: 2.5rem;
+  padding-inline: var(--vl-space-4);
+  border: 1px solid var(--vl-button-border);
+  border-radius: var(--vl-button-radius);
+  background: var(--vl-button-bg);
+  color: var(--vl-button-fg);
+  font: inherit;
+  font-size: var(--vl-text-sm);
+  font-weight: var(--vl-weight-semibold);
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background var(--vl-duration-fast) var(--vl-ease-out),
+    transform var(--vl-duration-fast) var(--vl-ease-out),
+    box-shadow var(--vl-duration-fast) var(--vl-ease-out);
+}
+.vl-button:hover:not(:disabled) {
+  background: var(--vl-button-bg-hover);
+}
+.vl-button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+.vl-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.vl-button--loading:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+.vl-button__content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vl-space-2);
+}
+.vl-button--primary {
+  box-shadow: var(--vl-shadow-sm);
+}
+.vl-button--secondary {
+  --vl-button-bg: var(--vl-color-surface-raised);
+  --vl-button-bg-hover: var(--vl-color-surface-sunken);
+  --vl-button-fg: var(--vl-color-text);
+  --vl-button-border: var(--vl-color-border-strong);
+  box-shadow: var(--vl-shadow-sm);
+}
+.vl-button--ghost {
+  --vl-button-bg: transparent;
+  --vl-button-bg-hover: var(--vl-color-brand-soft);
+  --vl-button-fg: var(--vl-color-brand-text);
+}
+.vl-button--danger {
+  --vl-button-bg: var(--vl-color-danger);
+  --vl-button-bg-hover: var(--vl-color-danger);
+  --vl-button-fg: var(--vl-color-bg);
+}
+.vl-button--danger:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+.vl-button--sm {
+  min-block-size: 2rem;
+  padding-inline: var(--vl-space-3);
+  font-size: var(--vl-text-xs);
+}
+.vl-button--lg {
+  min-block-size: 3rem;
+  padding-inline: var(--vl-space-6);
+  font-size: var(--vl-text-md);
+}
+.vl-button--icon-only {
+  aspect-ratio: 1;
+  padding-inline: 0;
+}
+.vl-button--block {
+  display: grid;
+  inline-size: 100%;
+}
+.vl-button--loading .vl-button__content {
+  visibility: hidden;
+}
+.vl-button__spinner {
+  position: absolute;
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: vl-spin 0.7s linear infinite;
+}
+@keyframes vl-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

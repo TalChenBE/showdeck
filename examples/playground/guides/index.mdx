@@ -1,0 +1,71 @@
+---
+title: Introduction
+summary: What Valence is, how it's organized, and how to start using it.
+---
+
+Valence is a design system built the **atomic** way. Small parts (atoms) combine into bigger ones
+(molecules, then organisms), organisms fill page layouts (templates), and templates with real
+content become pages. Every part sits on one set of design tokens.
+
+<Callout type="note" title="A make-believe system">
+  Valence is the Showdeck playground: a sample design system to show what a Showdeck site can be.
+  Its code is real and runs in every example, so change anything and watch the site follow.
+</Callout>
+
+## The six shelves
+
+The sidebar follows the stages of atomic design, from smallest to biggest:
+
+| Stage           | What it is                                         | In Valence                                                                                     |
+| --------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **Foundations** | Design tokens: named values for color, type, space | [Color](../valence/color), [Typography](../valence/typography)                                 |
+| **Atoms**       | The smallest parts that still mean something       | [Button](../valence/button), [Icon](../valence/icon), [Input](../valence/input)                |
+| **Molecules**   | A few atoms with one job together                  | [Form field](../valence/form-field), [Search field](../valence/search-field)                   |
+| **Organisms**   | A distinct section of an interface                 | [Header](../valence/header), [Sign-in form](../valence/sign-in-form)                           |
+| **Templates**   | A page layout, with placeholders for content       | [Auth template](../valence/auth-template), [Dashboard template](../valence/dashboard-template) |
+| **Pages**       | A template filled with real content                | [Sign-in page](../valence/sign-in-page), [Dashboard page](../valence/dashboard-page)           |
+
+New to the idea? Read [Atomic design](atomic-design) first.
+
+## Install
+
+<Steps>
+  <Step title="Add the package">
+
+```bash
+npm install @valence/ui
+```
+
+  </Step>
+  <Step title="Import it once">
+    The import writes the tokens into the page and registers the Web Components.
+
+```tsx
+import '@valence/ui';
+```
+
+  </Step>
+  <Step title="Use the parts">
+
+```tsx
+import { Button, FormField } from '@valence/ui';
+
+export function Invite() {
+  return (
+    <form>
+      <FormField label="Email" type="email" hint="We'll send the invite here." />
+      <Button type="submit" icon="mail">
+        Send invite
+      </Button>
+    </form>
+  );
+}
+```
+
+  </Step>
+</Steps>
+
+## Dark mode and right-to-left
+
+Put `data-theme="dark"` on any element and everything inside it turns dark. Put `dir="rtl"` on it
+and the layout mirrors. Try both with the toolbar above any example.

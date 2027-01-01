@@ -1,2 +1,2 @@
-/** Registers Acme UI's custom elements. Import once per page. */
-import './components/Rating/acme-rating';
+/** Registers Valence's custom elements. `import '@valence/ui'` does it for you. */
+import './components/Rating/vl-rating';

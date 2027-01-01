@@ -1,17 +1,17 @@
-/** Lets React code use Acme UI's custom elements with type checking. Ships with the library. */
+/** Lets React code use Valence's custom elements with type checking. Ships with the library. */
 import type { DetailedHTMLProps, HTMLAttributes, Ref } from 'react';
-import type { AcmeRating } from './components/Rating/acme-rating';
+import type { VlRating } from './components/Rating/vl-rating';
 
 type ElementProps<Attrs> = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & Attrs;
 
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'acme-rating': ElementProps<{
+      'vl-rating': ElementProps<{
         value?: number | undefined;
         max?: number | undefined;
         readonly?: boolean | undefined;
-        ref?: Ref<AcmeRating>;
+        ref?: Ref<VlRating>;
       }>;
     }
   }

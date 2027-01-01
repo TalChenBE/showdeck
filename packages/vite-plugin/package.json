@@ -1,14 +1,25 @@
 {
   "name": "@showdeck/vite-plugin",
   "version": "0.0.0",
-  "private": true,
   "description": "Discovery, virtual modules, MDX and metadata extraction.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TalChenBE/showdeck.git",
+    "directory": "packages/vite-plugin"
+  },
+  "homepage": "https://talchenbe.github.io/showdeck/",
+  "bugs": "https://github.com/TalChenBE/showdeck/issues",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "build": "node ../../scripts/build-package.ts"
   },
   "dependencies": {
     "@mdx-js/rollup": "^3.1.1",
@@ -22,5 +33,14 @@
     "typescript": "~6.0.3",
     "vite": "^8.4.1",
     "yaml": "^2.9.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
   }
 }

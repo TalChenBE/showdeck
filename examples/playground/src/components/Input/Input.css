@@ -1,0 +1,45 @@
+.vl-input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 2.5rem;
+  padding-inline: var(--vl-space-3);
+  border: 1px solid var(--vl-color-border-strong);
+  border-radius: var(--vl-radius-md);
+  background: var(--vl-color-surface-raised);
+  color: var(--vl-color-text);
+  font: inherit;
+  font-size: var(--vl-text-sm);
+  transition:
+    border-color var(--vl-duration-fast) var(--vl-ease-out),
+    box-shadow var(--vl-duration-fast) var(--vl-ease-out);
+}
+.vl-input::placeholder {
+  color: var(--vl-color-text-subtle);
+}
+.vl-input:hover:not(:disabled) {
+  border-color: var(--vl-color-text-subtle);
+}
+.vl-input:focus-visible {
+  border-color: var(--vl-color-brand);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--vl-color-brand-soft);
+}
+.vl-input[aria-invalid='true'] {
+  border-color: var(--vl-color-danger);
+}
+.vl-input[aria-invalid='true']:focus-visible {
+  box-shadow: 0 0 0 3px var(--vl-color-danger-soft);
+}
+.vl-input:disabled {
+  background: var(--vl-color-surface-sunken);
+  color: var(--vl-color-text-subtle);
+  cursor: not-allowed;
+}
+.vl-input--sm {
+  min-block-size: 2rem;
+  font-size: var(--vl-text-xs);
+}
+.vl-input--lg {
+  min-block-size: 3rem;
+  font-size: var(--vl-text-md);
+}

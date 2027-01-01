@@ -17,6 +17,7 @@ import {
   toPosix,
   validateControls,
   validateExampleMeta,
+  suggest,
   variantKey,
   type ComponentEntry,
   type DeckEntry,
@@ -383,6 +384,7 @@ export function buildManifestFromFiles(
     };
     if (product.summary !== undefined) p.summary = product.summary;
     if (product.package !== undefined) p.package = product.package;
+    if (product.categories) p.categories = orderCategories(product, entries, errors);
     manifest.products.push(p);
   }
 
@@ -417,4 +419,42 @@ export async function buildManifest(
 ): Promise<ManifestResult> {
   const [scanned, pages] = await Promise.all([scanContent(config), scanPages(config)]);
   return buildManifestFromFiles(config, scanned, { ...options, pages });
+}
+
+/**
+ * The product's `categories`, then the other categories its components use, A to Z. A listed
+ * category no component uses is most likely a typo.
+ */
+function orderCategories(
+  product: Pick<ResolvedConfig['products'][number], 'id' | 'categories'>,
+  components: ComponentEntry[],
+  errors: string[],
+): string[] {
+  const listed = product.categories ?? [];
+  const used = [
+    ...new Set(
+      components.flatMap((c) =>
+        typeof c.frontmatter.category === 'string' ? [c.frontmatter.category] : [],
+      ),
+    ),
+  ];
+  const seen = new Set<string>();
+  for (const name of listed) {
+    if (seen.has(name)) {
+      errors.push(
+        `products "${product.id}": category "${name}" is listed twice. List each category once.`,
+      );
+      continue;
+    }
+    seen.add(name);
+    if (used.includes(name)) continue;
+    const hint = suggest(
+      name,
+      used.filter((u) => !listed.includes(u)),
+    );
+    errors.push(
+      `products "${product.id}": no component has category "${name}".${hint ? ` Did you mean "${hint}"?` : ''} Categories in use: ${used.join(', ') || 'none'}.`,
+    );
+  }
+  return [...seen, ...used.filter((u) => !seen.has(u)).sort((a, b) => a.localeCompare(b))];
 }

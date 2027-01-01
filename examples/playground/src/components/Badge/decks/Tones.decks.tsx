@@ -1,29 +1,23 @@
-import { Badge } from '@acme/ui';
+import { Badge } from '@valence/ui';
+
+const tones = ['neutral', 'brand', 'info', 'success', 'warning', 'danger'] as const;
 
 export default function Tones() {
   return (
-    <div style={{ display: 'grid', gap: '0.5rem' }}>
-      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <Badge>Draft</Badge>
-        <Badge tone="info">New</Badge>
-        <Badge tone="success">Paid</Badge>
-        <Badge tone="warning">Due soon</Badge>
-        <Badge tone="danger">Overdue</Badge>
+    <div style={{ display: 'grid', gap: 'var(--vl-space-3)' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--vl-space-2)' }}>
+        {tones.map((tone) => (
+          <Badge key={tone} tone={tone}>
+            {tone}
+          </Badge>
+        ))}
       </div>
-      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <Badge solid>Draft</Badge>
-        <Badge tone="info" solid>
-          New
-        </Badge>
-        <Badge tone="success" solid>
-          Paid
-        </Badge>
-        <Badge tone="warning" solid>
-          Due soon
-        </Badge>
-        <Badge tone="danger" solid>
-          Overdue
-        </Badge>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--vl-space-2)' }}>
+        {tones.map((tone) => (
+          <Badge key={tone} tone={tone} solid>
+            {tone}
+          </Badge>
+        ))}
       </div>
     </div>
   );

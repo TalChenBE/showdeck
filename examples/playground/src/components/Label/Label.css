@@ -1,0 +1,10 @@
+.vl-label {
+  display: inline-flex;
+  gap: var(--vl-space-1);
+  color: var(--vl-color-text);
+  font-size: var(--vl-text-sm);
+  font-weight: var(--vl-weight-medium);
+}
+.vl-label__required {
+  color: var(--vl-color-danger);
+}

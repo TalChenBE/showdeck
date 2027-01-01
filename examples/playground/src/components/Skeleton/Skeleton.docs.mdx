@@ -1,0 +1,30 @@
+---
+title: Skeleton
+category: Atoms
+status: beta
+summary: A gray stand-in for content that is loading, or that a template leaves open.
+tags: [loading, placeholder, shimmer]
+---
+
+<Hero id="basic" />
+
+## Two jobs
+
+1. **Loading.** Show the shape of what's coming while it loads, so the page doesn't jump.
+2. **Templates.** The [templates](auth-template) use skeletons with a `label` to mark where real
+   content will go. That's the step from _template_ to _page_ in atomic design.
+
+<Example id="card" />
+
+## Do and don't
+
+<DoDont>
+  <Do example="card">Shape the skeleton like the real content.</Do>
+  <Dont>Don't show a skeleton for less than half a second. It flickers.</Dont>
+</DoDont>
+
+## Developers
+
+<Usage />
+
+<PropsTable />

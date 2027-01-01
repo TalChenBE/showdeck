@@ -1,9 +1,9 @@
-import '@acme/ui';
+import '@valence/ui';
 
 export default function ReadOnly() {
   return (
-    <acme-rating value={3} readonly>
-      Average of 128 reviews
-    </acme-rating>
+    <vl-rating value={4} max={5} readonly>
+      4.0 · 128 reviews
+    </vl-rating>
   );
 }

@@ -1,12 +1,13 @@
-import { existsSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 import { toPosix } from '@showdeck/core';
 
 const require = createRequire(import.meta.url);
 
+/** A package's folder by its real path (on Windows, the long name, never the 8.3 short one). */
 function packageDir(name: string): string {
-  return toPosix(dirname(require.resolve(`${name}/package.json`)));
+  return toPosix(realpathSync.native(dirname(require.resolve(`${name}/package.json`))));
 }
 
 /** Absolute locations of the files the plugin wires together. */

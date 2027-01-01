@@ -4,8 +4,25 @@
  * code is the deck file, byte for byte (D2).
  */
 import { readFile } from 'node:fs/promises';
-import type { ComponentEntry, Manifest, PageEntry, ResolvedConfig } from '@showdeck/core';
+import type {
+  ApiResult,
+  ComponentEntry,
+  Manifest,
+  PageEntry,
+  ResolvedConfig,
+} from '@showdeck/core';
 import type { ManifestFiles } from './discovery/build.ts';
+import { apiMarkdown, expandBlocks, type ExpandOptions } from './llms-blocks.ts';
+
+/** Evaluates a docs file's block expressions; see `ExpandOptions.evaluate`. */
+export type Evaluator = (file: string) => ExpandOptions['evaluate'];
+
+export interface LlmsExtras {
+  /** Component APIs, for `<PropsTable />`. */
+  apis?: ApiResult;
+  /** For `<TokenTable tokens={…}>` and `<ColorPalette colors={…}>`. */
+  evaluator?: Evaluator;
+}
 
 /** Served path of a component's Markdown, relative to the base. */
 export const pageMarkdownPath = (c: Pick<ComponentEntry, 'product' | 'id'>) =>
@@ -19,11 +36,14 @@ export async function guideMarkdown(
   page: PageEntry,
   files: ManifestFiles,
   read: Read = readText,
+  extras: LlmsExtras = {},
 ): Promise<string> {
   const out = [`# ${page.title}`];
   if (page.summary) out.push(`> ${page.summary}`);
   const file = files.docs.get(page.key);
-  const body = file ? (await read(file)).replace(FRONTMATTER, '').trim() : '';
+  const mdx = file ? (await read(file)).replace(FRONTMATTER, '').trim() : '';
+  const evaluate = file ? extras.evaluator?.(file) : undefined;
+  const body = (await expandBlocks(mdx, evaluate ? { evaluate } : {})).trim();
   if (body) out.push(body);
   return `${out.join('\n\n')}\n`;
 }
@@ -46,22 +66,36 @@ export async function pageMarkdown(
   files: ManifestFiles,
   config: Pick<ResolvedConfig, 'kinds' | 'products'>,
   read: Read = readText,
+  extras: LlmsExtras = {},
 ): Promise<string> {
   const fm = component.frontmatter;
   const product = config.products.find((p) => p.id === component.product);
   const pkg = typeof fm.package === 'string' && fm.package ? fm.package : product?.package;
+  const api = extras.apis?.[component.key];
   const out: string[] = [`# ${component.title}`];
   if (fm.summary) out.push(`> ${fm.summary}`);
+  if (fm.category) out.push(`Category: ${fm.category}`);
   if (pkg) out.push(fence(`npm install ${pkg}`, 'sh'));
-  if (typeof fm.import === 'string' && fm.import.trim()) out.push(fence(fm.import.trim(), 'ts'));
-
-  const docsFile = files.docs.get(component.key);
-  if (docsFile) {
-    const body = (await read(docsFile)).replace(FRONTMATTER, '').trim();
-    if (body) out.push(body);
-  }
+  const imports =
+    typeof fm.import === 'string' && fm.import.trim()
+      ? fm.import.trim()
+      : pkg && api?.exportName
+        ? `import { ${api.exportName} } from '${pkg}';`
+        : '';
+  if (imports) out.push(fence(imports, 'ts'));
 
   const decks = component.decks.flatMap((k) => manifest.examples[k] ?? []);
+  const docsFile = files.docs.get(component.key);
+  const mdx = docsFile ? (await read(docsFile)).replace(FRONTMATTER, '').trim() : '';
+  const evaluate = docsFile ? extras.evaluator?.(docsFile) : undefined;
+  const body = (await expandBlocks(mdx, { api, decks, ...(evaluate ? { evaluate } : {}) })).trim();
+  if (body) out.push(body);
+  // No docs page, or one without <PropsTable />: the API still belongs on the page.
+  if (api && !/<PropsTable\b/.test(mdx)) {
+    const tables = apiMarkdown(api);
+    if (tables) out.push(tables);
+  }
+
   if (decks.length) out.push('## Examples');
   for (const deck of decks) {
     out.push(`### ${deck.title}`);
@@ -75,6 +109,25 @@ export async function pageMarkdown(
     }
   }
   return `${out.join('\n\n')}\n`;
+}
+
+/** A product's components, in sidebar order: grouped by `categories` when it has them. */
+function orderedComponents(
+  manifest: Manifest,
+  product: Manifest['products'][number],
+): ComponentEntry[] {
+  const all = product.components.flatMap((id) => {
+    const c = manifest.components[`${product.id}/${id}`];
+    return c ? [c] : [];
+  });
+  const order = product.categories;
+  if (!order) return all;
+  const rank = (c: ComponentEntry) => {
+    const at =
+      typeof c.frontmatter.category === 'string' ? order.indexOf(c.frontmatter.category) : -1;
+    return at < 0 ? order.length : at;
+  };
+  return [...all].sort((a, b) => rank(a) - rank(b));
 }
 
 /** The `llms.txt` index: the site, then a link per component page, by product. */
@@ -92,13 +145,23 @@ export function llmsTxt(
     out.push('## Guides', lines.join('\n'));
   }
   for (const product of manifest.products) {
-    const lines = product.components.flatMap((id) => {
-      const c = manifest.components[`${product.id}/${id}`];
-      if (!c) return [];
+    const components = orderedComponents(manifest, product);
+    const line = (c: ComponentEntry) => {
       const summary = c.frontmatter.summary ? `: ${c.frontmatter.summary}` : '';
-      return [`- [${c.title}](${pageMarkdownPath(c)})${summary}`];
-    });
-    out.push(`## ${product.name}`, lines.join('\n'));
+      return `- [${c.title}](${pageMarkdownPath(c)})${summary}`;
+    };
+    out.push(`## ${product.name}`);
+    if (product.summary) out.push(product.summary);
+    if (!product.categories) {
+      out.push(components.map(line).join('\n'));
+      continue;
+    }
+    // The same groups and order as the sidebar.
+    for (const category of [...product.categories, undefined]) {
+      const group = components.filter((c) => c.frontmatter.category === category);
+      if (group.length === 0) continue;
+      out.push(`### ${category ?? 'Other'}`, group.map(line).join('\n'));
+    }
   }
   return `${out.join('\n\n')}\n`;
 }
@@ -109,19 +172,18 @@ export async function llmsFiles(
   files: ManifestFiles,
   config: Pick<ResolvedConfig, 'kinds' | 'products' | 'title' | 'description'>,
   read: Read = readText,
+  extras: LlmsExtras = {},
 ): Promise<Map<string, string>> {
   const result = new Map<string, string>();
   const pages: string[] = [];
   for (const page of manifest.pages) {
-    const md = await guideMarkdown(page, files, read);
+    const md = await guideMarkdown(page, files, read, extras);
     result.set(guideMarkdownPath(page), md);
     pages.push(md);
   }
   for (const product of manifest.products) {
-    for (const id of product.components) {
-      const c = manifest.components[`${product.id}/${id}`];
-      if (!c) continue;
-      const md = await pageMarkdown(c, manifest, files, config, read);
+    for (const c of orderedComponents(manifest, product)) {
+      const md = await pageMarkdown(c, manifest, files, config, read, extras);
       result.set(pageMarkdownPath(c), md);
       pages.push(md);
     }

@@ -1,0 +1,41 @@
+---
+title: Form field
+category: Molecules
+status: stable
+summary: Label + Input + a hint or an error, wired up for screen readers.
+tags: [form, input, validation, label]
+---
+
+<Hero id="basic" />
+
+## Atoms in, molecule out
+
+This is the example Brad Frost uses for the step from atoms to molecules. On their own, a
+[Label](label) and an [Input](input) don't do much. Together they make one thing with one job:
+_ask for one piece of information_.
+
+<FeatureGrid>
+  <Feature title="Label">Names the field. Click it to focus the input.</Feature>
+  <Feature title="Input">Takes the text, and turns red when there's an error.</Feature>
+  <Feature title="Message">The hint, replaced by the error when there is one.</Feature>
+</FeatureGrid>
+
+The molecule adds what no atom can do alone: it links the three with ids, so a screen reader reads
+"Work email, required, We'll send the invite here" when the input gets focus.
+
+<Example id="validation" />
+
+## Do and don't
+
+<DoDont>
+  <Do example="validation">Say how to fix the error, not only that there is one.</Do>
+  <Dont>Don't show errors before people have typed anything.</Dont>
+</DoDont>
+
+<Playground id="playground" />
+
+## Developers
+
+<Usage />
+
+<PropsTable />

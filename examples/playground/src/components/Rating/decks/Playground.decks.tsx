@@ -1,4 +1,4 @@
-import '@acme/ui';
+import '@valence/ui';
 
 interface Props {
   value?: number;
@@ -9,8 +9,8 @@ interface Props {
 
 export default function Playground({ value, max, readonly, children }: Props) {
   return (
-    <acme-rating value={value} max={max} readonly={readonly}>
+    <vl-rating value={value} max={max} readonly={readonly}>
       {children}
-    </acme-rating>
+    </vl-rating>
   );
 }

@@ -64,10 +64,16 @@ test('every preview URL renders under the base', async ({ page, consoleErrors })
   expect(realErrors(consoleErrors)).toEqual([]);
 });
 
-test("deep links are served by the build's 404.html", async ({ page }) => {
+test('deep links are served by a page of their own', async ({ page }) => {
   const response = await page.goto('demo/toggle');
-  expect(response?.status()).toBe(404);
+  expect(response?.status()).toBe(200);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Toggle');
+});
+
+test("other paths get the build's 404.html, which shows Page not found", async ({ page }) => {
+  const response = await page.goto('demo/no-such-component');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
 });
 
 test('/dev routes and draft decks are not in the build', async ({ page }) => {

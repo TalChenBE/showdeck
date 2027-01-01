@@ -1,5 +1,5 @@
 import type { ComponentEntry } from '@showdeck/core';
-import { componentsOf, config, href } from './data.ts';
+import { componentsInNavOrder, config, href } from './data.ts';
 import { strings } from './strings.ts';
 import s from './shell.module.css';
 
@@ -47,7 +47,7 @@ export function PageFooter({
 
 /** Previous and next component of the same product. */
 export function componentPager(entry: ComponentEntry): { prev?: PagerLink; next?: PagerLink } {
-  const siblings = componentsOf(entry.product);
+  const siblings = componentsInNavOrder(entry.product);
   const at = siblings.findIndex((c) => c.key === entry.key);
   const toLink = (c: ComponentEntry | undefined) =>
     c ? { title: c.title, path: `/${c.product}/${c.id}` } : undefined;

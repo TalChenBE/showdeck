@@ -1,8 +1,8 @@
 {
-  "name": "@acme/ui",
+  "name": "@valence/ui",
   "version": "0.0.0",
   "private": true,
-  "description": "A make-believe component library to try Showdeck on. Change anything: no test depends on it.",
+  "description": "Valence, a make-believe design system built the atomic way, documented with Showdeck. Change anything: no test depends on its content.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"

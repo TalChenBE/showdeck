@@ -187,6 +187,11 @@ export interface ProductEntry {
   package?: string;
   /** Component ids, sorted by title. */
   components: string[];
+  /**
+   * Set when the config lists `categories`: those, then the other categories in use, A to Z.
+   * The sidebar then groups the components by category, in this order.
+   */
+  categories?: string[];
 }
 
 /**

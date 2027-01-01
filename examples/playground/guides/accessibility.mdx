@@ -1,0 +1,32 @@
+---
+title: Accessibility
+summary: What each stage takes care of, so the whole page is usable by everyone.
+---
+
+Accessibility works the same way as the rest of the system: each stage solves its share once, and
+everything built on it gets the fix for free.
+
+| Stage         | Takes care of                                                                                                                   |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Tokens**    | Text colors that pass WCAG AA contrast on their surfaces, in both themes. Motion that turns off when people ask for less.       |
+| **Atoms**     | Native elements (`button`, `input`, `label`), a visible focus ring, names for icon-only buttons, `role="switch"` on the Switch. |
+| **Molecules** | Wiring: the Form field links label, input, hint and error with ids, so they're read together.                                   |
+| **Organisms** | Landmarks and structure: `header`, `nav` with a label, a `table` with a caption and column headers.                             |
+| **Templates** | Page regions in a sensible order: `main`, `aside`, `footer`. Layouts that reflow at any width.                                  |
+| **Pages**     | The words: headings that describe, link text that makes sense on its own, alt text for photos.                                  |
+
+## Right-to-left
+
+Every Valence stylesheet uses logical properties (`margin-inline-start`, not `margin-left`), so
+layouts mirror for Arabic and Hebrew without extra CSS. Arrows flip, symbols don't. Switch the
+direction in any example's toolbar to check.
+
+## Check it here
+
+Every example on this site runs in a real browser, so you can tab through it with the keyboard and
+use a screen reader. In CI, `showdeck test` runs an axe check on every example.
+
+<Callout type="warning" title="Color is never the only signal">
+  Every tone of the Badge and the Alert pairs color with words or an icon. Keep it that way when you
+  add one.
+</Callout>

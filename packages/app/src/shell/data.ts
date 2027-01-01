@@ -58,6 +58,25 @@ export function componentsOf(product: string): ComponentEntry[] {
     .filter((c): c is ComponentEntry => c !== undefined);
 }
 
+/**
+ * A product's components by `category`: in the product's `categories` order when it has one,
+ * else A to Z; components without a category last, under `undefined`.
+ */
+export function componentsByCategory(product: string): [string | undefined, ComponentEntry[]][] {
+  const groups = new Map<string | undefined, ComponentEntry[]>();
+  for (const c of componentsOf(product)) {
+    const key = c.frontmatter.category;
+    groups.set(key, [...(groups.get(key) ?? []), c]);
+  }
+  const order = manifest.products.find((p) => p.id === product)?.categories;
+  const rank = (name: string | undefined) =>
+    name === undefined ? Infinity : (order?.indexOf(name) ?? -1);
+  return [...groups].sort(
+    ([a], [b]) =>
+      rank(a) - rank(b) || (a === undefined || b === undefined ? 0 : a.localeCompare(b)),
+  );
+}
+
 let sources = initialSources;
 const listeners = new Set<() => void>();
 // The sources module self-accepts in dev: an edited deck updates open code panels.
@@ -93,4 +112,12 @@ const subscribeApis = (listener: () => void) => {
 /** The component's API (props, attributes, events…), when a plugin could extract one. */
 export function useApi(componentKey: string): ComponentApi | undefined {
   return useSyncExternalStore(subscribeApis, () => apis[componentKey]);
+}
+
+/** A product's components in sidebar order: by category when the product has `categories`. */
+export function componentsInNavOrder(product: string): ComponentEntry[] {
+  const p = manifest.products.find((x) => x.id === product);
+  return p?.categories
+    ? componentsByCategory(product).flatMap(([, components]) => components)
+    : componentsOf(product);
 }

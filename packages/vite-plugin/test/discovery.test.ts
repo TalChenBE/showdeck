@@ -140,6 +140,38 @@ describe('buildManifestFromFiles', () => {
   });
 });
 
+describe('product categories', () => {
+  const withCategories = (categories: string[]) =>
+    validateConfig(
+      { title: 'T', plugins, products: [{ id: 'ds', name: 'DS', content: 'ds/**', categories }] },
+      { root: '/r' },
+    );
+  const docs = (category: string) => `---\ncategory: ${category}\n---\n# x`;
+  const files = {
+    '/r/ds/Card/Card.docs.mdx': docs('Organisms'),
+    '/r/ds/Button/Button.docs.mdx': docs('Atoms'),
+    '/r/ds/Field/Field.docs.mdx': docs('Molecules'),
+    '/r/ds/Chart/Chart.docs.mdx': docs('Charts'),
+    '/r/ds/Misc/Misc.docs.mdx': '# no category',
+  };
+
+  it('lists the configured order, then the other categories A to Z', () => {
+    const { manifest } = build(files, true, withCategories(['Atoms', 'Molecules', 'Organisms']));
+    expect(manifest.products[0]?.categories).toEqual(['Atoms', 'Molecules', 'Organisms', 'Charts']);
+  });
+
+  it('leaves categories out when the config has none', () => {
+    const { manifest } = build(files);
+    expect(manifest.products[0]).not.toHaveProperty('categories');
+  });
+
+  it('reports a category no component uses, with a hint, and a repeated one', () => {
+    expect(() => build(files, true, withCategories(['Atoms', 'Molecule', 'Atoms']))).toThrow(
+      /no component has category "Molecule"\. Did you mean "Molecules"\?[\s\S]*"Atoms" is listed twice/,
+    );
+  });
+});
+
 describe('decks.meta.ts and sidecars keep deck files clean', () => {
   it('reads every deck of a folder from one decks.meta.ts, keyed by id or file name', () => {
     const { manifest } = build({

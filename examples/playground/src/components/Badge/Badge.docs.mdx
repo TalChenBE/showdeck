@@ -1,32 +1,31 @@
 ---
 title: Badge
-category: Display
+category: Atoms
 status: stable
-summary: A short label for a status or a count.
-tags: [status, label]
+summary: A short label for a status, a category or a count.
+tags: [status, label, tag, chip]
 ---
 
 <Hero id="basic" />
 
 ## When to use
 
-Use a badge to show the state of something at a glance: an invoice is paid, a feature is new.
+Use a badge to show a state at a glance: a plan is active, an invoice is overdue, a feature is new.
 Badges are read, not clicked.
 
-<FeatureGrid>
-  <Feature title="Five tones">Neutral, info, success, warning and danger, by meaning.</Feature>
-  <Feature title="Two styles">Outline by default, solid for emphasis.</Feature>
-  <Feature title="Theme aware">Colors come from the Acme tokens, so dark mode just works.</Feature>
-</FeatureGrid>
+<Example id="tones" />
 
 ## Do and don't
 
 <DoDont>
-  <Do example="basic">Pick the tone by meaning: green means done, red means a problem.</Do>
-  <Dont>Don't put a whole sentence in a badge. One or two words.</Dont>
+  <Do example="basic">Pick the tone by meaning: green is good, red needs action.</Do>
+  <Dont>Don't put a sentence in a badge. One or two words.</Dont>
 </DoDont>
 
-<Example id="tones" />
+<Callout type="tip" title="Color is never the only signal">
+  Every tone pairs color with words, so the badge still makes sense to people who can't tell the
+  colors apart.
+</Callout>
 
 <Playground id="playground" />
 

@@ -1,9 +1,11 @@
-import { Alert } from '@acme/ui';
+import { Alert } from '@valence/ui';
 
 export default function Basic() {
   return (
-    <Alert tone="success" title="Invoice sent">
-      We emailed it to the customer.
-    </Alert>
+    <div style={{ inlineSize: '28rem' }}>
+      <Alert tone="success" title="Project published">
+        Everyone on your team can see it now.
+      </Alert>
+    </div>
   );
 }

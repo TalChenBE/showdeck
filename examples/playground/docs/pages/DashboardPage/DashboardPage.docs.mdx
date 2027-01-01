@@ -1,0 +1,33 @@
+---
+title: Dashboard page
+category: Pages
+status: stable
+summary: The Dashboard template filled with every level of Valence at once.
+tags: [page, dashboard, example, admin]
+import: "import { DashboardTemplate, Header, SideNav, Stat, TeamTable } from '@valence/ui';"
+---
+
+<Hero id="basic" />
+
+## Every level on one screen
+
+<FeatureGrid>
+  <Feature title="Template">[Dashboard template](dashboard-template) sets the layout.</Feature>
+  <Feature title="Organisms">
+    [Header](header), [Side navigation](side-nav) and [Team table](team-table).
+  </Feature>
+  <Feature title="Molecules">
+    [Alert](alert), three [Stats](stat), a [Search field](search-field) and [Personas](persona).
+  </Feature>
+  <Feature title="Atoms">
+    [Buttons](button), [Badges](badge), [Avatars](avatar), [Switches](switch) and [Icons](icon).
+  </Feature>
+</FeatureGrid>
+
+And under all of them, the same [tokens](color). Switch the theme in the toolbar: every part
+changes together, because none of them has a color of its own.
+
+<Callout type="tip" title="Try it">
+  Press **Edit** on the example and change "Good morning, Ada", or add a fourth Stat. The page is
+  plain code that uses the system, like the screens you'll build.
+</Callout>

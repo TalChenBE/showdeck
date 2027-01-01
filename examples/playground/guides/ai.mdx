@@ -1,0 +1,56 @@
+---
+title: Build with AI
+summary: Give your AI coding tool the Valence docs and rules, so it builds with Valence instead of around it.
+---
+
+An AI tool that doesn't know Valence writes its own buttons and picks its own colors. Give it two
+things: the docs, and a few rules.
+
+## 1. Give it the docs
+
+This site serves every page as plain Markdown, which AI tools read better than HTML:
+
+| Address                                      | What it is                                                    |
+| -------------------------------------------- | ------------------------------------------------------------- |
+| [`/llms.txt`](../llms.txt)                   | An index of every guide and component, grouped by stage.      |
+| [`/llms-full.txt`](../llms-full.txt)         | Everything in one file. Paste it in, or point the tool at it. |
+| [`/valence/button.md`](../valence/button.md) | One component: how to import it, its props, and the examples. |
+| [`/valence/color.md`](../valence/color.md)   | One foundation: every token and its value.                    |
+
+Every page also has a **Copy page as Markdown** button. Paste the page into the chat and ask.
+
+## 2. Give it the rules
+
+Put these in your tool's instructions file (`CLAUDE.md`, `AGENTS.md`, `.cursor/rules` or the like):
+
+```text
+# Valence
+
+This app's UI is built with Valence. Its docs: /llms.txt
+
+- Import components from '@valence/ui'. Never copy a component's code into the app.
+- Use the biggest part that fits: a Form field, not a Label and an Input; a Persona, not an
+  Avatar and a name. Look in /llms.txt under Organisms, then Molecules, then Atoms.
+- Style with Valence tokens only: var(--vl-color-*), var(--vl-space-*), var(--vl-radius-*).
+  No hex colors and no pixel values for spacing.
+- Use semantic color tokens (--vl-color-text, --vl-color-danger), never palette ones
+  (--vl-indigo-600). Semantic tokens switch with the theme.
+- Write logical CSS: margin-inline-start, not margin-left. Valence pages work right to left.
+- Icon-only buttons need an aria-label. Never show meaning by color alone.
+- If Valence has no part for the job, say so instead of inventing one.
+```
+
+<Callout type="tip" title="Why the biggest part first">
+  Molecules and organisms already do the wiring an AI tool tends to forget: the Form field links the
+  label, the hint and the error, the Team table has a caption and column headers. Using them gets
+  the accessibility right for free. See [Accessibility](accessibility).
+</Callout>
+
+## 3. Check what it wrote
+
+AI tools make the same mistakes people do, only faster. Before you merge:
+
+- Search the diff for `#` colors and `px`. Each one should be a token.
+- Tab through the new screen. Every control should be reachable and show a focus ring.
+- Switch to dark mode and to right-to-left in the example toolbar.
+- Run `showdeck test`. It checks every example with axe, in both themes.

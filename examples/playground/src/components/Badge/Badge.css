@@ -1,34 +1,49 @@
-.acme-badge {
+.vl-badge {
+  --vl-badge-fg: var(--vl-color-text-muted);
+  --vl-badge-bg: var(--vl-color-surface-sunken);
   display: inline-flex;
   align-items: center;
-  gap: 0.25em;
+  gap: var(--vl-space-1);
   padding-block: 0.125rem;
-  padding-inline: 0.5rem;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
+  padding-inline: var(--vl-space-2);
+  border-radius: var(--vl-radius-full);
+  background: var(--vl-badge-bg);
+  color: var(--vl-badge-fg);
+  font-size: var(--vl-text-xs);
+  font-weight: var(--vl-weight-semibold);
   line-height: 1.5;
+  white-space: nowrap;
 }
-.acme-badge--neutral {
-  color: var(--acme-muted);
+.vl-badge--brand {
+  --vl-badge-fg: var(--vl-color-brand-text);
+  --vl-badge-bg: var(--vl-color-brand-soft);
 }
-.acme-badge--info {
-  color: var(--acme-info);
+.vl-badge--info {
+  --vl-badge-fg: var(--vl-color-info);
+  --vl-badge-bg: var(--vl-color-info-soft);
 }
-.acme-badge--success {
-  color: var(--acme-success);
+.vl-badge--success {
+  --vl-badge-fg: var(--vl-color-success);
+  --vl-badge-bg: var(--vl-color-success-soft);
 }
-.acme-badge--warning {
-  color: var(--acme-warning);
+.vl-badge--warning {
+  --vl-badge-fg: var(--vl-color-warning);
+  --vl-badge-bg: var(--vl-color-warning-soft);
 }
-.acme-badge--danger {
-  color: var(--acme-danger);
+.vl-badge--danger {
+  --vl-badge-fg: var(--vl-color-danger);
+  --vl-badge-bg: var(--vl-color-danger-soft);
 }
-.acme-badge--solid {
-  border-color: transparent;
+.vl-badge--solid {
+  background: var(--vl-badge-fg);
+  color: var(--vl-color-bg);
+}
+.vl-badge--neutral.vl-badge--solid {
+  background: var(--vl-color-text);
+}
+.vl-badge__dot {
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border-radius: 50%;
   background: currentColor;
-}
-.acme-badge--solid > span {
-  color: var(--acme-bg);
 }

@@ -39,11 +39,13 @@ import {
   type PreviewReloadPayload,
 } from './hmr.ts';
 import { loadShowdeckConfig } from './load-config.ts';
+import { createEvaluator } from './llms-eval.ts';
 import { llmsFiles } from './llms.ts';
 import { liveModule } from './live.ts';
 import { siteData } from './site.ts';
 import { dateSource } from './git-dates.ts';
 import { assertShellBuilt, showdeckPaths } from './paths.ts';
+import { routeHtmlFiles } from './routes.ts';
 import {
   cleanId,
   hasShellQuery,
@@ -117,6 +119,7 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
   let apis: Promise<ApiResult> | undefined;
   let apiJson = '';
   let apiTimer: ReturnType<typeof setTimeout> | undefined;
+  let llmsEvaluatorCache: ReturnType<typeof createEvaluator> | undefined;
 
   const warn = (msg: string) => {
     if (server) server.config.logger.warn(msg, { timestamp: true });
@@ -381,8 +384,25 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
       const index = join(output.dir, 'index.html');
       if (!existsSync(index)) return;
       copyFileSync(index, join(output.dir, '404.html'));
+      // A copy per page too, so pages answer 200 and several sites can share a host. The shell's
+      // URLs start with the base, so a copy works in any folder; with a relative base they don't.
+      if (config.base.startsWith('/')) {
+        for (const route of routeHtmlFiles(state.manifest)) {
+          const file = join(output.dir, route);
+          if (existsSync(file)) continue;
+          mkdirSync(dirname(file), { recursive: true });
+          copyFileSync(index, file);
+        }
+      }
       // Markdown for AI tools: llms.txt, llms-full.txt and one .md per component page.
-      for (const [path, text] of await llmsFiles(state.manifest, state.files, config)) {
+      const extras = { apis: await getApis(), evaluator: createEvaluator(config.root, warn) };
+      for (const [path, text] of await llmsFiles(
+        state.manifest,
+        state.files,
+        config,
+        undefined,
+        extras,
+      )) {
         const file = join(output.dir, path);
         mkdirSync(dirname(file), { recursive: true });
         writeFileSync(file, text);
@@ -404,7 +424,13 @@ export async function showdeck(options: ShowdeckPluginOptions = {}): Promise<Plu
           ) {
             const path = decodeURIComponent(url.pathname.slice(1));
             const { manifest, files } = state;
-            llmsFiles(manifest, files, config)
+            getApis()
+              .then((apis) =>
+                llmsFiles(manifest, files, config, undefined, {
+                  apis,
+                  evaluator: (llmsEvaluatorCache ??= createEvaluator(config.root, warn)),
+                }),
+              )
               .then((all) => {
                 const text = all.get(path);
                 if (text === undefined) {

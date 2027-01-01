@@ -1,0 +1,48 @@
+---
+title: Color
+category: Foundations
+status: stable
+summary: The palette, and the semantic colors every component uses, in light and dark.
+tags: [tokens, palette, theme, dark mode, contrast]
+---
+
+import { dark, light, pick } from '../../../src/tokens/tokens.ts';
+
+<Hero id="palette" />
+
+## Below the atoms
+
+Brad Frost's chemistry stops at atoms, but a design system has one more layer underneath:
+**design tokens**. They're the subatomic particles: named values for color, type, space and
+motion. Every atom is built from them, so a change here reaches every screen.
+
+Valence's colors come in two tiers:
+
+<Steps>
+  <Step title="Palette">
+    Raw colors named by hue and lightness: `--vl-indigo-600`. Components never use these.
+  </Step>
+  <Step title="Semantic">
+    Colors named by job: `--vl-color-brand`, `--vl-color-danger`. Each theme maps them to the
+    palette.
+  </Step>
+</Steps>
+
+<Example id="semantic" />
+
+## Semantic colors, light theme
+
+<TokenTable tokens={pick(light, '--vl-color-')} kind="color" label="Light theme colors" />
+
+## Semantic colors, dark theme
+
+<TokenTable tokens={pick(dark, '--vl-color-')} kind="color" label="Dark theme colors" />
+
+## Do and don't
+
+<DoDont>
+  <Do>Use the semantic token for the job: `var(--vl-color-danger)` for an error.</Do>
+  <Dont>
+    Don't use a palette color in a component: `var(--vl-red-700)` won't change with the theme.
+  </Dont>
+</DoDont>
