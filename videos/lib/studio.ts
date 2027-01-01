@@ -253,8 +253,10 @@ export class Studio {
         tail += 1;
       }
     const to = code.length - tail;
+    // Keep the last line break in place, so what follows stays on its own line while typing.
+    const typed = code[to - 1] === '\n' && to - from > 1 ? to - 1 : to;
     const duration = REHEARSE ? 300 : (ms ?? Math.max(700, (to - from) * 32));
-    await this.stage('type', await tokens(code, this.openFile), from, to, duration);
+    await this.stage('type', await tokens(code, this.openFile), from, typed, duration);
     await sleep(350);
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, code);
