@@ -280,6 +280,11 @@ version.
    and changelogs.
 3. Merging it publishes to npm.
 
+Publishing uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers): there is no npm
+token. Each package on npmjs.com trusts this repository's `release.yml` workflow, and every
+version gets a provenance statement. A new package has to be published once by hand before it can
+be set up that way.
+
 The Pages workflow publishes the Showdeck website and the Valence demo on every push to `main`.
 
 </details>
