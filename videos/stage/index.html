@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Showdeck guides: stage</title>
+    <link rel="stylesheet" href="stage.css" />
+  </head>
+  <body data-mode="card">
+    <header>
+      <img src="logo.svg" alt="" /><b>Showdeck guides</b><span id="episode"></span>
+      <ol id="chapters"></ol>
+    </header>
+    <main>
+      <section id="left" class="window">
+        <div class="bar">
+          <i></i><i></i><i></i><span id="left-title"></span><em id="saved">Saved</em>
+        </div>
+        <div id="editor">
+          <div id="tree"></div>
+          <pre id="code"></pre>
+        </div>
+        <pre id="terminal"></pre>
+      </section>
+      <section id="right" class="window light">
+        <div class="bar"><i></i><i></i><i></i><span id="address"></span></div>
+        <div id="viewport"><iframe id="site" title="The docs site"></iframe></div>
+      </section>
+      <section id="card"></section>
+    </main>
+    <footer><p id="caption"></p></footer>
+    <div id="ring"></div>
+    <svg id="cursor" viewBox="0 0 24 24" width="38" height="38">
+      <path
+        d="M4 2l15 11.2-6.7.9 3.9 7-2.9 1.5-3.8-7.1L4 20z"
+        fill="#111"
+        stroke="#fff"
+        stroke-width="1.6"
+      />
+    </svg>
+    <script src="stage.js"></script>
+  </body>
+</html>

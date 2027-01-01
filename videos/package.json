@@ -1,0 +1,10 @@
+{
+  "name": "@showdeckjs/videos",
+  "private": true,
+  "type": "module",
+  "description": "Makes the video guides: real recordings of Showdeck, narrated and captioned.",
+  "dependencies": {
+    "playwright": "^1.63.0",
+    "shiki": "^4.8.3"
+  }
+}
