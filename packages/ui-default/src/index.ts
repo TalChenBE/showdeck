@@ -4,7 +4,7 @@
  */
 // The default tokens: part of the prebuilt shell's stylesheet.
 import './tokens.css';
-import type { ShowdeckUI } from '@showdeck/core';
+import type { ShowdeckUI } from '@showdeckjs/core';
 import {
   AppShell,
   Badge,

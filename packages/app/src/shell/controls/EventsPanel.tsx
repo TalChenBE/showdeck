@@ -1,4 +1,4 @@
-import type { PreviewEvent } from '@showdeck/core';
+import type { PreviewEvent } from '@showdeckjs/core';
 import { useHighlighted } from '../highlight.tsx';
 import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';

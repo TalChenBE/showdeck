@@ -1,4 +1,4 @@
-# @showdeck/html-plugin
+# @showdeckjs/html-plugin
 
 Showdeck framework plugin for decks without a framework: plain HTML and plain TypeScript. Use it
 for Web Components, vanilla CSS libraries, or anything that renders into the DOM itself. No
@@ -7,7 +7,7 @@ React is loaded in these previews.
 ```ts
 // showdeck.config.ts
 import { defineConfig } from 'showdeck';
-import { html } from '@showdeck/html-plugin';
+import { html } from '@showdeckjs/html-plugin';
 
 export default defineConfig({
   plugins: [html()],
@@ -60,7 +60,7 @@ A function that renders into the mount element and may return a cleanup (or a pr
 Its title and controls go in the folder's `decks.meta.ts`, as for html decks.
 
 ```ts
-import type { DomDeckModule } from '@showdeck/html-plugin';
+import type { DomDeckModule } from '@showdeckjs/html-plugin';
 import { mountCounter } from '../counter.ts';
 
 const deck: DomDeckModule['default'] = (mount, props) => {
@@ -91,10 +91,10 @@ capture phase, so events that don't bubble are caught too) and shown in the even
 
 ## Exports
 
-| Export                                                         | Where it runs | What                                                               |
-| -------------------------------------------------------------- | ------------- | ------------------------------------------------------------------ |
-| `html(options?)`, default export                               | config (Node) | The plugin.                                                        |
-| `HtmlDeckModule`, `DomDeckModule`, `DomDeckResult`             | types         | Deck module shapes.                                                |
-| `splitHtmlDeck(source)`                                        | Node          | Splits a deck into markup and scripts (what the Vite plugin uses). |
-| `extractCemApis(request)`, `apiFromDeclaration(decl)`          | Node          | The `api` hook, and the normalization of one CEM declaration.      |
-| `@showdeck/html-plugin/target`: `findTarget`, `applyToElement` | browser       | Target lookup and control bindings, for custom renderers.          |
+| Export                                                           | Where it runs | What                                                               |
+| ---------------------------------------------------------------- | ------------- | ------------------------------------------------------------------ |
+| `html(options?)`, default export                                 | config (Node) | The plugin.                                                        |
+| `HtmlDeckModule`, `DomDeckModule`, `DomDeckResult`               | types         | Deck module shapes.                                                |
+| `splitHtmlDeck(source)`                                          | Node          | Splits a deck into markup and scripts (what the Vite plugin uses). |
+| `extractCemApis(request)`, `apiFromDeclaration(decl)`            | Node          | The `api` hook, and the normalization of one CEM declaration.      |
+| `@showdeckjs/html-plugin/target`: `findTarget`, `applyToElement` | browser       | Target lookup and control bindings, for custom renderers.          |

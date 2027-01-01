@@ -1,4 +1,4 @@
-# @showdeck/ui-default
+# @showdeckjs/ui-default
 
 Internal. The default UI adapter: every component of the `ShowdeckUI` interface, styled with
 CSS modules and `--sd-*` tokens. It is bundled into the prebuilt shell (`ui-default.js`,
@@ -6,8 +6,8 @@ CSS modules and `--sd-*` tokens. It is bundled into the prebuilt shell (`ui-defa
 adapter through `useUI()`, and a user adapter (`config.ui`) may replace any subset.
 
 ```ts
-import { defaultUI } from '@showdeck/ui-default';
-import '@showdeck/ui-default/tokens.css';
+import { defaultUI } from '@showdeckjs/ui-default';
+import '@showdeckjs/ui-default/tokens.css';
 ```
 
 - **Tokens:** `tokens.css` defines `--sd-color-*`, `--sd-space-*`, `--sd-radius-*`,

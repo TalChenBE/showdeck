@@ -7,7 +7,7 @@ import {
   type PageEntry,
   type ResolvedConfig,
   type SidebarEntry,
-} from '@showdeck/core';
+} from '@showdeckjs/core';
 import { readFrontmatter } from './frontmatter.ts';
 
 const IGNORE = ['**/node_modules/**', '**/dist/**', '**/.*/**'];

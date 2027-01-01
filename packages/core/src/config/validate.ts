@@ -93,7 +93,7 @@ export function validateConfig(raw: unknown, options: ValidateOptions): Resolved
   if (typeof raw === 'object' && raw !== null && 'renderers' in raw) {
     throw new ShowdeckConfigError(
       [
-        'renderers: replaced by "plugins". Install a plugin per framework and list it, e.g. plugins: [react(), html()] with react from @showdeck/react-plugin and html from @showdeck/html-plugin',
+        'renderers: replaced by "plugins". Install a plugin per framework and list it, e.g. plugins: [react(), html()] with react from @showdeckjs/react-plugin and html from @showdeckjs/html-plugin',
       ],
       options.configFile,
     );

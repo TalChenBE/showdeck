@@ -3,7 +3,7 @@
  * pages without code don't pay for it; until then, and for languages it doesn't know, code shows
  * as plain text.
  */
-import type * as HighlightModule from '@showdeck/live/highlight';
+import type * as HighlightModule from '@showdeckjs/live/highlight';
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import s from './shell.module.css';
 
@@ -14,7 +14,7 @@ let loading: Promise<Highlight> | undefined;
 const listeners = new Set<() => void>();
 
 function load(): Promise<Highlight> {
-  loading ??= import('@showdeck/live/highlight').then((m) => {
+  loading ??= import('@showdeckjs/live/highlight').then((m) => {
     loaded = m;
     for (const listener of listeners) listener();
     return m;

@@ -26,7 +26,7 @@ import {
   type Manifest,
   type ResolvedConfig,
   type VariantEntry,
-} from '@showdeck/core';
+} from '@showdeckjs/core';
 import { readFrontmatter } from './frontmatter.ts';
 import { buildPages, scanPages } from './pages.ts';
 import { scanContent, type ScannedProduct } from './scan.ts';

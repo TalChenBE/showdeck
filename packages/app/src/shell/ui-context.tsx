@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { ShowdeckUI } from '@showdeck/core';
+import type { ShowdeckUI } from '@showdeckjs/core';
 
 /** All shell UI goes through this context (spec rule 3). Never import a UI library directly. */
 export const UIContext = createContext<ShowdeckUI | null>(null);

@@ -13,7 +13,7 @@ import buttonMeta from '../../src/components/Button/decks/decks.meta.ts?raw';
 import svgPlugin from '../svg-plugin/index.ts?raw';
 import { GITHUB } from './links.ts';
 
-const INSTALL = 'npm install -D showdeck @showdeck/react-plugin';
+const INSTALL = 'npm install -D showdeck @showdeckjs/react-plugin';
 
 /** The site's theme (`data-sd-theme` on `<html>`), kept in sync so the live preview matches it. */
 function useSiteTheme(): string {

@@ -7,7 +7,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import ts from 'typescript';
 import { withCompilerOptions, type ComponentDoc, type PropItem } from 'react-docgen-typescript';
-import type { ApiComponent, ApiMember, ApiRequest, ApiResult, ComponentApi } from '@showdeck/core';
+import type {
+  ApiComponent,
+  ApiMember,
+  ApiRequest,
+  ApiResult,
+  ComponentApi,
+} from '@showdeckjs/core';
 
 const SOURCE = /\.(?:tsx|ts|jsx|js|mts|mjs)$/;
 const JSX_FILE = /\.(?:tsx|jsx)$/;

@@ -1,4 +1,4 @@
-import type { ComponentEntry } from '@showdeck/core';
+import type { ComponentEntry } from '@showdeckjs/core';
 import { componentsInNavOrder, config, href } from './data.ts';
 import { strings } from './strings.ts';
 import s from './shell.module.css';

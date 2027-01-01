@@ -1,7 +1,7 @@
 /**
- * The public entry point. Users install `showdeck` only; the `@showdeck/*` packages are internal.
+ * The public entry point. Users install `showdeck` only; the `@showdeckjs/*` packages are internal.
  */
-export { defineConfig } from '@showdeck/core';
+export { defineConfig } from '@showdeckjs/core';
 export type {
   ShowdeckConfig,
   ProductConfig,
@@ -21,4 +21,4 @@ export type {
   SiteBlocks,
   SlotProps,
   PreviewWrapperProps,
-} from '@showdeck/core';
+} from '@showdeckjs/core';

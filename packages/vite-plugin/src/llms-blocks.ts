@@ -4,7 +4,7 @@
  * values, and an example block becomes a pointer to the example's code further down the page.
  * Everything else stays as written.
  */
-import type { ComponentApi, DeckEntry } from '@showdeck/core';
+import type { ComponentApi, DeckEntry } from '@showdeckjs/core';
 
 export interface JsxAttr {
   kind: 'string' | 'expression' | 'flag';

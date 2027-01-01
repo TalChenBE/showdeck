@@ -1,4 +1,4 @@
-import type { ProductEntry } from '@showdeck/core';
+import type { ProductEntry } from '@showdeckjs/core';
 import { StatusBadge } from './StatusBadge.tsx';
 import { Thumbnail } from './Thumbnail.tsx';
 import { componentsByCategory, decksOf, href } from './data.ts';

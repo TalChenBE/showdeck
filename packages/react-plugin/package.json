@@ -1,5 +1,5 @@
 {
-  "name": "@showdeck/react-plugin",
+  "name": "@showdeckjs/react-plugin",
   "version": "0.0.0",
   "description": "Showdeck framework plugin for React 18.2+ and 19 decks (.decks.tsx).",
   "license": "MIT",
@@ -23,7 +23,7 @@
     "build": "node ../../scripts/build-package.ts"
   },
   "dependencies": {
-    "@showdeck/core": "workspace:*",
+    "@showdeckjs/core": "workspace:*",
     "@vitejs/plugin-react": "^6.3.1",
     "react-docgen-typescript": "^2.4.0",
     "typescript": "~6.0.3"

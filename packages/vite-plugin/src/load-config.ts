@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadConfigFromFile } from 'vite';
-import { toPosix, validateConfig, type ResolvedConfig } from '@showdeck/core';
+import { toPosix, validateConfig, type ResolvedConfig } from '@showdeckjs/core';
 
 export const CONFIG_FILES = [
   'showdeck.config.ts',

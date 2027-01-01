@@ -7,7 +7,7 @@ import {
   loadShowdeckConfig,
   showdeck,
   writeDecksTsconfig,
-} from '@showdeck/vite-plugin';
+} from '@showdeckjs/vite-plugin';
 import { IMPACTS, report, runTests, testTargets, type Impact } from './test-command.ts';
 
 interface CommonOptions {

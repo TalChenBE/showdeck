@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { LiveImportError, LiveSyntaxError } from '@showdeck/core';
+import { LiveImportError, LiveSyntaxError } from '@showdeckjs/core';
 import { createLiveTools, findImports, shimSource, transpile } from '../src/runtime.ts';
 
 const dataUrl = (source: string) => `data:text/javascript,${encodeURIComponent(source)}`;

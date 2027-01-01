@@ -2,7 +2,7 @@
  * The UI adapter interface. The shell renders every visual piece through these components
  * (via `useUI()`), so a team can plug in its own component library later.
  *
- * A custom adapter may implement any subset; missing entries fall back to `@showdeck/ui-default`.
+ * A custom adapter may implement any subset; missing entries fall back to `@showdeckjs/ui-default`.
  */
 import type { FC, ReactElement, ReactNode } from 'react';
 

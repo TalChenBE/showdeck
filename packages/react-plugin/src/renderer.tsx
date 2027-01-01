@@ -11,7 +11,7 @@ import {
   type PreviewWrapperProps,
   type Renderer,
   type RendererFactory,
-} from '@showdeck/core/runtime';
+} from '@showdeckjs/core/runtime';
 import type { ReactDeckModule } from './types.ts';
 
 /**

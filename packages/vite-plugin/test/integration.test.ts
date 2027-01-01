@@ -10,7 +10,7 @@ import {
   type Manifest,
   type SearchEntry,
   type SiteData,
-} from '@showdeck/core';
+} from '@showdeckjs/core';
 import { showdeck } from '../src/index.ts';
 
 const root = fileURLToPath(new URL('../../../fixtures/demo-library', import.meta.url));

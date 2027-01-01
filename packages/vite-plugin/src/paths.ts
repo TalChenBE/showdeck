@@ -1,7 +1,7 @@
 import { existsSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
-import { toPosix } from '@showdeck/core';
+import { toPosix } from '@showdeckjs/core';
 
 const require = createRequire(import.meta.url);
 
@@ -12,15 +12,15 @@ function packageDir(name: string): string {
 
 /** Absolute locations of the files the plugin wires together. */
 export function showdeckPaths() {
-  const app = packageDir('@showdeck/app');
+  const app = packageDir('@showdeckjs/app');
   const shellDist = `${app}/dist/shell`;
   return {
     app,
-    core: packageDir('@showdeck/core'),
+    core: packageDir('@showdeckjs/core'),
     indexHtml: `${app}/html/index.html`,
     previewHtml: `${app}/html/preview.html`,
     previewEntry: `${app}/src/preview/main.ts`,
-    /** The prebuilt shell (`pnpm --filter @showdeck/app build`). */
+    /** The prebuilt shell (`pnpm --filter @showdeckjs/app build`). */
     shellDist,
     shellEntry: `${shellDist}/shell.js`,
     shellCss: `${shellDist}/shell.css`,
@@ -42,7 +42,7 @@ export type ShowdeckPaths = ReturnType<typeof showdeckPaths>;
 export function assertShellBuilt(paths: ShowdeckPaths): void {
   if (!existsSync(paths.shellEntry)) {
     throw new Error(
-      `Showdeck: the prebuilt shell is missing (${paths.shellEntry}). Run: pnpm --filter @showdeck/app build`,
+      `Showdeck: the prebuilt shell is missing (${paths.shellEntry}). Run: pnpm --filter @showdeckjs/app build`,
     );
   }
 }

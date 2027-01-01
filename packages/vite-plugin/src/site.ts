@@ -7,7 +7,7 @@ import {
   type Manifest,
   type SearchEntry,
   type SiteData,
-} from '@showdeck/core';
+} from '@showdeckjs/core';
 import type { ManifestFiles } from './discovery/build.ts';
 import type { DateSource } from './git-dates.ts';
 

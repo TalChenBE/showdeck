@@ -47,7 +47,7 @@ execFileSync(
 // "Install": link what package.json now lists to the workspace's copies.
 const links: Record<string, string> = {
   showdeck: join(repo, 'packages/showdeck'),
-  '@showdeck/react-plugin': join(repo, 'packages/react-plugin'),
+  '@showdeckjs/react-plugin': join(repo, 'packages/react-plugin'),
   react: realpathSync(join(repo, 'fixtures/demo-library/node_modules/react')),
   'react-dom': realpathSync(join(repo, 'fixtures/demo-library/node_modules/react-dom')),
   vite: realpathSync(join(repo, 'packages/showdeck/node_modules/vite')),

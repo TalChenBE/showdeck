@@ -15,7 +15,7 @@
     "react-dom": "18.3.1"
   },
   "devDependencies": {
-    "@showdeck/react-plugin": "workspace:*",
+    "@showdeckjs/react-plugin": "workspace:*",
     "@types/react": "^18.3.27",
     "@types/react-dom": "^18.3.7",
     "showdeck": "workspace:*"

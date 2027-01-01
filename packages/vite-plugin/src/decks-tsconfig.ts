@@ -7,7 +7,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { relative } from 'node:path';
-import { toPosix } from '@showdeck/core';
+import { toPosix } from '@showdeckjs/core';
 
 export const CACHE_DIR = '.showdeck';
 

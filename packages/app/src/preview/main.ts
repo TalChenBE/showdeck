@@ -20,7 +20,7 @@ import {
   type ErrorPhase,
   type Renderer,
   type RendererFactory,
-} from '@showdeck/core/runtime';
+} from '@showdeckjs/core/runtime';
 import { createPreviewBridge } from './bridge.ts';
 import './preview.css';
 
@@ -87,7 +87,7 @@ function fail(phase: ErrorPhase, error: unknown): void {
 async function liveDeck(kind: string, variantKey: string): Promise<() => Promise<unknown>> {
   const [live, { createLiveTools }] = await Promise.all([
     import('virtual:showdeck/live'),
-    import('@showdeck/live/runtime'),
+    import('@showdeckjs/live/runtime'),
   ]);
   const loadTransform = live.transforms[kind];
   if (!loadTransform) throw new Error(`The "${kind}" plugin does not support live editing.`);

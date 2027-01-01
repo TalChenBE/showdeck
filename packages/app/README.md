@@ -1,18 +1,18 @@
-# @showdeck/app
+# @showdeckjs/app
 
 Internal. The two documents the site is made of. The Vite plugin serves them; nothing imports
 this package directly.
 
 ## The prebuilt shell
 
-The shell is built ahead of time (`pnpm build:shell`, or `pnpm --filter @showdeck/app dev` to
+The shell is built ahead of time (`pnpm build:shell`, or `pnpm --filter @showdeckjs/app dev` to
 watch) into `dist/shell`, with its own production React 19, so the user's React version never
 matters to it:
 
 | File                                                                                      | What                                                                 |
 | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | `shell.js`, `shell.css`                                                                   | The app and its styles.                                              |
-| `ui-default.js`                                                                           | `@showdeck/ui-default`, for `virtual:showdeck/ui`.                   |
+| `ui-default.js`                                                                           | `@showdeckjs/ui-default`, for `virtual:showdeck/ui`.                 |
 | `react.js`, `react-dom.js`, `react-dom-client.js`, `jsx-runtime.js`, `jsx-dev-runtime.js` | React 19 as ES modules, for shell-side user code (UI adapters, MDX). |
 
 `virtual:showdeck/*` imports stay external and are served by the Vite plugin. `dist/` is not
@@ -45,7 +45,7 @@ from the API) and the event names to forward.
 
 `<html data-showdeck-state>` is `loading`, then `ready` or `error`. Tests and tools can wait on it.
 
-It talks to the parent with `postMessage` (types in `@showdeck/core`, every message carries
+It talks to the parent with `postMessage` (types in `@showdeckjs/core`, every message carries
 `source: 'showdeck'`, a version and the frame id; both sides check `event.origin`):
 
 | Direction        | Messages                                                                                                       |

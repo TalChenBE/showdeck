@@ -6,7 +6,7 @@
  */
 import { init, parse } from 'es-module-lexer';
 import { transform } from 'sucrase';
-import { LiveImportError, LiveSyntaxError, type LiveTools } from '@showdeck/core';
+import { LiveImportError, LiveSyntaxError, type LiveTools } from '@showdeckjs/core';
 
 type Loader = () => Promise<unknown>;
 

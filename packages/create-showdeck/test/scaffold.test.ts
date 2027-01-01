@@ -39,7 +39,7 @@ describe('scaffold', () => {
     expect(read(dir, 'src/components/Hello/decks/Basic.decks.tsx')).not.toContain('export const');
     expect(read(dir, 'src/components/Hello/decks/decks.meta.ts')).toContain('satisfies DecksMeta');
     expect(read(dir, 'showdeck.config.ts')).toMatchInlineSnapshot(`
-      "import react from '@showdeck/react-plugin';
+      "import react from '@showdeckjs/react-plugin';
       import { defineConfig } from 'showdeck';
 
       export default defineConfig({
@@ -67,7 +67,7 @@ describe('scaffold', () => {
     });
     expect(pkg.devDependencies).toEqual({
       showdeck: '^0.1.0',
-      '@showdeck/react-plugin': '^0.1.0',
+      '@showdeckjs/react-plugin': '^0.1.0',
     });
     expect(read(dir, '.gitignore')).toBe('node_modules\n.showdeck\n');
   });
@@ -102,7 +102,7 @@ describe('scaffold', () => {
     );
     expect(read(dir, 'src/components/Hello/decks/Basic.decks.html')).toContain('<hello-badge');
     expect(JSON.parse(read(dir, 'package.json'))).toMatchObject({
-      devDependencies: { showdeck: 'workspace:*', '@showdeck/html-plugin': 'workspace:*' },
+      devDependencies: { showdeck: 'workspace:*', '@showdeckjs/html-plugin': 'workspace:*' },
     });
   });
 

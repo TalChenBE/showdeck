@@ -1,4 +1,4 @@
-import type { ComponentStatus } from '@showdeck/core';
+import type { ComponentStatus } from '@showdeckjs/core';
 import { useUI } from './ui-context.tsx';
 import s from './shell.module.css';
 

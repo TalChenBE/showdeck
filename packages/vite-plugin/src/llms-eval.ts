@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { runnerImport } from 'vite';
-import { toPosix } from '@showdeck/core';
+import { toPosix } from '@showdeckjs/core';
 import type { Evaluator } from './llms.ts';
 
 /** Relative import specifiers, made absolute from the docs file's folder. */

@@ -1,5 +1,5 @@
 {
-  "name": "@showdeck/html-plugin",
+  "name": "@showdeckjs/html-plugin",
   "version": "0.0.0",
   "description": "Showdeck framework plugin for framework-free decks: .decks.html (markup) and .decks.ts (plain TypeScript).",
   "license": "MIT",
@@ -24,7 +24,7 @@
     "build": "node ../../scripts/build-package.ts"
   },
   "dependencies": {
-    "@showdeck/core": "workspace:*"
+    "@showdeckjs/core": "workspace:*"
   },
   "peerDependencies": {
     "vite": "^8.0.0"

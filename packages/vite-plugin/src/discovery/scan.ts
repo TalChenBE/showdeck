@@ -1,6 +1,6 @@
 import { relative } from 'node:path';
 import { glob } from 'tinyglobby';
-import { isDeckFile, isDocsFile, toPosix, type ResolvedConfig } from '@showdeck/core';
+import { isDeckFile, isDocsFile, toPosix, type ResolvedConfig } from '@showdeckjs/core';
 
 export interface ScannedProduct {
   id: string;

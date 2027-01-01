@@ -1,4 +1,4 @@
-import type { ControlsSchema } from '@showdeck/core';
+import type { ControlsSchema } from '@showdeckjs/core';
 
 /** The element controls apply to: `[data-showdeck-target]`, else the first custom element. */
 export function findTarget(root: ParentNode): Element | undefined {

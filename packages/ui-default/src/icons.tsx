@@ -1,4 +1,4 @@
-import type { IconName } from '@showdeck/core';
+import type { IconName } from '@showdeckjs/core';
 
 /** 24×24 stroke icons. Decorative: the control that uses one carries the label. */
 const PATHS: Record<IconName, string> = {

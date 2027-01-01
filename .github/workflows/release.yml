@@ -6,7 +6,7 @@ name: Release
 # - publishes to npm, when that pull request has just been merged (versions not on npm yet).
 #
 # Needs an NPM_TOKEN repository secret: an npm "automation" or granular token that can publish
-# showdeck, create-showdeck and the @showdeck scope.
+# showdeck, create-showdeck and the @showdeckjs scope.
 
 on:
   push:

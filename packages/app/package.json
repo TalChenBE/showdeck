@@ -1,5 +1,5 @@
 {
-  "name": "@showdeck/app",
+  "name": "@showdeckjs/app",
   "version": "0.0.0",
   "description": "The site shell (prebuilt, with its own React) and the preview document.",
   "license": "MIT",
@@ -26,11 +26,11 @@
     "dev": "vite build --watch"
   },
   "dependencies": {
-    "@showdeck/core": "workspace:*",
-    "@showdeck/live": "workspace:*"
+    "@showdeckjs/core": "workspace:*",
+    "@showdeckjs/live": "workspace:*"
   },
   "devDependencies": {
-    "@showdeck/ui-default": "workspace:*",
+    "@showdeckjs/ui-default": "workspace:*",
     "@types/mdx": "^2.0.14",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

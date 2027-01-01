@@ -1,12 +1,12 @@
 # showdeck
 
 The package you install, plus one plugin per framework your decks use. It contains the CLI,
-`defineConfig` and the public types. Other `@showdeck/*` packages are internal and may change
+`defineConfig` and the public types. Other `@showdeckjs/*` packages are internal and may change
 without notice.
 
 ```sh
-pnpm add -D showdeck @showdeck/html-plugin    # Web Components, plain HTML and TypeScript decks
-pnpm add -D @showdeck/react-plugin            # React decks (React 18.2+ or 19)
+pnpm add -D showdeck @showdeckjs/html-plugin    # Web Components, plain HTML and TypeScript decks
+pnpm add -D @showdeckjs/react-plugin            # React decks (React 18.2+ or 19)
 ```
 
 Requires Node 22.12 or newer. The site itself ships with its own React, so your project needs
@@ -14,16 +14,16 @@ React only for React decks, and any version the React plugin supports works.
 
 ## Framework plugins
 
-| Plugin                   | Deck files    | Tab        |
-| ------------------------ | ------------- | ---------- |
-| `@showdeck/html-plugin`  | `.decks.html` | HTML       |
-|                          | `.decks.ts`   | TypeScript |
-| `@showdeck/react-plugin` | `.decks.tsx`  | React      |
+| Plugin                     | Deck files    | Tab        |
+| -------------------------- | ------------- | ---------- |
+| `@showdeckjs/html-plugin`  | `.decks.html` | HTML       |
+|                            | `.decks.ts`   | TypeScript |
+| `@showdeckjs/react-plugin` | `.decks.tsx`  | React      |
 
 The order of `plugins` is the order of the framework tabs, and the first tab is the default.
 `defaultKind` overrides the default (`'html'`, `'dom'` or `'react'`); `<Example variant="…">`
 overrides it for one example. Deck files no plugin handles are reported in the terminal.
-Writing a plugin for another framework: see [`@showdeck/core`](../core/README.md#framework-plugins),
+Writing a plugin for another framework: see [`@showdeckjs/core`](../core/README.md#framework-plugins),
 and the step-by-step guide in `examples/site/guides/plugins.mdx`. Plugins import their types from
 `showdeck/plugin` (the Node side) and `showdeck/runtime` (renderers and live transforms, which run
 in previews).
@@ -32,8 +32,8 @@ in previews).
 
 ```ts
 // showdeck.config.ts
-import html from '@showdeck/html-plugin';
-import react from '@showdeck/react-plugin';
+import html from '@showdeckjs/html-plugin';
+import react from '@showdeckjs/react-plugin';
 import { defineConfig } from 'showdeck';
 
 export default defineConfig({
@@ -62,7 +62,7 @@ export default defineConfig({
 ```
 
 The full option reference, the id rules and the static `meta` rule are in
-[`@showdeck/core`](../core/README.md).
+[`@showdeckjs/core`](../core/README.md).
 
 ## Decks
 
@@ -316,8 +316,8 @@ without it (its documented default), so pasting the code gives what the preview 
 ### API and events
 
 `<PropsTable>`, `auto` controls and the events panel use the component's API, which the framework
-plugins extract: `@showdeck/html-plugin` reads the Custom Elements Manifest (`metadata.cem`, or
-`customElements` in package.json), `@showdeck/react-plugin` reads the props of the `.tsx`
+plugins extract: `@showdeckjs/html-plugin` reads the Custom Elements Manifest (`metadata.cem`, or
+`customElements` in package.json), `@showdeckjs/react-plugin` reads the props of the `.tsx`
 component in the folder with react-docgen-typescript (`metadata.tsconfig`). In dev the tables
 update when a component changes.
 

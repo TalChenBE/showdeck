@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent } from 'react';
-import type { ShowdeckUI } from '@showdeck/core';
+import type { ShowdeckUI } from '@showdeckjs/core';
 import s from './ui.module.css';
 
 /** WAI-ARIA tabs with automatic activation; arrow keys follow the reading direction. */

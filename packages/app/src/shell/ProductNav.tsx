@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router';
-import type { ComponentEntry, NavItem, ProductEntry } from '@showdeck/core';
+import type { ComponentEntry, NavItem, ProductEntry } from '@showdeckjs/core';
 import { componentsByCategory, componentsOf, href, manifest } from './data.ts';
 import { strings } from './strings.ts';
 import { useUI } from './ui-context.tsx';

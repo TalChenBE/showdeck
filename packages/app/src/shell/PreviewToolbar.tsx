@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { previewUrl, type Direction } from '@showdeck/core';
+import { previewUrl, type Direction } from '@showdeckjs/core';
 import { config } from './data.ts';
 import { PreviewFrame, type PreviewFrameProps } from './PreviewFrame.tsx';
 import { useFollowedPreviewTheme } from './shell-theme.tsx';

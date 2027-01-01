@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { ApiMember, ComponentApi } from '@showdeck/core';
+import type { ApiMember, ComponentApi } from '@showdeckjs/core';
 import { config, useApi } from '../data.ts';
 import { useComponentScope } from '../scope.ts';
 import { strings } from '../strings.ts';

@@ -1,6 +1,6 @@
 /**
  * The Showdeck Vite plugin. The Vite root is the consumer project; the shell and preview HTML come
- * from @showdeck/app and are served (dev) or emitted (build) without touching the project.
+ * from @showdeckjs/app and are served (dev) or emitted (build) without touching the project.
  *
  * Framework-free: deck kinds, renderers and framework Vite plugins come from the configured
  * Showdeck plugins (`config.plugins`). The shell is prebuilt with its own React (see
@@ -28,7 +28,7 @@ import {
   toPosix,
   type ApiResult,
   type ResolvedConfig,
-} from '@showdeck/core';
+} from '@showdeckjs/core';
 import { buildManifest, type ManifestResult } from './discovery/build.ts';
 import { extractApis } from './api.ts';
 import { writeDecksTsconfig } from './decks-tsconfig.ts';

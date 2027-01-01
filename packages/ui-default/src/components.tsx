@@ -1,5 +1,5 @@
 import { cloneElement, useEffect, useId, useRef, useState, type ReactElement } from 'react';
-import type { ShowdeckUI } from '@showdeck/core';
+import type { ShowdeckUI } from '@showdeckjs/core';
 import { Icon } from './icons.tsx';
 import s from './ui.module.css';
 

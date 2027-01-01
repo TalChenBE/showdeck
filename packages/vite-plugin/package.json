@@ -1,5 +1,5 @@
 {
-  "name": "@showdeck/vite-plugin",
+  "name": "@showdeckjs/vite-plugin",
   "version": "0.0.0",
   "description": "Discovery, virtual modules, MDX and metadata extraction.",
   "license": "MIT",
@@ -23,8 +23,8 @@
   },
   "dependencies": {
     "@mdx-js/rollup": "^3.1.1",
-    "@showdeck/app": "workspace:*",
-    "@showdeck/core": "workspace:*",
+    "@showdeckjs/app": "workspace:*",
+    "@showdeckjs/core": "workspace:*",
     "minisearch": "^7.2.0",
     "remark-frontmatter": "^5.0.0",
     "remark-gfm": "^4.0.1",

@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { ApiRequest } from '@showdeck/core';
+import type { ApiRequest } from '@showdeckjs/core';
 import { extractCemApis } from '../src/cem.ts';
 
 const fixture = join(import.meta.dirname, '../../../fixtures/demo-library');

@@ -1,6 +1,6 @@
 import { createContext, createElement, useContext, type ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
-import type { PreviewEvent, RenderContext } from '@showdeck/core';
+import type { PreviewEvent, RenderContext } from '@showdeckjs/core';
 import type { ReactDeckModule } from '../src/index.ts';
 import { createReactRenderer, toReactProps } from '../src/renderer.tsx';
 

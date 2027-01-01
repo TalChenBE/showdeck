@@ -4,7 +4,7 @@
  * only, so `dev` and `build` never need them.
  */
 import type { Browser, BrowserType } from 'playwright';
-import { previewUrl, type Manifest, type ResolvedConfig } from '@showdeck/core';
+import { previewUrl, type Manifest, type ResolvedConfig } from '@showdeckjs/core';
 
 export const IMPACTS = ['minor', 'moderate', 'serious', 'critical'] as const;
 export type Impact = (typeof IMPACTS)[number];

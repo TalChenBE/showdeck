@@ -129,15 +129,15 @@ export interface ShowdeckConfig {
   base?: string;
   products: ProductConfig[];
   /**
-   * Framework plugins, e.g. `[react(), html()]` from `@showdeck/react-plugin` and
-   * `@showdeck/html-plugin`. At least one. Their order is the framework-tab order.
+   * Framework plugins, e.g. `[react(), html()]` from `@showdeckjs/react-plugin` and
+   * `@showdeckjs/html-plugin`. At least one. Their order is the framework-tab order.
    */
   plugins: ShowdeckPlugin[];
   /** The framework tab selected by default. Default: the first kind of the first plugin. */
   defaultKind?: string;
   preview?: PreviewConfig;
   live?: LiveConfig;
-  /** Module whose default export is a (partial) `ShowdeckUI`. Default: `@showdeck/ui-default`. */
+  /** Module whose default export is a (partial) `ShowdeckUI`. Default: `@showdeckjs/ui-default`. */
   ui?: string;
   /** CSS file that overrides `--sd-*` tokens. */
   tokens?: string;

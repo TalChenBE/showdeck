@@ -175,9 +175,9 @@ export const configSchema = z
     plugins: z
       .array(pluginSchema, {
         error:
-          'plugins must be a list, e.g. plugins: [html()] with html from @showdeck/html-plugin',
+          'plugins must be a list, e.g. plugins: [html()] with html from @showdeckjs/html-plugin',
       })
-      .min(1, 'add at least one framework plugin, e.g. html() from @showdeck/html-plugin'),
+      .min(1, 'add at least one framework plugin, e.g. html() from @showdeckjs/html-plugin'),
     defaultKind: nonEmpty('defaultKind').optional(),
     preview: previewSchema.optional(),
     live: liveSchema.optional(),

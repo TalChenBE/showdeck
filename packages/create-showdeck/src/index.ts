@@ -146,8 +146,8 @@ function configSource(
 ): string {
   const imports = frameworks.map((f) =>
     f === 'react'
-      ? "import react from '@showdeck/react-plugin';"
-      : "import html from '@showdeck/html-plugin';",
+      ? "import react from '@showdeckjs/react-plugin';"
+      : "import html from '@showdeckjs/html-plugin';",
   );
   const plugins = frameworks.map((f) => `${f}()`).join(', ');
   const productLines = products.flatMap((p) => [
@@ -247,7 +247,9 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   pkg.devDependencies ??= {};
   const deps = [
     'showdeck',
-    ...frameworks.map((f) => (f === 'react' ? '@showdeck/react-plugin' : '@showdeck/html-plugin')),
+    ...frameworks.map((f) =>
+      f === 'react' ? '@showdeckjs/react-plugin' : '@showdeckjs/html-plugin',
+    ),
   ];
   for (const dep of deps) if (!hasDep(pkg, dep)) pkg.devDependencies[dep] = version;
   writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);

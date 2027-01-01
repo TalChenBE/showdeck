@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { LiveEditor } from '@showdeck/live';
-import { encodeShare } from '@showdeck/live/share';
+import type { LiveEditor } from '@showdeckjs/live';
+import { encodeShare } from '@showdeckjs/live/share';
 import { copyText } from '../CodePanel.tsx';
 import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
@@ -41,7 +41,7 @@ export function LiveExample(props: LiveExampleProps) {
   useEffect(() => {
     let disposed = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    import('@showdeck/live/editor').then(
+    import('@showdeckjs/live/editor').then(
       ({ createEditor }) => {
         if (disposed || !host.current) return;
         editor.current = createEditor(host.current, {

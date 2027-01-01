@@ -4,7 +4,7 @@ import {
   type ControlValues,
   type ControlsSchema,
   type PreviewEvent,
-} from '@showdeck/core';
+} from '@showdeckjs/core';
 import { addEvent } from './EventsPanel.tsx';
 
 /** Control values and the event log of one preview. Both start over when `resetKey` changes. */

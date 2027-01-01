@@ -5,7 +5,7 @@ import {
   type ControlDefinition,
   type ControlValues,
   type ControlsSchema,
-} from '@showdeck/core';
+} from '@showdeckjs/core';
 import { strings } from '../strings.ts';
 import { useUI } from '../ui-context.tsx';
 import s from '../shell.module.css';

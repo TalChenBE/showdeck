@@ -42,8 +42,8 @@ It detects React (or not) and monorepos, and never overwrites a file.
 Install Showdeck and a plugin for each kind of example you will write.
 
 ```sh
-npm install -D showdeck @showdeck/react-plugin   # React examples
-npm install -D @showdeck/html-plugin              # HTML and TypeScript examples, Web Components
+npm install -D showdeck @showdeckjs/react-plugin   # React examples
+npm install -D @showdeckjs/html-plugin              # HTML and TypeScript examples, Web Components
 ```
 
   </Step>
@@ -52,7 +52,7 @@ npm install -D @showdeck/html-plugin              # HTML and TypeScript examples
 Create `showdeck.config.ts` next to your `package.json`:
 
 ```ts
-import react from '@showdeck/react-plugin';
+import react from '@showdeckjs/react-plugin';
 import { defineConfig } from 'showdeck';
 
 export default defineConfig({

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { SidebarEntry } from '@showdeck/core';
+import type { SidebarEntry } from '@showdeckjs/core';
 import { buildPages, globBase, pageSlug } from '../src/discovery/pages.ts';
 
 describe('guide pages', () => {
