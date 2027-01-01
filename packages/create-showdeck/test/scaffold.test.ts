@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { format } from 'prettier';
 import { describe, expect, it } from 'vitest';
-import { productId, scaffold, siteTitle, title, workspaceGlobs } from '../src/index.ts';
+import { ownVersion, productId, scaffold, siteTitle, title, workspaceGlobs } from '../src/index.ts';
 
 function project(files: Record<string, string>): string {
   const dir = mkdtempSync(join(tmpdir(), 'create-showdeck-'));
@@ -66,8 +66,8 @@ describe('scaffold', () => {
       'docs:preview': 'showdeck preview',
     });
     expect(pkg.devDependencies).toEqual({
-      showdeck: '^0.1.0',
-      '@showdeckjs/react-plugin': '^0.1.0',
+      showdeck: `^${ownVersion()}`,
+      '@showdeckjs/react-plugin': `^${ownVersion()}`,
     });
     expect(read(dir, '.gitignore')).toBe('node_modules\n.showdeck\n');
   });

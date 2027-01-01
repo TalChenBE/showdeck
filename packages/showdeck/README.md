@@ -23,7 +23,7 @@ React only for React decks, and any version the React plugin supports works.
 The order of `plugins` is the order of the framework tabs, and the first tab is the default.
 `defaultKind` overrides the default (`'html'`, `'dom'` or `'react'`); `<Example variant="…">`
 overrides it for one example. Deck files no plugin handles are reported in the terminal.
-Writing a plugin for another framework: see [`@showdeckjs/core`](../core/README.md#framework-plugins),
+Writing a plugin for another framework: see [`@showdeckjs/core`](https://github.com/TalChenBE/showdeck/blob/main/packages/core/README.md#framework-plugins),
 and the step-by-step guide in `examples/site/guides/plugins.mdx`. Plugins import their types from
 `showdeck/plugin` (the Node side) and `showdeck/runtime` (renderers and live transforms, which run
 in previews).
@@ -62,7 +62,7 @@ export default defineConfig({
 ```
 
 The full option reference, the id rules and the static `meta` rule are in
-[`@showdeckjs/core`](../core/README.md).
+[`@showdeckjs/core`](https://github.com/TalChenBE/showdeck/blob/main/packages/core/README.md).
 
 ## Decks
 
@@ -410,7 +410,7 @@ Brand values win over the `tokens` file's plain `:root` rules; to change one of 
 
 Map the site's `--sd-*` tokens to yours with `tokens`, and replace any of its components (button,
 tabs, tables, dialog, …) with your library's through a `ui` adapter. See
-[UI-ADAPTERS.md](./UI-ADAPTERS.md).
+[UI-ADAPTERS.md](https://github.com/TalChenBE/showdeck/blob/main/packages/showdeck/UI-ADAPTERS.md).
 
 ## Two Reacts: the site's and yours
 

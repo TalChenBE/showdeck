@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Showdeck">
+  <rect x="4" y="9" width="20" height="17" rx="4" fill="#c4b5fd"/>
+  <rect x="8" y="5" width="20" height="17" rx="4" fill="#7c3aed"/>
+  <path d="M15 10.5v6l5-3z" fill="#fff"/>
+</svg>

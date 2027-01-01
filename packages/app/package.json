@@ -2,6 +2,16 @@
   "name": "@showdeckjs/app",
   "version": "0.0.0",
   "description": "The site shell (prebuilt, with its own React) and the preview document.",
+  "keywords": [
+    "showdeck",
+    "storybook",
+    "storybook-alternative",
+    "component-library",
+    "documentation",
+    "design-system",
+    "vite",
+    "vite-plugin"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

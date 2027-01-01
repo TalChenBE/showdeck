@@ -1,4 +1,4 @@
-import { realpathSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { cac } from 'cac';
 import { build, createServer, preview, type InlineConfig } from 'vite';
@@ -9,6 +9,14 @@ import {
   writeDecksTsconfig,
 } from '@showdeckjs/vite-plugin';
 import { IMPACTS, report, runTests, testTargets, type Impact } from './test-command.ts';
+
+/** This package's version: `src/cli.ts` and `dist/cli.js` both sit one folder below it. */
+function ownVersion(): string {
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+    version: string;
+  };
+  return pkg.version;
+}
 
 interface CommonOptions {
   config?: string;
@@ -179,10 +187,12 @@ cli
   );
 
 cli.help();
-cli.version('0.0.0');
+cli.version(ownVersion());
 
 try {
   cli.parse(process.argv, { run: false });
+  // cac already printed the version or the help for these.
+  if (cli.options.version || cli.options.help) process.exit(0);
   if (!cli.matchedCommand) {
     cli.outputHelp();
     process.exit(cli.args.length > 0 ? 1 : 0);
