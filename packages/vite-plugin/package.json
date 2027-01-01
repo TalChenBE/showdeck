@@ -1,6 +1,6 @@
 {
   "name": "@showdeckjs/vite-plugin",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Discovery, virtual modules, MDX and metadata extraction.",
   "keywords": [
     "showdeck",

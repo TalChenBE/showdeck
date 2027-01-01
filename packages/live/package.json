@@ -1,6 +1,6 @@
 {
   "name": "@showdeckjs/live",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Live editing: the CodeMirror editor, the runner runtime (sucrase, es-module-lexer) and share links.",
   "keywords": [
     "showdeck",
