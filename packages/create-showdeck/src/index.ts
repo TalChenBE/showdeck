@@ -11,12 +11,20 @@ export type { Framework } from './templates.ts';
 
 export type Layout = 'package' | 'monorepo';
 
+/** create-showdeck is released in step with showdeck and the plugins, so its version is theirs. */
+export function ownVersion(): string {
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+    version: string;
+  };
+  return pkg.version;
+}
+
 export interface ScaffoldOptions {
   /** The package (or monorepo root) to add Showdeck to. */
   dir: string;
   /** Default: detected from dependencies (React → `react`, otherwise `html`). */
   frameworks?: Framework[];
-  /** Version range written for `showdeck` and the plugins. Default `^0.1.0`. */
+  /** Version range written for `showdeck` and the plugins. Default: `^` and this package's version. */
   version?: string;
 }
 
@@ -178,7 +186,7 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   const pkgFile = join(dir, 'package.json');
   const pkg = readJson(pkgFile);
   if (!pkg) throw new Error(`No package.json in ${dir}. Run this in a package or monorepo root.`);
-  const version = options.version ?? '^0.1.0';
+  const version = options.version ?? `^${ownVersion()}`;
 
   const globs = workspaceGlobs(dir);
   const layout: Layout = globs ? 'monorepo' : 'package';

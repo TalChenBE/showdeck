@@ -84,10 +84,16 @@ writeJson(join(project, 'package.json'), {
 run('npm install --no-audit --no-fund', project);
 run('npx create-showdeck --framework react --framework html', project);
 
-// 3. create-showdeck added `^0.1.0` ranges, which aren't on npm yet: point them at the tarballs.
+// 3. create-showdeck writes ranges for its own version, which isn't on npm yet: check them, then
+// point them at the tarballs.
+const version = readJson(join(repo, 'packages/showdeck/package.json')).version as string;
 const pkg = readJson(join(project, 'package.json')) as {
   devDependencies: Record<string, string>;
 };
+if (pkg.devDependencies.showdeck !== `^${version}`)
+  throw new Error(
+    `create-showdeck wrote showdeck@${pkg.devDependencies.showdeck}, not ^${version}`,
+  );
 for (const name of Object.keys(pkg.devDependencies)) {
   const file = tarball[name];
   if (file) pkg.devDependencies[name] = file;
@@ -110,6 +116,10 @@ writeJson(join(project, 'tsconfig.json'), {
   include: ['showdeck.config.ts', 'src'],
 });
 run('npx tsc -p .', project);
+
+const reported = execSync('npx showdeck --version', { cwd: project, encoding: 'utf8' });
+if (!reported.startsWith(`showdeck/${version} `))
+  throw new Error(`showdeck --version printed "${reported.trim()}", not ${version}`);
 
 // 4. Every page, in dev and in the production build.
 async function checkSite(page: Page, base: string): Promise<void> {
