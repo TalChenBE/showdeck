@@ -3,7 +3,7 @@ import manifest from 'virtual:showdeck/manifest';
 import { sources as initialSources } from 'virtual:showdeck/sources';
 import initialApis from 'virtual:showdeck/api';
 import { useSyncExternalStore } from 'react';
-import type { ComponentApi, ComponentEntry, DeckEntry, VariantEntry } from '@showdeck/core';
+import type { ComponentApi, ComponentEntry, DeckEntry, VariantEntry } from '@showdeckjs/core';
 
 export { config, manifest };
 

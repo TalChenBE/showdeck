@@ -74,7 +74,7 @@ export default defineConfig({
     lib: {
       entry: {
         shell: fileURLToPath(new URL('./src/shell/main.tsx', import.meta.url)),
-        'ui-default': require.resolve('@showdeck/ui-default'),
+        'ui-default': require.resolve('@showdeckjs/ui-default'),
         ...Object.fromEntries(
           [...Object.keys(REACT_ENTRIES), 'jsx-dev-runtime'].map((name) => [
             name,

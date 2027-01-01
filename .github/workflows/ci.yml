@@ -38,7 +38,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @showdeck/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @showdeckjs/e2e exec playwright install --with-deps chromium
       - run: pnpm e2e
       - name: showdeck test (every deck renders and passes axe)
         run: pnpm --filter @demo/library exec showdeck test
@@ -73,7 +73,7 @@ jobs:
       # Type-aware lint resolves workspace packages through Windows junctions: check it here too.
       - run: pnpm lint
         if: matrix.node == '24'
-      - run: pnpm --filter @showdeck/e2e exec playwright install chromium
+      - run: pnpm --filter @showdeckjs/e2e exec playwright install chromium
       - run: node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/smoke-play.ts
         working-directory: e2e
       - run: pnpm build
@@ -96,7 +96,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @showdeck/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @showdeckjs/e2e exec playwright install --with-deps chromium
       - run: pnpm build
       - run: node scripts/pack-test.ts
         working-directory: e2e

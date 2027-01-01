@@ -1,5 +1,5 @@
 /**
- * `@showdeck/react-plugin`: `.decks.tsx` files default-export a React component. Works with
+ * `@showdeckjs/react-plugin`: `.decks.tsx` files default-export a React component. Works with
  * React 18.2+ and 19; previews use the project's own React.
  *
  * This file runs in Node (the config). The renderer runs in the preview document.
@@ -7,7 +7,7 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import viteReact from '@vitejs/plugin-react';
-import { SHELL_QUERY, type ShowdeckPlugin } from '@showdeck/core';
+import { SHELL_QUERY, type ShowdeckPlugin } from '@showdeckjs/core';
 
 import { extractReactApis } from './docgen.ts';
 

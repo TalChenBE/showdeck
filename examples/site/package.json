@@ -19,8 +19,8 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@showdeck/html-plugin": "workspace:*",
-    "@showdeck/react-plugin": "workspace:*",
+    "@showdeckjs/html-plugin": "workspace:*",
+    "@showdeckjs/react-plugin": "workspace:*",
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

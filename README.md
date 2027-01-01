@@ -1,8 +1,8 @@
 # Showdeck
 
 One tool to build components and to show them off. Developers work against the same example files
-(**decks**) that the public showcase displays. Frameworks are plugins: `@showdeck/html-plugin`
-(Web Components, plain HTML and TypeScript) and `@showdeck/react-plugin` (React 18 and 19).
+(**decks**) that the public showcase displays. Frameworks are plugins: `@showdeckjs/html-plugin`
+(Web Components, plain HTML and TypeScript) and `@showdeckjs/react-plugin` (React 18 and 19).
 
 See `PLAN.md` for the implementation plan and the decisions taken on top of the design spec.
 
@@ -55,7 +55,7 @@ pnpm e2e         # builds the shell, then playwright
 ```
 
 Packages are consumed from source (`exports` point at `src/*.ts`), with one exception: the shell
-is prebuilt with its own React (`pnpm build:shell`, or `pnpm --filter @showdeck/app dev` to
+is prebuilt with its own React (`pnpm build:shell`, or `pnpm --filter @showdeckjs/app dev` to
 rebuild on change). `pnpm test` and `pnpm e2e` build it first; to run a fixture's `showdeck dev`
 by hand, run `pnpm build:shell` once.
 

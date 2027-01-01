@@ -1,4 +1,4 @@
-import { previewUrl } from '@showdeck/core';
+import { previewUrl } from '@showdeckjs/core';
 import { describeEveryExample } from '../every-example.ts';
 import { expect, expectAllFramesReady, isBuild, test } from '../fixtures.ts';
 

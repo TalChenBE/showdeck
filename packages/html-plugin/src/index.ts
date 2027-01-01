@@ -1,5 +1,5 @@
 /**
- * `@showdeck/html-plugin`: decks without a framework.
+ * `@showdeckjs/html-plugin`: decks without a framework.
  *
  * - `.decks.html`: markup plus optional module scripts. `meta` and `controls` go in a sidecar
  *   (`Basic.decks.html` → `Basic.meta.ts`).
@@ -10,7 +10,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
-import type { DeckKind, ShowdeckPlugin } from '@showdeck/core';
+import type { DeckKind, ShowdeckPlugin } from '@showdeckjs/core';
 import { extractCemApis, startCemAnalyzer } from './cem.ts';
 import {
   HTML_DECK_QUERY,

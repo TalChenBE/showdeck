@@ -1,2 +1,2 @@
-// @showdeck/app is internal: its entry points are wired by @showdeck/vite-plugin.
+// @showdeckjs/app is internal: its entry points are wired by @showdeckjs/vite-plugin.
 export {};

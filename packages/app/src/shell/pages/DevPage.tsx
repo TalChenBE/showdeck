@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
-import { withDefaultBindings, type Direction, type NavItem } from '@showdeck/core';
+import { withDefaultBindings, type Direction, type NavItem } from '@showdeckjs/core';
 import { ControlsPanel } from '../controls/ControlsPanel.tsx';
 import { EventsPanel } from '../controls/EventsPanel.tsx';
 import { useControls } from '../controls/use-controls.ts';

@@ -8,7 +8,7 @@ import {
   usageOf,
   type ComponentStatus,
   type PackageManager,
-} from '@showdeck/core';
+} from '@showdeckjs/core';
 import { CodeView } from '../CodePanel.tsx';
 import { PreviewFrame } from '../PreviewFrame.tsx';
 import { StatusBadge as Badge } from '../StatusBadge.tsx';

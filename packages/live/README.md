@@ -1,13 +1,13 @@
-# @showdeck/live
+# @showdeckjs/live
 
 The live editor. Internal: the shell and the preview document use it; plugins only need the
-types in `@showdeck/core` (`LiveTransform`, `LiveTools`).
+types in `@showdeckjs/core` (`LiveTransform`, `LiveTools`).
 
-| Entry                    | Document                        | Contents                                                                                           |
-| ------------------------ | ------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `@showdeck/live/runtime` | preview (`preview.html?live=1`) | `createLiveTools(registry)`: sucrase transpile, module evaluation from Blob URLs, import rewriting |
-| `@showdeck/live/editor`  | shell, loaded on the first Edit | `createEditor(parent, options)`: CodeMirror 6 styled with the `--sd-*` tokens                      |
-| `@showdeck/live/share`   | shell                           | `encodeShare`, `decodeShare`: `#live=<lz-string>` links                                            |
+| Entry                      | Document                        | Contents                                                                                           |
+| -------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `@showdeckjs/live/runtime` | preview (`preview.html?live=1`) | `createLiveTools(registry)`: sucrase transpile, module evaluation from Blob URLs, import rewriting |
+| `@showdeckjs/live/editor`  | shell, loaded on the first Edit | `createEditor(parent, options)`: CodeMirror 6 styled with the `--sd-*` tokens                      |
+| `@showdeckjs/live/share`   | shell                           | `encodeShare`, `decodeShare`: `#live=<lz-string>` links                                            |
 
 ## How a run works
 

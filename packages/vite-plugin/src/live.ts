@@ -4,7 +4,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { ResolvedConfig } from '@showdeck/core';
+import type { ResolvedConfig } from '@showdeckjs/core';
 
 const str = (v: string) => JSON.stringify(v);
 

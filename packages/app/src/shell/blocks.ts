@@ -1,4 +1,4 @@
-import type { SiteBlocks } from '@showdeck/core';
+import type { SiteBlocks } from '@showdeckjs/core';
 import { Example } from './mdx/Example.tsx';
 import { Code } from './mdx/components.tsx';
 

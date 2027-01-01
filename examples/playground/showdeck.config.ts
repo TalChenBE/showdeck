@@ -1,5 +1,5 @@
-import html from '@showdeck/html-plugin';
-import react from '@showdeck/react-plugin';
+import html from '@showdeckjs/html-plugin';
+import react from '@showdeckjs/react-plugin';
 import { defineConfig } from 'showdeck';
 
 /**

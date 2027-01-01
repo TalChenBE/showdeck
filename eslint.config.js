@@ -13,7 +13,7 @@ import globals from 'globals';
 const restrictedUiImports = {
   paths: [
     {
-      name: '@showdeck/ui-default',
+      name: '@showdeckjs/ui-default',
       message: 'Use useUI() in the shell. The default UI is injected through virtual:showdeck/ui.',
     },
   ],
@@ -31,7 +31,7 @@ const restrictedUiImports = {
         '@ariakit/*',
         'react-aria-components',
         '@fluentui/*',
-        '@showdeck/ui-default/*',
+        '@showdeckjs/ui-default/*',
       ],
       message: 'packages/app must not import a UI library. Use useUI() instead.',
     },

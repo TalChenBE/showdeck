@@ -9,7 +9,7 @@ import {
   type ApiResult,
   type Manifest,
   type ResolvedConfig,
-} from '@showdeck/core';
+} from '@showdeckjs/core';
 
 const SOURCES = '**/*.{ts,tsx,js,jsx,mts,mjs}';
 const IGNORE = [

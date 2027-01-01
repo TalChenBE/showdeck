@@ -1,4 +1,4 @@
-# @showdeck/core
+# @showdeckjs/core
 
 Public types, the config schema and pure helpers. Has no runtime dependency except `zod`, and
 runs in Node and in the browser. Users import these through the `showdeck` package.
@@ -6,7 +6,7 @@ runs in Node and in the browser. Users import these through the `showdeck` packa
 ## Config
 
 ```ts
-import { defineConfig, validateConfig, ShowdeckConfigError } from '@showdeck/core';
+import { defineConfig, validateConfig, ShowdeckConfigError } from '@showdeckjs/core';
 ```
 
 | Export                                                      | What it does                                                                                                                                                                                                                                                  |
@@ -69,13 +69,13 @@ Both return `{ ok: true, value }` or `{ ok: false, issues }` (one readable line 
 ## Framework plugins
 
 A framework plugin tells Showdeck which deck files it handles, how to render them in a preview,
-and which Vite plugins it needs. `@showdeck/html-plugin` and `@showdeck/react-plugin` are written
+and which Vite plugins it needs. `@showdeckjs/html-plugin` and `@showdeckjs/react-plugin` are written
 against this interface and nothing else. **Experimental until Phase 4:** later phases add
 optional members (controls, API tables, live editing), so plugins written now keep working.
 
 ```ts
 import { fileURLToPath } from 'node:url';
-import type { ShowdeckPlugin } from 'showdeck/plugin'; // or '@showdeck/core'
+import type { ShowdeckPlugin } from 'showdeck/plugin'; // or '@showdeckjs/core'
 import solidVite from 'vite-plugin-solid';
 
 export function solid(): ShowdeckPlugin {
@@ -119,7 +119,7 @@ export function solid(): ShowdeckPlugin {
 The renderer gets the deck module as Vite loaded it, and one renderer instance per mount:
 
 ```ts
-import type { RendererFactory } from 'showdeck/runtime'; // or '@showdeck/core/runtime'
+import type { RendererFactory } from 'showdeck/runtime'; // or '@showdeckjs/core/runtime'
 
 const create: RendererFactory<{ default: (props: object) => Node }> = (options) => {
   let el: HTMLElement | undefined;
@@ -229,11 +229,11 @@ Without `defaults`, values equal to their control's default are left out.
 A **deck** is one example file, `*.decks.<ext>`. Discovery is by suffix only, and the
 configured plugins say which suffixes exist:
 
-| File           | Kind    | Plugin                   |
-| -------------- | ------- | ------------------------ |
-| `*.decks.html` | `html`  | `@showdeck/html-plugin`  |
-| `*.decks.ts`   | `dom`   | `@showdeck/html-plugin`  |
-| `*.decks.tsx`  | `react` | `@showdeck/react-plugin` |
+| File           | Kind    | Plugin                     |
+| -------------- | ------- | -------------------------- |
+| `*.decks.html` | `html`  | `@showdeckjs/html-plugin`  |
+| `*.decks.ts`   | `dom`   | `@showdeckjs/html-plugin`  |
+| `*.decks.tsx`  | `react` | `@showdeckjs/react-plugin` |
 
 Every other file (helpers, `_fixtures.ts`, `*.meta.ts`, `decks.meta.ts`, `*.d.ts`) is ignored.
 

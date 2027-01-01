@@ -6,7 +6,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, isAbsolute, join, relative } from 'node:path';
-import type { ApiMember, ApiRequest, ApiResult, ComponentApi } from '@showdeck/core';
+import type { ApiMember, ApiRequest, ApiResult, ComponentApi } from '@showdeckjs/core';
 
 interface CemType {
   text?: string;

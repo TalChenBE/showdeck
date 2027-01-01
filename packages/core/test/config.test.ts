@@ -245,7 +245,7 @@ describe('resolvePath', () => {
 describe('validateConfig: plugins', () => {
   it('requires at least one plugin', () => {
     expect(errorOf({ ...minimal, plugins: [] }).issues).toEqual([
-      'plugins: add at least one framework plugin, e.g. html() from @showdeck/html-plugin',
+      'plugins: add at least one framework plugin, e.g. html() from @showdeckjs/html-plugin',
     ]);
     expect(errorOf({ title: 'x', products: minimal.products }).issues).toEqual([
       'plugins: required',

@@ -23,8 +23,8 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "showdeck": "workspace:*",
-    "@showdeck/html-plugin": "workspace:*",
-    "@showdeck/react-plugin": "workspace:*"
+    "@showdeckjs/html-plugin": "workspace:*",
+    "@showdeckjs/react-plugin": "workspace:*"
   },
   "customElements": "custom-elements.json"
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { previewUrl, type DeckEntry } from '@showdeck/core';
+import { previewUrl, type DeckEntry } from '@showdeckjs/core';
 import { useFollowedPreviewTheme } from './shell-theme.tsx';
 import { config } from './data.ts';
 import s from './shell.module.css';

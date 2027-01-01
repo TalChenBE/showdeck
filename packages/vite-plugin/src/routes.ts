@@ -1,4 +1,4 @@
-import type { Manifest } from '@showdeck/core';
+import type { Manifest } from '@showdeckjs/core';
 
 /**
  * One `index.html` per page of the site, for static hosts: `valence/button/index.html` answers

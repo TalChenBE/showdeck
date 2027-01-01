@@ -1,10 +1,10 @@
-# @showdeck/vite-plugin
+# @showdeckjs/vite-plugin
 
 Internal. The Vite plugin behind the `showdeck` CLI. The Vite root is the user's project; the
-shell and the preview document come from `@showdeck/app`.
+shell and the preview document come from `@showdeckjs/app`.
 
 ```ts
-import { showdeck } from '@showdeck/vite-plugin';
+import { showdeck } from '@showdeckjs/vite-plugin';
 const plugins = await showdeck({ root, configFile: 'showdeck.config.ts' }); // several plugins
 ```
 
@@ -29,7 +29,7 @@ other config edits restart the server on their own.
   (variant key → `() => import(deck?raw)`), `ui`, `mdx-components`, `preview-setup`,
   `wrappers` (kind → wrapper), `api` (empty until Phase 3). A deck is imported with its kind's
   `importQuery`, so a plugin can turn non-JS decks into modules (the html plugin does).
-- **Shell-side modules.** The site is prebuilt (`@showdeck/app`, its own React 19). User code it
+- **Shell-side modules.** The site is prebuilt (`@showdeckjs/app`, its own React 19). User code it
   imports (a `config.ui` adapter, MDX docs and what they import) is _shell-side_: React imports
   there resolve to the prebuilt React, bare imports skip the deps optimizer, and the module id
   gets `?showdeck-shell` so it never shares an instance with the preview's copy. In dev, a

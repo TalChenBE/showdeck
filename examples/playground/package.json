@@ -22,8 +22,8 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "showdeck": "workspace:*",
-    "@showdeck/react-plugin": "workspace:*",
-    "@showdeck/html-plugin": "workspace:*",
+    "@showdeckjs/react-plugin": "workspace:*",
+    "@showdeckjs/html-plugin": "workspace:*",
     "@custom-elements-manifest/analyzer": "^0.11.0"
   },
   "customElements": "custom-elements.json"

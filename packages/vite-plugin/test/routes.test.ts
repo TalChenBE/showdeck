@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Manifest } from '@showdeck/core';
+import type { Manifest } from '@showdeckjs/core';
 import { routeHtmlFiles } from '../src/routes.ts';
 
 describe('routeHtmlFiles', () => {

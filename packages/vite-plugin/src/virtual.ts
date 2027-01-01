@@ -5,7 +5,7 @@ import {
   type ClientConfig,
   type Manifest,
   type ResolvedConfig,
-} from '@showdeck/core';
+} from '@showdeckjs/core';
 import { DECK_UPDATED_EVENT } from './hmr.ts';
 import type { ManifestFiles } from './discovery/build.ts';
 import type { ShowdeckPaths } from './paths.ts';

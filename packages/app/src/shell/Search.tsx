@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router';
 import MiniSearch from 'minisearch';
-import { SEARCH_OPTIONS, type SearchEntry } from '@showdeck/core';
+import { SEARCH_OPTIONS, type SearchEntry } from '@showdeckjs/core';
 import { href } from './data.ts';
 import { useSite } from './site.ts';
 import { strings } from './strings.ts';

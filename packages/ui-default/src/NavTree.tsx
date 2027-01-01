@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import type { NavItem, ShowdeckUI } from '@showdeck/core';
+import type { NavItem, ShowdeckUI } from '@showdeckjs/core';
 import s from './ui.module.css';
 
 interface Flat {

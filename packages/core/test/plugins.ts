@@ -1,6 +1,6 @@
 import type { ShowdeckPlugin } from '../src/index.ts';
 
-/** Stand-ins for @showdeck/html-plugin and @showdeck/react-plugin. */
+/** Stand-ins for @showdeckjs/html-plugin and @showdeckjs/react-plugin. */
 export const htmlPlugin: ShowdeckPlugin = {
   name: 'html',
   kinds: [
@@ -31,7 +31,7 @@ export const reactPlugin: ShowdeckPlugin = {
       suffix: '.decks.tsx',
       label: 'React',
       language: 'tsx',
-      renderer: '@showdeck/react-plugin/renderer',
+      renderer: '@showdeckjs/react-plugin/renderer',
     },
   ],
 };

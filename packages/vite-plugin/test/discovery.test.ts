@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateConfig, type DeckKind, type ShowdeckPlugin } from '@showdeck/core';
+import { validateConfig, type DeckKind, type ShowdeckPlugin } from '@showdeckjs/core';
 import { buildManifestFromFiles, ShowdeckContentError } from '../src/discovery/build.ts';
 import type { ScannedProduct } from '../src/discovery/scan.ts';
 

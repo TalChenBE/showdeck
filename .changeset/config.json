@@ -6,14 +6,14 @@
   "commit": false,
   "fixed": [
     [
-      "@showdeck/app",
-      "@showdeck/core",
+      "@showdeckjs/app",
+      "@showdeckjs/core",
       "create-showdeck",
-      "@showdeck/html-plugin",
-      "@showdeck/live",
-      "@showdeck/react-plugin",
+      "@showdeckjs/html-plugin",
+      "@showdeckjs/live",
+      "@showdeckjs/react-plugin",
       "showdeck",
-      "@showdeck/vite-plugin"
+      "@showdeckjs/vite-plugin"
     ]
   ],
   "updateInternalDependencies": "patch",

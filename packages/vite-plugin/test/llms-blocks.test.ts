@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ComponentApi, DeckEntry, Manifest } from '@showdeck/core';
+import type { ComponentApi, DeckEntry, Manifest } from '@showdeckjs/core';
 import type { ManifestFiles } from '../src/discovery/build.ts';
 import { absoluteImports, evaluationModule } from '../src/llms-eval.ts';
 import { apiMarkdown, expandBlocks, findBlocks, mdxImports } from '../src/llms-blocks.ts';

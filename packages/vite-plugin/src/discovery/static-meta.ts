@@ -19,7 +19,7 @@ export class StaticMetaError extends Error {
       `${file}: \`export const ${exportName}\` must be a plain object literal.\n` +
         `  ${path}: ${problem}\n` +
         `  Write the value inline (strings, numbers, booleans, null, arrays and objects; \`as const\` and \`satisfies\` are fine). ` +
-        `See "meta and controls must be plain object literals" in the @showdeck/core README.`,
+        `See "meta and controls must be plain object literals" in the @showdeckjs/core README.`,
     );
     this.name = 'StaticMetaError';
     this.file = file;

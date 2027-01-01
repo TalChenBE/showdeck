@@ -1,4 +1,4 @@
-# @showdeck/react-plugin
+# @showdeckjs/react-plugin
 
 Showdeck framework plugin for React decks (`*.decks.tsx`). One package for React 18.2+ and 19:
 previews use **your project's** React, whatever its version. The Showdeck site itself runs on
@@ -8,7 +8,7 @@ its own prebuilt React 19 and never shares it with your code (see "Two Reacts" i
 ```ts
 // showdeck.config.ts
 import { defineConfig } from 'showdeck';
-import { react } from '@showdeck/react-plugin';
+import { react } from '@showdeckjs/react-plugin';
 
 export default defineConfig({
   plugins: [react()],
@@ -61,7 +61,7 @@ them for free. Other event names are caught as DOM events.
 
 `preview.wrappers.react` names a module whose default export wraps every React deck, e.g. your
 theme provider. It gets `{ theme, dir, children }` (`PreviewWrapperProps` from
-`@showdeck/core`) and re-renders when the theme or direction changes.
+`@showdeckjs/core`) and re-renders when the theme or direction changes.
 
 ## What it adds to Vite
 

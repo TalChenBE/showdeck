@@ -10,7 +10,7 @@ import {
   type ComponentApi,
   type ControlValues,
   type ControlsSchema,
-} from '@showdeck/core';
+} from '@showdeckjs/core';
 import { CodeView, useSource } from '../CodePanel.tsx';
 import { PreviewWithToolbar } from '../PreviewToolbar.tsx';
 import { ControlsPanel } from '../controls/ControlsPanel.tsx';

@@ -3,7 +3,7 @@ import {
   isParentMessage,
   type ParentMessage,
   type PreviewMessage,
-} from '@showdeck/core/runtime';
+} from '@showdeckjs/core/runtime';
 
 type Handler<T extends ParentMessage['type']> = (
   payload: Extract<ParentMessage, { type: T }>['payload'],

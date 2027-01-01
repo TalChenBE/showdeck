@@ -1,4 +1,4 @@
-# @showdeck/e2e
+# @showdeckjs/e2e
 
 Playwright tests against `fixtures/demo-library`. Run with `pnpm e2e` from the repository root.
 

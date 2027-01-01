@@ -10,7 +10,7 @@ import type {
   Manifest,
   PageEntry,
   ResolvedConfig,
-} from '@showdeck/core';
+} from '@showdeckjs/core';
 import type { ManifestFiles } from './discovery/build.ts';
 import { apiMarkdown, expandBlocks, type ExpandOptions } from './llms-blocks.ts';
 

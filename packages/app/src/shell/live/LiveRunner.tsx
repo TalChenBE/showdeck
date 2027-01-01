@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { envelope, isPreviewMessage, previewUrl, type ParentMessage } from '@showdeck/core';
+import { envelope, isPreviewMessage, previewUrl, type ParentMessage } from '@showdeckjs/core';
 import { config } from '../data.ts';
 import { useFollowedPreviewTheme } from '../shell-theme.tsx';
 import { strings } from '../strings.ts';

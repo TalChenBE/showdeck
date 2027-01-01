@@ -1,4 +1,4 @@
-import react from '@showdeck/react-plugin';
+import react from '@showdeckjs/react-plugin';
 import { defineConfig } from 'showdeck';
 
 export default defineConfig({

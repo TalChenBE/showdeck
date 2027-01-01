@@ -1,5 +1,5 @@
 {
-  "name": "@showdeck/live",
+  "name": "@showdeckjs/live",
   "version": "0.0.0",
   "description": "Live editing: the CodeMirror editor, the runner runtime (sucrase, es-module-lexer) and share links.",
   "license": "MIT",
@@ -35,7 +35,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.2",
     "@lezer/highlight": "^1.2.5",
-    "@showdeck/core": "workspace:*",
+    "@showdeckjs/core": "workspace:*",
     "es-module-lexer": "^3.0.5",
     "lz-string": "^1.5.0",
     "sucrase": "^3.35.1"

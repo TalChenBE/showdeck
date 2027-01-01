@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { SiteData } from '@showdeck/core';
+import type { SiteData } from '@showdeckjs/core';
 
 let loading: Promise<SiteData> | undefined;
 

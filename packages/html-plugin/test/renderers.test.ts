@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import type { PreviewEvent, RenderContext } from '@showdeck/core';
+import type { PreviewEvent, RenderContext } from '@showdeckjs/core';
 import { html, type HtmlDeckModule } from '../src/index.ts';
 import { createDomRenderer } from '../src/renderer-dom.ts';
 import { createHtmlRenderer } from '../src/renderer-html.ts';
@@ -173,7 +173,7 @@ describe('applyToElement', () => {
 describe('live html transform', () => {
   it('splits the edited deck and maps script syntax errors to file lines', async () => {
     const { default: transform } = await import('../src/live-html.ts');
-    const { LiveSyntaxError } = await import('@showdeck/core');
+    const { LiveSyntaxError } = await import('@showdeckjs/core');
     const evaluated: string[] = [];
     const tools = {
       transpile: (code: string) => {

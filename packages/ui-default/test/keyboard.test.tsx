@@ -1,7 +1,7 @@
 import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { NavItem } from '@showdeck/core';
+import type { NavItem } from '@showdeckjs/core';
 import { NavTree } from '../src/NavTree.tsx';
 import { Tabs } from '../src/Tabs.tsx';
 

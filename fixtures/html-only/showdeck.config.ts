@@ -1,4 +1,4 @@
-import html from '@showdeck/html-plugin';
+import html from '@showdeckjs/html-plugin';
 import { defineConfig } from 'showdeck';
 
 export default defineConfig({

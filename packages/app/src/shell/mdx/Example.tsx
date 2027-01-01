@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { deckKey } from '@showdeck/core';
-import { decodeShare } from '@showdeck/live/share';
+import { deckKey } from '@showdeckjs/core';
+import { decodeShare } from '@showdeckjs/live/share';
 import { CodePanel, useSource } from '../CodePanel.tsx';
 import { LiveExample } from '../live/LiveExample.tsx';
 import { PreviewFrame } from '../PreviewFrame.tsx';

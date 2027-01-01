@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
-import { buildManifest, loadShowdeckConfig } from '@showdeck/vite-plugin';
-import type { Manifest } from '@showdeck/core';
+import { buildManifest, loadShowdeckConfig } from '@showdeckjs/vite-plugin';
+import type { Manifest } from '@showdeckjs/core';
 
 /** The fixtures e2e tests run against, in `fixtures/`. */
 export type FixtureName = 'demo-library' | 'react18' | 'html-only';

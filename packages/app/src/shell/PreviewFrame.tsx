@@ -8,7 +8,7 @@ import {
   type ParentMessage,
   type PreviewEvent,
   type PreviewLayout,
-} from '@showdeck/core';
+} from '@showdeckjs/core';
 import { config } from './data.ts';
 import { useFollowedPreviewTheme } from './shell-theme.tsx';
 import { strings } from './strings.ts';

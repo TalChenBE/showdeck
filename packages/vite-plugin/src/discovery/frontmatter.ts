@@ -1,5 +1,5 @@
 import { parse } from 'yaml';
-import type { DocsFrontmatter } from '@showdeck/core';
+import type { DocsFrontmatter } from '@showdeckjs/core';
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 

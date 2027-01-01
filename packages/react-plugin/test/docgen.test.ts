@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { ApiRequest } from '@showdeck/core';
+import type { ApiRequest } from '@showdeckjs/core';
 import { extractReactApis } from '../src/docgen.ts';
 
 const fixture = join(import.meta.dirname, '../../../fixtures/demo-library');

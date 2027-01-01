@@ -1,12 +1,12 @@
 ---
-'@showdeck/app': minor
-'@showdeck/core': minor
+'@showdeckjs/app': minor
+'@showdeckjs/core': minor
 'create-showdeck': minor
-'@showdeck/html-plugin': minor
-'@showdeck/live': minor
-'@showdeck/react-plugin': minor
+'@showdeckjs/html-plugin': minor
+'@showdeckjs/live': minor
+'@showdeckjs/react-plugin': minor
 'showdeck': minor
-'@showdeck/vite-plugin': minor
+'@showdeckjs/vite-plugin': minor
 ---
 
 First public release: the Showdeck CLI, the Vite plugin, the React and HTML plugins, live editing,

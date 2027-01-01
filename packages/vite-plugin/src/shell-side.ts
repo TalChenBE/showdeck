@@ -4,7 +4,7 @@
  * project's React. The two documents are separate JS realms anyway; giving shell-side modules a
  * `?showdeck-shell` query keeps their URLs apart from the preview's copies of the same files.
  */
-import { SHELL_QUERY } from '@showdeck/core';
+import { SHELL_QUERY } from '@showdeckjs/core';
 
 const QUERY_RE = new RegExp(`[?&]${SHELL_QUERY}(?=&|$)`);
 

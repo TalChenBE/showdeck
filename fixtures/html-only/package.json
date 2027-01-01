@@ -11,7 +11,7 @@
     "typecheck": "showdeck tsconfig && tsc -p .showdeck/tsconfig.decks.json"
   },
   "devDependencies": {
-    "@showdeck/html-plugin": "workspace:*",
+    "@showdeckjs/html-plugin": "workspace:*",
     "showdeck": "workspace:*",
     "@types/react": "^19.3.3"
   }

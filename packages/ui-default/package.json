@@ -1,5 +1,5 @@
 {
-  "name": "@showdeck/ui-default",
+  "name": "@showdeckjs/ui-default",
   "version": "0.0.0",
   "private": true,
   "description": "Default implementation of the ShowdeckUI adapter.",
@@ -13,7 +13,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@showdeck/core": "workspace:*"
+    "@showdeckjs/core": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
