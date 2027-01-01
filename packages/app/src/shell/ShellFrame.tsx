@@ -44,7 +44,7 @@ export function ShellFrame({ sidebar, children }: { sidebar?: ReactNode; childre
               ))}
           {config.devRoutes ? <ui.Link href={href('/dev')}>{strings.devMode}</ui.Link> : null}
         </span>
-        {ui.HeaderActions ? <ui.HeaderActions blocks={siteBlocks} /> : null}
+        {ui.HeaderActions ? <ui.HeaderActions blocks={siteBlocks} base={config.base} /> : null}
         <Search />
         <ui.IconButton
           icon={theme === 'dark' ? 'sun' : 'moon'}
@@ -62,7 +62,7 @@ export function ShellFrame({ sidebar, children }: { sidebar?: ReactNode; childre
           {children}
           {ui.Footer ? (
             <div className={s.footerSlot} data-showdeck-footer>
-              <ui.Footer blocks={siteBlocks} />
+              <ui.Footer blocks={siteBlocks} base={config.base} />
             </div>
           ) : null}
         </ui.AppShell>

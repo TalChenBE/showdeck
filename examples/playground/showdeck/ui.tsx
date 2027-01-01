@@ -8,15 +8,15 @@ import './home/home.css';
 
 const ui: ShowdeckUIAdapter = {
   HomePage,
-  Footer: () => (
+  Footer: ({ base }) => (
     <div className="vlh-footer" data-valence-footer>
       <span>
         Valence is a make-believe design system: the Showdeck playground. Every example runs the
         real code in <code>examples/playground</code>.
       </span>
       <span className="vlh-footer-links">
-        <a href="pages/atomic-design">Atomic design</a>
-        <a href="pages/contributing">Contributing</a>
+        <a href={`${base}pages/atomic-design`}>Atomic design</a>
+        <a href={`${base}pages/contributing`}>Contributing</a>
       </span>
     </div>
   ),

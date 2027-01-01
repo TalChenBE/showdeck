@@ -68,6 +68,18 @@ export function HomePage({ blocks }: SlotProps) {
 
 In MDX the same block is `<Code code={source} title="…" />`.
 
+## Links: start them with `base`
+
+Every slot also gets `base`, the site's base URL with its trailing slash (`/`, or `/docs/` when
+the site is hosted below a path). Start links and iframe URLs with it. A relative link like
+`href="pages/intro"` breaks as soon as the address has no trailing slash, or on a deeper page:
+
+```tsx
+export function Footer({ base }: SlotProps) {
+  return <a href={`${base}pages/contributing`}>Contributing</a>;
+}
+```
+
 <Callout type="tip">
   Links in your slots can be plain `<a href>`: the site turns clicks on its own addresses into
   instant page changes. Relative links (`href="pages/getting-started"`) also work under a `base`.

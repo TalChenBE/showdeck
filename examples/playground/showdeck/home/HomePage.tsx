@@ -157,7 +157,7 @@ function Atom() {
 }
 
 /** The stage explorer: a tab per stage (WAI-ARIA tabs, arrow keys move), one live example each. */
-function ZoomOut({ blocks }: SlotProps) {
+function ZoomOut({ blocks, base }: SlotProps) {
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const stage = STAGES[active] ?? STAGES[0];
@@ -233,7 +233,7 @@ function ZoomOut({ blocks }: SlotProps) {
               <li key={part}>{part}</li>
             ))}
           </ul>
-          <a className="vlh-link" href={stage.href}>
+          <a className="vlh-link" href={`${base}${stage.href}`}>
             Open {stage.example.title} →
           </a>
         </div>
@@ -251,7 +251,7 @@ function ZoomOut({ blocks }: SlotProps) {
   );
 }
 
-export function HomePage({ blocks }: SlotProps) {
+export function HomePage({ blocks, base }: SlotProps) {
   const swatches = [palette.indigo, palette.rose, palette.slate];
   return (
     <div className="vlh" data-valence-home>
@@ -268,10 +268,10 @@ export function HomePage({ blocks }: SlotProps) {
             make molecules, and so on up to whole pages. Change one token and every page follows.
           </p>
           <div className="vlh-actions">
-            <a className="vlh-button vlh-button--primary" href="pages/atomic-design">
+            <a className="vlh-button vlh-button--primary" href={`${base}pages/atomic-design`}>
               Learn atomic design
             </a>
-            <a className="vlh-button" href="valence">
+            <a className="vlh-button" href={`${base}valence`}>
               Browse all 28 parts
             </a>
           </div>
@@ -286,7 +286,7 @@ export function HomePage({ blocks }: SlotProps) {
         </div>
       </section>
 
-      <ZoomOut blocks={blocks} />
+      <ZoomOut blocks={blocks} base={base} />
 
       <section className="vlh-section" aria-labelledby="vlh-formulas">
         <div className="vlh-section-head">
@@ -299,7 +299,7 @@ export function HomePage({ blocks }: SlotProps) {
         <ul className="vlh-formulas">
           {FORMULAS.map((f) => (
             <li key={f.result}>
-              <a className="vlh-formula" href={f.href}>
+              <a className="vlh-formula" href={`${base}${f.href}`}>
                 {f.parts.map((part, i) => (
                   <span key={part} className="vlh-formula-part">
                     {i > 0 && (
@@ -328,7 +328,7 @@ export function HomePage({ blocks }: SlotProps) {
             Every color, size and timing lives in <code>tokens.ts</code>. The components read it as
             CSS variables; the Foundations pages read it to draw their tables. Nothing drifts.
           </p>
-          <a className="vlh-link" href="pages/design-tokens">
+          <a className="vlh-link" href={`${base}pages/design-tokens`}>
             How the three tiers work →
           </a>
         </div>
@@ -352,7 +352,7 @@ export function HomePage({ blocks }: SlotProps) {
             tables. Point your coding assistant at <code>llms.txt</code> and it builds with Valence
             parts, in the right order, instead of inventing its own.
           </p>
-          <a className="vlh-link" href="pages/ai">
+          <a className="vlh-link" href={`${base}pages/ai`}>
             Set up your AI tool →
           </a>
         </div>
@@ -367,7 +367,7 @@ export function HomePage({ blocks }: SlotProps) {
         <ul className="vlh-guides">
           {GUIDES.map((g) => (
             <li key={g.href}>
-              <a className="vlh-guide" href={g.href}>
+              <a className="vlh-guide" href={`${base}${g.href}`}>
                 <span className="vlh-guide-title">{g.title}</span>
                 <span className="vlh-guide-text">{g.text}</span>
               </a>

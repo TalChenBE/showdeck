@@ -31,7 +31,7 @@ export function HomePage() {
   if (ui.HomePage)
     return (
       <ShellFrame>
-        <ui.HomePage blocks={siteBlocks} />
+        <ui.HomePage blocks={siteBlocks} base={config.base} />
       </ShellFrame>
     );
   return (

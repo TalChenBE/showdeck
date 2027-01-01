@@ -145,6 +145,12 @@ export interface SiteBlocks {
 /** Props of the layout slots. */
 export interface SlotProps {
   blocks: SiteBlocks;
+  /**
+   * The site's base URL, with its trailing slash: `/` or, for example, `/docs/`. Build links and
+   * iframe URLs from it (`${base}preview.html?...`): a relative URL breaks when the address has
+   * no trailing slash.
+   */
+  base: string;
 }
 
 /** What a consumer's `ui` module default-exports. */

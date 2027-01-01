@@ -32,6 +32,22 @@ test('the landing page: hero, live preview, real code and working links', async 
   expect(real(consoleErrors)).toEqual([]);
 });
 
+test('the landing page works when reached from another page', async ({ page, consoleErrors }) => {
+  // Going home in the app leaves the address as /showdeck, with no trailing slash: URLs in the
+  // page have to start with the base, not be relative to the address.
+  await page.goto('pages/getting-started');
+  await page.getByRole('banner').getByRole('link', { name: 'Showdeck', exact: true }).click();
+  await expect(page.locator('[data-landing]')).toBeVisible();
+
+  const frame = page.frameLocator('iframe[title^="Live preview"]');
+  await expect(frame.getByRole('button', { name: 'Get started' })).toBeVisible();
+
+  await page.locator('[data-landing]').getByRole('link', { name: 'See a component page' }).click();
+  await expect(page).toHaveURL(/\/showdeck\/spark\/button$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Button' })).toBeVisible();
+  expect(real(consoleErrors)).toEqual([]);
+});
+
 test('every guide renders, in sidebar sections, with no errors', async ({
   page,
   request,

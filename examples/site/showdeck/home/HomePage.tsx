@@ -199,10 +199,10 @@ const COMPARE: [string, string, string][] = [
   ['Output', 'A static folder', 'A static folder'],
 ];
 
-export function HomePage({ blocks }: SlotProps) {
+export function HomePage({ blocks, base }: SlotProps) {
   const { Code } = blocks;
   const theme = useSiteTheme();
-  const preview = `preview.html?p=spark&c=button&d=variants&v=react&layout=centered&theme=${theme}`;
+  const preview = `${base}preview.html?p=spark&c=button&d=variants&v=react&layout=centered&theme=${theme}`;
 
   return (
     <div className="sdh" data-landing>
@@ -221,10 +221,10 @@ export function HomePage({ blocks }: SlotProps) {
             live previews, playgrounds, framework tabs and guides. No stories to maintain.
           </p>
           <div className="sdh-actions">
-            <a className="sdh-button sdh-button--primary" href="pages/getting-started">
+            <a className="sdh-button sdh-button--primary" href={`${base}pages/getting-started`}>
               Get started
             </a>
-            <a className="sdh-button" href="spark/button">
+            <a className="sdh-button" href={`${base}spark/button`}>
               See a component page
             </a>
           </div>
@@ -322,7 +322,7 @@ export function HomePage({ blocks }: SlotProps) {
             controls go in one <code>decks.meta.ts</code> per folder. Group controls, show one only
             when another has a value, and the playground writes the code for you.
           </p>
-          <a className="sdh-link" href="spark/button#playground">
+          <a className="sdh-link" href={`${base}spark/button#playground`}>
             Try the button playground →
           </a>
         </div>
@@ -342,10 +342,10 @@ export function HomePage({ blocks }: SlotProps) {
             right.
           </p>
           <div className="sdh-actions">
-            <a className="sdh-button sdh-button--primary" href="pages/plugins">
+            <a className="sdh-button sdh-button--primary" href={`${base}pages/plugins`}>
               Write a plugin
             </a>
-            <a className="sdh-button" href="spark/icon">
+            <a className="sdh-button" href={`${base}spark/icon`}>
               See it running
             </a>
           </div>
@@ -391,7 +391,7 @@ export function HomePage({ blocks }: SlotProps) {
         <h2 id="sdh-cta-title">Ready in five minutes</h2>
         <p>Install it, add a config file and one example. Your docs site is running.</p>
         <div className="sdh-actions sdh-actions--center">
-          <a className="sdh-button sdh-button--light" href="pages/getting-started">
+          <a className="sdh-button sdh-button--light" href={`${base}pages/getting-started`}>
             Read the quick start
           </a>
           <a className="sdh-button sdh-button--outline" href={GITHUB}>
