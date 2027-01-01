@@ -2,6 +2,17 @@
   "name": "@showdeckjs/vite-plugin",
   "version": "0.0.0",
   "description": "Discovery, virtual modules, MDX and metadata extraction.",
+  "keywords": [
+    "showdeck",
+    "storybook",
+    "storybook-alternative",
+    "component-library",
+    "documentation",
+    "design-system",
+    "vite",
+    "vite-plugin",
+    "mdx"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

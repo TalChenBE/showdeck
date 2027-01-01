@@ -2,6 +2,16 @@
   "name": "@showdeckjs/core",
   "version": "0.0.0",
   "description": "Showdeck public types, config schema and pure helpers.",
+  "keywords": [
+    "showdeck",
+    "storybook",
+    "storybook-alternative",
+    "component-library",
+    "documentation",
+    "design-system",
+    "vite",
+    "vite-plugin"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

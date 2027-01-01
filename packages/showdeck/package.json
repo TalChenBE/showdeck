@@ -2,6 +2,20 @@
   "name": "showdeck",
   "version": "0.0.0",
   "description": "Showdeck: the package users install. CLI (dev, build, preview) and defineConfig.",
+  "keywords": [
+    "showdeck",
+    "storybook",
+    "storybook-alternative",
+    "component-library",
+    "documentation",
+    "design-system",
+    "vite",
+    "vite-plugin",
+    "cli",
+    "react",
+    "web-components",
+    "playground"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

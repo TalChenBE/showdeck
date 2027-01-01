@@ -2,6 +2,17 @@
   "name": "@showdeckjs/react-plugin",
   "version": "0.0.0",
   "description": "Showdeck framework plugin for React 18.2+ and 19 decks (.decks.tsx).",
+  "keywords": [
+    "showdeck",
+    "storybook",
+    "storybook-alternative",
+    "component-library",
+    "documentation",
+    "design-system",
+    "vite",
+    "vite-plugin",
+    "react"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

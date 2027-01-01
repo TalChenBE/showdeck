@@ -2,6 +2,19 @@
   "name": "@showdeckjs/html-plugin",
   "version": "0.0.0",
   "description": "Showdeck framework plugin for framework-free decks: .decks.html (markup) and .decks.ts (plain TypeScript).",
+  "keywords": [
+    "showdeck",
+    "storybook",
+    "storybook-alternative",
+    "component-library",
+    "documentation",
+    "design-system",
+    "vite",
+    "vite-plugin",
+    "web-components",
+    "html",
+    "custom-elements"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
